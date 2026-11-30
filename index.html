@@ -2536,7 +2536,7 @@ function notifFiltrados(){const n=UI.notif,q=norm(n.q);
   if(n.sit==='semaviso'){if(c.sit==='feito'||c.aviso)return false}
   else if(n.sit==='avisado'){if(c.sit==='feito'||!c.aviso)return false}
   else{if(n.sit==='PEND'&&c.sit==='feito')return false;
-   if(n.sit!=='ALL'&&c.sit!==n.sit)return false}
+   if(n.sit!=='ALL'&&n.sit!=='PEND'&&c.sit!==n.sit)return false}
   if(n.ag!=='ALL'&&c.ag.id!==n.ag)return false;
   if(n.prazo!=='ALL'&&String(c.ag.h)!==n.prazo)return false;
   if(n.eq!=='ALL'&&c.eq!==n.eq)return false;

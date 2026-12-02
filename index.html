@@ -448,8 +448,10 @@ async function puxarMarcacoesEquipes(manual){
  catch(e){console.warn('marcações das equipes',e);if(manual)toast('Não foi possível buscar as marcações: '+esc(e.message||e))}
  finally{MARC.busy=false}}
 /* ===== Novidades: o que mudou em cada atualização do sistema ===== */
-const APP_VER='2026.12.02b';
+const APP_VER='2026.12.02c';
 const MUDANCAS=[
+ {v:'2026.12.02c',t:'2 de dezembro de 2026 (fim da tarde)',itens:[
+  'O placar do <b>C3</b> passa a aparecer em <b>todas as gestantes</b>, mesmo sem DUM informada: nesse caso a contagem começa na <b>1ª ficha de pré-natal</b> da gestante (ou nos últimos 294 dias, quando não há nenhuma) e o número vem com <b>~</b> na frente, avisando que é aproximado até a DUM ser informada.']},
  {v:'2026.12.02b',t:'2 de dezembro de 2026 (tarde)',itens:[
   'Na lista nominal do <b>C3</b>, os itens que exigem uma quantidade mínima passam a mostrar o <b>placar embaixo do ✓/✗</b>: <b>7 consultas na gestação</b>, <b>7 afericoes de pressão arterial</b>, <b>7 registros de peso e altura</b> e <b>3 visitas do ACS</b> — quantas já constam nas fichas importadas e quantas ainda faltam, até fechar com o visto.',
   'O mesmo placar sai na <b>impressão</b> da lista e em quatro colunas novas na <b>exportação da busca ativa (Excel)</b>.']},
@@ -1513,7 +1515,7 @@ function tLista(b,rows){const s=UI.ind,d=IND[s.cod];const keys=Object.keys(d.bp)
     ${isG?'<button class="btn" id="ldet">🔎 Detectar partos/abortos</button><button class="btn" id="ldum">🩺 Regra da DUM / gestação</button>':''}
     <button class="btn" id="lupd">🔄 Atualizar lista</button>
     <button class="btn" id="lx">Exportar busca ativa (Excel)</button></div>
-   <div class="noprint"><div class="mini" style="margin-bottom:6px">${fmt(L.length)} ${isG?'gestantes':isC2?'crianças':'pessoas'}${isG?' · <b>DUM</b> editável · <b>DPP</b> = DUM + 280 dias · marque <b>Já ganhou?</b> ao nascer ou <b>Aborto?</b> se houve aborto · nos itens de <b>consultas</b>, <b>PA</b>, <b>peso/altura</b> e <b>visitas do ACS</b> o número embaixo mostra <b>quantas já constam nas fichas e quantas faltam</b>':isC2?' · ordenadas pela data em que completam <b>2 anos</b> — use o filtro de quadrimestre':''} · ✓ realizado · ✗ pendente · – não se aplica${nExtras?` · <b style="color:#1f5aa6">${nExtras} do cadastro ainda não constam no SIAPS</b>`:''}</div>
+   <div class="noprint"><div class="mini" style="margin-bottom:6px">${fmt(L.length)} ${isG?'gestantes':isC2?'crianças':'pessoas'}${isG?' · <b>DUM</b> editável · <b>DPP</b> = DUM + 280 dias · marque <b>Já ganhou?</b> ao nascer ou <b>Aborto?</b> se houve aborto · nos itens de <b>consultas</b>, <b>PA</b>, <b>peso/altura</b> e <b>visitas do ACS</b> o número embaixo mostra <b>quantas já constam nas fichas e quantas faltam</b> · o <b>~</b> antes do número quer dizer que a gestante <b>ainda não tem DUM</b>, então a contagem começa na 1ª ficha de pré-natal (passe o mouse para ver)':isC2?' · ordenadas pela data em que completam <b>2 anos</b> — use o filtro de quadrimestre':''} · ✓ realizado · ✗ pendente · – não se aplica${nExtras?` · <b style="color:#1f5aa6">${nExtras} do cadastro ainda não constam no SIAPS</b>`:''}</div>
    <div class="tw pg" id="lTw"><table>${thead}<tbody>
    ${bodyRows}</tbody></table></div>${pager(L.length,PS,'ip')}</div>
    <div class="printonly"><div class="tw"><table>${thead}<tbody>${bodyPrint}</tbody></table></div></div>`;
@@ -2374,21 +2376,38 @@ function eventosCuidado(p){const evs=[];
    (C3: 7 consultas, 7 afericoes de PA, 7 registros de peso/altura, 3 visitas do ACS).
    Conta pelas fichas importadas (Atendimento Individual e Procedimentos) e pelas
    visitas dos ACS, dentro da gestacao (DUM ate 294 dias). */
+function inicioGestacao(p){
+ if(!p)return null;
+ if(p.dum)return{ini:p.dum,aprox:false,origem:'DUM de '+brDate(p.dum)};
+ const nz=x=>String(x).trim().toUpperCase().replace(/[.\-]/g,'');
+ let ini='';
+ for(const a of (atendsPorPessoa().get(p.cod)||[])){
+  if(a.tipo!=='fai'||!a.data)continue;
+  const dd=diasAtras(a.data);if(dd===null||dd>294||dd<0)continue;
+  const ciaps=String(a.ciap||'').split(',').map(nz),cids=String(a.cid10||'').split(',').map(nz);
+  if(ciaps.some(gCiapOk)||cids.some(gCidOk)){if(!ini||a.data<ini)ini=a.data}}
+ if(ini)return{ini,aprox:true,origem:'sem DUM — contagem a partir da 1ª ficha de pré-natal ('+brDate(ini)+')'};
+ const d=new Date(TODAY.getTime()-294*MS_DAY).toISOString().slice(0,10);
+ return{ini:d,aprox:true,origem:'sem DUM e sem ficha de pré-natal — contagem dos últimos 294 dias'}}
 function progContagem(cod,k,p){
- if(!p||cod!=='C3'||!p.dum)return null;
+ if(!p||cod!=='C3')return null;
  if(k!=='B'&&k!=='C'&&k!=='D'&&k!=='E')return null;
- const naGest=d=>{const g=igDias(d,p.dum);return g!==null&&g>=0&&g<=294};
- if(k==='E'){const V=(visitasListaPorPessoa().get(p.cod)||[]).filter(v=>v.desfecho==='1'&&v.data&&naGest(v.data));
-  return{n:V.length,meta:3,oq:'visita(s) do ACS'}}
- const evs=eventosCuidado(p).filter(e=>e.data&&naGest(e.data));
- if(k==='B')return{n:evs.filter(e=>e.consulta).length,meta:7,oq:'consulta(s)'};
- if(k==='C')return{n:evs.filter(e=>e.pa).length,meta:7,oq:'afericao(oes) de PA'};
- return{n:evs.filter(e=>e.pesoAlt).length,meta:7,oq:'registro(s) de peso e altura'}}
+ const b=inicioGestacao(p);if(!b)return null;
+ const dentro=d=>{const g=igDias(d,b.ini);return g!==null&&g>=0&&g<=294};
+ const base={meta:k==='E'?3:7,aprox:b.aprox,origem:b.origem};
+ if(k==='E'){const V=(visitasListaPorPessoa().get(p.cod)||[]).filter(v=>v.desfecho==='1'&&v.data&&dentro(v.data));
+  return{...base,n:V.length,oq:'visita(s) do ACS'}}
+ const evs=eventosCuidado(p).filter(e=>e.data&&dentro(e.data));
+ if(k==='B')return{...base,n:evs.filter(e=>e.consulta).length,oq:'consulta(s)'};
+ if(k==='C')return{...base,n:evs.filter(e=>e.pa).length,oq:'afericao(oes) de pressão arterial'};
+ return{...base,n:evs.filter(e=>e.pesoAlt).length,oq:'registro(s) de peso e altura'}}
 function progTxt(cod,k,p){const pr=progContagem(cod,k,p);if(!pr)return '';
  const falta=Math.max(0,pr.meta-pr.n);
  const cor=falta?(pr.n?'#b26a00':'#b3261e'):'#0f6b41';
- return `<div class="mini" style="margin-top:2px;line-height:1.25;color:${cor};font-weight:600" title="${pr.n} de ${pr.meta} ${pr.oq} registrada(s) nas fichas importadas${falta?' · faltam '+falta:' · completo'}">${pr.n}/${pr.meta}${falta?'<br><span style="font-weight:500">faltam '+falta+'</span>':''}</div>`}
-function progCel(cod,k,p){const pr=progContagem(cod,k,p);if(!pr)return '';return pr.n+'/'+pr.meta+(pr.n<pr.meta?' (faltam '+(pr.meta-pr.n)+')':' (completo)')}
+ const tit=pr.n+' de '+pr.meta+' '+pr.oq+' nas fichas importadas'+(falta?' · faltam '+falta:' · completo')+' · '+pr.origem+(pr.aprox?' · informe a DUM para a contagem exata':'');
+ return `<div class="mini" style="margin-top:2px;line-height:1.25;color:${cor};font-weight:600" title="${esc(tit)}">${pr.aprox?'~':''}${pr.n}/${pr.meta}${falta?'<br><span style="font-weight:500">faltam '+falta+'</span>':''}</div>`}
+function progCel(cod,k,p){const pr=progContagem(cod,k,p);if(!pr)return '';
+ return (pr.aprox?'~':'')+pr.n+'/'+pr.meta+(pr.n<pr.meta?' (faltam '+(pr.meta-pr.n)+')':' (completo)')+(pr.aprox?' [sem DUM]':'')}
 function esusConfirma(cod,k,p){if(!p)return false;const A=atendsPorPessoa().get(p.cod)||[];const w=(a,meses)=>diasAtras(a.data)<=Math.round(meses*30.4);
  if(cod==='C1'&&k==='NM')return A.some(a=>a.tipo==='fai'&&TP_ATEND_PROG.includes(String(a.tipoAtend))&&w(a,4));
  if(cod==='C4'||cod==='C5'){if(k==='A')return A.some(a=>a.tipo==='fai'&&w(a,6));if(k==='B')return A.some(a=>a.tipo==='fai'&&a.pas&&a.pad&&w(a,6));if(k==='C')return A.some(a=>a.tipo==='fai'&&a.peso&&a.altura&&w(a,12));if(k==='D')return visitas2com30d(p,12);if(cod==='C4'&&k==='E')return exameFeito(p,EX_GLICADA,12);if(cod==='C4'&&k==='F')return exameFeito(p,EX_PE_DIAB,12)}

@@ -69,5 +69,14 @@ create policy eqm_update on public.equipe_marcacoes
   using (exists (select 1 from public.meu_acesso() a where a.papel = 'admin'))
   with check (exists (select 1 from public.meu_acesso() a where a.papel = 'admin'));
 
--- 5) (opcional) liberar de uma vez a permissao de marcar para todas as equipes:
--- update public.usuarios_autorizados set pode_editar = true where papel = 'equipe';
+-- 5) Libera de uma vez a permissao de marcar para TODAS as equipes ja cadastradas.
+--    (e-mails liberados daqui para frente seguem o que for escolhido na tela
+--     "Acessos das equipes": somente consulta ou consulta + marcacoes)
+update public.usuarios_autorizados
+   set pode_editar = true
+ where papel = 'equipe';
+
+-- Conferencia: mostra como ficou cada acesso
+select email, papel, equipe, pode_editar
+  from public.usuarios_autorizados
+ order by papel, equipe, email;

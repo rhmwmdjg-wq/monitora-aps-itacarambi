@@ -287,7 +287,7 @@ tr.ntAv>td:first-child{box-shadow:inset 3px 0 0 #2f6fb0}
 @media(max-width:700px){.compsel .cl,.compsel .cg{display:none}#orientBtn{display:none}}
 @media print{.stkhd,.stksb,#compBox{display:none!important}}
 
-.modo-equipe #impBtn,.modo-equipe #goImp2,.modo-equipe #bkNow,.modo-equipe #toImp,.modo-equipe #gi,.modo-equipe [data-del],.modo-equipe [data-go=cadastro],.modo-equipe [data-go=imp],.modo-equipe [data-go=config],.modo-equipe [data-go=equipes],.modo-equipe [data-go=esus]{display:none!important}
+.modo-equipe #lesus,.modo-equipe #ldet,.modo-equipe #ldum,.modo-equipe #impBtn,.modo-equipe #goImp2,.modo-equipe #bkNow,.modo-equipe #toImp,.modo-equipe #gi,.modo-equipe [data-del],.modo-equipe [data-go=cadastro],.modo-equipe [data-go=imp],.modo-equipe [data-go=config],.modo-equipe [data-go=equipes],.modo-equipe [data-go=esus]{display:none!important}
 </style>
 <script src="supabase.min.js"></script></head>
 <body><div class="overlay" id="ovl"></div>
@@ -300,6 +300,7 @@ tr.ntAv>td:first-child{box-shadow:inset 3px 0 0 #2f6fb0}
   <div class="spacer"></div>
   <div id="compBox"></div>
   <button class="cloudpill ok" id="cloudPill" title="Situação da sincronização com a nuvem">☁ Conectando…</button>
+  <button class="btn" id="novBtn" title="O que mudou no sistema">✨ <span class="lbl-out">Novidades</span></button>
   <button class="btn" id="orientBtn" title="Alterna entre impressão retrato e paisagem">🖨 Retrato</button>
   <button class="btn pri" id="impBtn">⬆ Importar</button>
   <button class="btn danger" id="outBtn" title="Sair do sistema">⏏ <span class="lbl-out">Sair</span></button>
@@ -386,10 +387,90 @@ const KV={db:null,
 const S={dumCfg:{soMedicoEquipe:true,ignorarProf:['705102306009540','702608274362042','700202485963722'],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true},pEdit:{},pNew:[],fEdit:{},fNew:[],eqCfg:{},links:{},imports:[],log:[],seq:1,lastBackup:'',visits:[],visitsLog:[],eSusLog:[],mkEdit:{},atends:[],atendsOdonto:[],atendsLog:[],profNomes:{},coletivas:[],coletivasLog:[],consumo:[],consumoLog:[],procedimentos:[],procedimentosLog:[],vitaMk:{},vitaDoses:[],vitaLog:[],cadLog:[],notifFeito:{},notifAviso:{}};
 const SKEYS=Object.keys(S);
 /* ===================== Acesso por equipe (painel somente consulta) ===================== */
-const PERFIL={papel:'admin',equipe:''};
+const PERFIL={papel:'admin',equipe:'',edita:false};
 const isEquipe=()=>PERFIL.papel==='equipe';
-let _avisoConsulta=0;
-function avisoConsulta(){if(Date.now()-_avisoConsulta>8000){_avisoConsulta=Date.now();toast('👁 Acesso de consulta: alterações não são salvas.')}}
+const podeEditarEq=()=>isEquipe()&&!!PERFIL.edita;
+const EQ_KEYS=['mkEdit','pEdit','pNew','notifFeito'];
+let _avisoConsulta=0,_eqOk=false,_mkTmp=[];
+function avisoConsulta(){if(Date.now()-_avisoConsulta>8000){_avisoConsulta=Date.now();
+ toast(podeEditarEq()?'👁 Neste painel você pode marcar os itens dos indicadores, a DUM/parto/aborto e a notificação compulsória. As outras alterações não são salvas.':'👁 Acesso de consulta: alterações não são salvas.',podeEditarEq()?6000:3200)}}
+/* ===== Marcações feitas pelas equipes (tabela equipe_marcacoes → a Coordenação aplica na base) ===== */
+const MARC={busy:false,last:''};
+function descMarc(r){const v=r.valor||'';
+ if(r.tipo==='mk'){const pp=String(r.chave).split('|');return 'item '+pp.slice(1).join(' · ')+' → '+(v==='1'?'realizado':'pendente')}
+ if(r.tipo==='notif')return 'notificação compulsória '+(v==='1'?'marcada como notificada':'desmarcada');
+ const nm=r.descricao||r.chave;
+ if(r.tipo==='dum')return 'DUM de '+nm+': '+(v?brDate(v):'(vazio)');
+ if(r.tipo==='parto')return 'data do parto de '+nm+': '+(v?brDate(v):'(vazio)');
+ if(r.tipo==='aborto')return 'aborto de '+nm+': '+(v?brDate(v):'(vazio)');
+ return r.tipo+' '+r.chave+' = '+v}
+function aplicarMarcacao(r){const v=(r.valor==null)?'':String(r.valor);
+ if(r.tipo==='mk'){S.mkEdit=S.mkEdit||{};S.mkEdit[r.chave]=(v==='1')?1:0;return true}
+ if(r.tipo==='notif'){S.notifFeito=S.notifFeito||{};
+  if(v==='1')S.notifFeito[r.chave]={quando:r.criado_em||new Date().toISOString(),por:r.email||''};else delete S.notifFeito[r.chave];return true}
+ if(r.tipo==='dum'||r.tipo==='parto'||r.tipo==='aborto'){const cod=r.chave,ch={};ch[r.tipo]=v;
+  if(r.tipo==='parto'&&v)ch.aborto='';
+  if(r.tipo==='aborto'&&v){ch.parto='';ch.abortoEsus=false}
+  const nv=(S.pNew||[]).find(z=>z.cod===cod);
+  if(nv)Object.assign(nv,ch);else{S.pEdit=S.pEdit||{};S.pEdit[cod]={...(S.pEdit[cod]||{}),...ch}}
+  return true}
+ return false}
+function limparCaches(){_dumA=null;_dumAk='';_gstC=null;_gstK='';_taC=null;_taK='';_apc=null;_apk=-1;_ppl=null;_pplk=-1;_vitaC=null;_ntC=null;_ntK=''}
+async function eqFilaGet(){return (await KV.get('__eqFila'))||[]}
+async function eqMarcar(tipo,chave,valor,descricao){
+ if(!podeEditarEq())return;_eqOk=true;
+ const row={equipe:PERFIL.equipe,email:CLOUD.email||'',tipo,chave:String(chave),valor:(valor==null)?'':String(valor),descricao:descricao||''};
+ try{const{error}=await CLOUD.sb.from('equipe_marcacoes').insert(row);if(error)throw error;toast('✓ Enviado para a Coordenação',2000)}
+ catch(e){console.warn('marcação',e);const f=await eqFilaGet();f.push(row);await KV.set('__eqFila',f);
+  toast('Sem conexão agora: a marcação ficou guardada neste aparelho e será enviada quando a internet voltar.',6000)}}
+async function eqMarcarMk(list){if(!podeEditarEq())return;for(const st of (list||[]))await eqMarcar('mk',st,'1','confirmado pelo sistema')}
+async function enviarFilaEq(){if(!podeEditarEq())return;const f=await eqFilaGet();if(!f.length)return;
+ try{const{error}=await CLOUD.sb.from('equipe_marcacoes').insert(f);if(error)throw error;await KV.set('__eqFila',[]);
+  toast('✓ '+f.length+' marcação(ões) guardada(s) foram enviadas',4000)}catch(e){console.warn('fila',e)}}
+async function carregarMinhasMarcacoes(){
+ try{const{data,error}=await CLOUD.sb.from('equipe_marcacoes').select('tipo,chave,valor,email,criado_em').eq('equipe',PERFIL.equipe).eq('aplicado',false).order('id');
+  if(error)throw error;let n=0;for(const r of (data||[]))if(aplicarMarcacao(r))n++;if(n)limparCaches();return n}
+ catch(e){console.warn('minhas marcações',e);return 0}}
+async function puxarMarcacoesEquipes(manual){
+ if(isEquipe()||MARC.busy)return;MARC.busy=true;
+ try{const{data,error}=await CLOUD.sb.from('equipe_marcacoes').select('*').eq('aplicado',false).order('id');
+  if(error)throw error;
+  if(!data||!data.length){if(manual)toast('Nenhuma marcação nova das equipes.');return}
+  const ids=[];for(const r of data)if(aplicarMarcacao(r))ids.push(r.id);
+  if(!ids.length)return;
+  await save('mkEdit','notifFeito','pEdit','pNew');
+  for(const r of data){if(ids.indexOf(r.id)<0)continue;logAction('Marcação da equipe aplicada',(r.equipe?eqName(r.equipe):'')+' · '+(r.email||'—')+' · '+descMarc(r))}
+  const{error:e2}=await CLOUD.sb.from('equipe_marcacoes').update({aplicado:true,aplicado_em:new Date().toISOString()}).in('id',ids);
+  if(e2)throw e2;
+  MARC.last=new Date().toISOString();await KV.set('__marcLast',MARC.last);
+  limparCaches();buildDB();PAINEL.agendar();
+  toast('✓ '+ids.length+' marcação(ões) das equipes aplicada(s) na base',6000);render()}
+ catch(e){console.warn('marcações das equipes',e);if(manual)toast('Não foi possível buscar as marcações: '+esc(e.message||e))}
+ finally{MARC.busy=false}}
+/* ===== Novidades: o que mudou em cada atualização do sistema ===== */
+const APP_VER='2026.12.02';
+const MUDANCAS=[
+ {v:'2026.12.02',t:'2 de dezembro de 2026',itens:[
+  'As equipes podem receber permissão para <b>marcar o que já foi feito</b> (os itens ✓/✗ dos indicadores) e <b>informar a DUM</b>, a data do parto e o aborto das gestantes, direto no painel delas.',
+  'Em <b>Acessos das equipes</b>, cada e-mail passa a ser liberado como <b>somente consulta</b> ou <b>consulta + marcações</b>, e a permissão pode ser trocada a qualquer momento.',
+  'As marcações das equipes entram na base da Coordenação automaticamente e ficam registradas no histórico com o e-mail de quem marcou, a data e a hora.',
+  'As equipes com permissão também podem marcar os casos da <b>Notificação compulsória</b> como notificados.',
+  'Marcação feita sem internet fica guardada no aparelho e é enviada sozinha quando a conexão voltar.',
+  'Esta janela de <b>Novidades</b>: sempre que o sistema for atualizado ela abre sozinha mostrando o que mudou — e fica disponível no botão <b>✨ Novidades</b>, no alto da tela.']}
+];
+function novidadesModal(lista,novo){
+ openModal(novo?'✨ O sistema foi atualizado':'✨ Novidades do sistema',
+  (novo?'<div class="info" style="margin-bottom:10px">Veja o que mudou desde a última vez que você abriu o Monitora APS.</div>':'')+
+  (lista||[]).map(m=>'<div style="margin-bottom:14px"><div class="mini" style="margin-bottom:4px"><b>Versão '+esc(m.v)+'</b> · '+esc(m.t)+'</div><ul class="small" style="padding-left:18px;margin:0">'+m.itens.map(i=>'<li style="margin-bottom:5px">'+i+'</li>').join('')+'</ul></div>').join('')+
+  '<p class="mini" style="margin:0">Versão instalada: <b>'+esc(APP_VER)+'</b></p>',
+  async()=>true,null,'Entendi')}
+async function novidadesCheck(){
+ try{const vista=await KV.get('__verVista');
+  if(vista===APP_VER)return;
+  await KV.set('__verVista',APP_VER);
+  const novas=vista?MUDANCAS.filter(m=>String(m.v)>String(vista)):MUDANCAS.slice(0,1);
+  if(novas.length)setTimeout(()=>novidadesModal(novas,true),900)}
+ catch(e){console.warn('novidades',e)}}
 
 function snapshotEquipe(eqId){
  const e=DB.eqById[eqId];const ine=e&&e.ine?onlyDig(e.ine):'';
@@ -435,20 +516,20 @@ function prepararModoEquipe(){
  document.body.classList.add('modo-equipe');
  NAV.length=0;NAV.push({t:'Equipe '+(DB.eq[0]?DB.eq[0].nome.replace('Equipe ',''):PERFIL.equipe),items:[['home','O que fazer agora','home'],['ind','Indicadores','chart'],['rel','Relatórios','chart'],['notif','Notificação compulsória','alert'],['acs','Visitas dos ACS','team'],['atend','Atendimentos e-SUS / Procedimentos','chart']]});
  UI.rel.eq=PERFIL.equipe;
- const f=document.querySelector('aside .foot');if(f)f.innerHTML=`Painel da <b>${esc(DB.eq[0]?DB.eq[0].nome:PERFIL.equipe)}</b> · somente consulta<br>Dados atualizados em ${PERFIL.geradoEm?new Date(PERFIL.geradoEm).toLocaleString('pt-BR'):'—'}<br>Coordenação da Atenção Primária`;
+ const f=document.querySelector('aside .foot');if(f)f.innerHTML=`Painel da <b>${esc(DB.eq[0]?DB.eq[0].nome:PERFIL.equipe)}</b> · ${PERFIL.edita?'consulta + marcações':'somente consulta'}<br>Dados atualizados em ${PERFIL.geradoEm?new Date(PERFIL.geradoEm).toLocaleString('pt-BR'):'—'}<br>Coordenação da Atenção Primária`;
 }
-function wireEquipe(){const pill=$('#cloudPill');pill.className='cloudpill ok';pill.textContent='👁 '+(DB.eq[0]?DB.eq[0].nome:'Equipe')+' · consulta';
- pill.onclick=()=>{const md=openModal('Acesso da equipe',`<div class="small">Conectado como <b>${esc(CLOUD.email)}</b><br>Equipe: <b>${esc(DB.eq[0]?DB.eq[0].nome:PERFIL.equipe)}</b><br>Dados atualizados em: <b>${PERFIL.geradoEm?new Date(PERFIL.geradoEm).toLocaleString('pt-BR'):'—'}</b></div><p class="mini">Este acesso é somente para consulta dos indicadores, relatórios e monitoramento da sua equipe. Os dados são atualizados pela Coordenação da Atenção Primária.</p><div class="bar" style="margin-top:12px"><button class="btn pri" id="eqRel">⟳ Recarregar dados</button><button class="btn danger" id="eqOut">Sair</button></div>`);
+function wireEquipe(){const pill=$('#cloudPill');pill.className='cloudpill ok';pill.textContent=(PERFIL.edita?'✏ ':'👁 ')+(DB.eq[0]?DB.eq[0].nome:'Equipe')+(PERFIL.edita?' · consulta + marcações':' · consulta');
+ pill.onclick=()=>{const md=openModal('Acesso da equipe',`<div class="small">Conectado como <b>${esc(CLOUD.email)}</b><br>Equipe: <b>${esc(DB.eq[0]?DB.eq[0].nome:PERFIL.equipe)}</b><br>Dados atualizados em: <b>${PERFIL.geradoEm?new Date(PERFIL.geradoEm).toLocaleString('pt-BR'):'—'}</b></div><p class="mini">${PERFIL.edita?'Além de consultar, você pode <b>marcar os itens dos indicadores como realizados</b>, <b>informar a DUM</b>, a data do parto e o aborto das gestantes e marcar a <b>notificação compulsória</b>. Cada marcação vai para a Coordenação com o seu e-mail, a data e a hora.':'Este acesso é somente para consulta dos indicadores, relatórios e monitoramento da sua equipe. Os dados são atualizados pela Coordenação da Atenção Primária.'}</p><div class="bar" style="margin-top:12px"><button class="btn pri" id="eqRel">⟳ Recarregar dados</button><button class="btn danger" id="eqOut">Sair</button></div>`);
   $('#eqRel',md.bg).onclick=()=>location.reload();$('#eqOut',md.bg).onclick=sair}}
 
 /* ===================== Tela do administrador: acessos das equipes ===================== */
 async function vAcessos(m){
  const link=location.origin+location.pathname;
- m.innerHTML=head('Acessos das equipes','Cada equipe entra pelo mesmo link com o próprio e-mail e vê somente os indicadores, relatórios e monitoramento da sua equipe (somente consulta).')+
+ m.innerHTML=head('Acessos das equipes','Cada equipe entra pelo mesmo link com o próprio e-mail e vê apenas os indicadores, relatórios e monitoramento da sua equipe. O acesso pode ser <b>somente consulta</b> ou <b>consulta + marcações</b> (a equipe marca o que já foi feito e informa a DUM).')+
  `<div class="grid g3">
   <div class="card"><h3>Liberar um acesso</h3>
    <label class="fld">E-mail da pessoa<input type="email" id="acEm" placeholder="nome@exemplo.com" inputmode="email" autocomplete="off"></label>
-   <label class="fld">Acesso<select id="acEq"><option value="" selected disabled>Selecione…</option>${DB.eq.map(e=>`<option value="${e.id}">${esc(e.nome)} (somente consulta)</option>`).join('')}<option value="__admin">Coordenação (acesso total)</option></select></label>
+   <label class="fld">Acesso<select id="acEq"><option value="" selected disabled>Selecione…</option><optgroup label="Somente consulta">${DB.eq.map(e=>`<option value="${e.id}">${esc(e.nome)} · somente consulta</option>`).join('')}</optgroup><optgroup label="Consulta + marcar o que foi feito">${DB.eq.map(e=>`<option value="${e.id}|edit">${esc(e.nome)} · consulta + marcações</option>`).join('')}</optgroup><option value="__admin">Coordenação (acesso total)</option></select></label>
    <button class="btn pri" id="acAdd" style="margin-top:12px">＋ Liberar acesso</button></div>
   <div class="card"><h3>Como a pessoa entra</h3><ol class="small" style="padding-left:18px;margin:6px 0">
    <li>Abre o link: <a href="${link}" target="_blank">${esc(link)}</a></li><li>Digita o e-mail liberado e cria uma senha em <b>"Primeiro acesso? Criar senha"</b>.</li><li>Clica no link de confirmação que chega no e-mail.</li><li>Volta ao link e clica em <b>Entrar</b>.</li></ol>
@@ -456,30 +537,55 @@ async function vAcessos(m){
   <div class="card"><h3>Painéis das equipes</h3><p class="small">Os painéis são atualizados automaticamente alguns segundos depois de cada alteração sua (importações, edições etc.).</p>
    <p class="mini">Última atualização: <b>${PAINEL.last?new Date(PAINEL.last).toLocaleString('pt-BR'):'ainda não publicada'}</b></p>
    <button class="btn" id="acPub">⟳ Atualizar painéis agora</button></div></div>
+  <div class="card" style="margin-top:14px"><h3>Marcações feitas pelas equipes</h3>
+   <p class="small">As equipes com <b>consulta + marcações</b> podem marcar os itens dos indicadores como realizados, informar a <b>DUM</b>, a data do parto e o aborto das gestantes e marcar a <b>notificação compulsória</b>. O sistema traz essas marcações para a sua base automaticamente (ao abrir e a cada 3 minutos) e registra cada uma no histórico com o e-mail de quem marcou.</p>
+   <p class="mini">Última busca: <b>${MARC.last?new Date(MARC.last).toLocaleString('pt-BR'):'ainda não buscada neste aparelho'}</b></p>
+   <div class="bar"><button class="btn pri" id="acMarc">↻ Buscar marcações agora</button><button class="btn" id="acMarcHist">🕓 Ver as últimas marcações</button></div></div>
   <div class="card" style="margin-top:14px"><h3>Pessoas com acesso</h3><div id="acList" class="small muted">Carregando…</div></div>`;
+ $('#acMarc').onclick=()=>puxarMarcacoesEquipes(true);
+ $('#acMarcHist').onclick=async()=>{
+  const md=openModal('Últimas marcações das equipes','<div class="small muted">Carregando…</div>');
+  const box=$('.body',md.bg);
+  try{const{data,error}=await CLOUD.sb.from('equipe_marcacoes').select('*').order('id',{ascending:false}).limit(200);
+   if(error)throw error;
+   box.innerHTML=(data&&data.length)?`<div class="tw" style="max-height:460px"><table><thead><tr><th>Quando</th><th>Equipe</th><th>Quem</th><th>O que</th><th>Situação</th></tr></thead><tbody>${data.map(r=>`<tr><td class="mini">${r.criado_em?new Date(r.criado_em).toLocaleString('pt-BR'):''}</td><td class="mini">${esc(r.equipe?eqName(r.equipe):'')}</td><td class="mini">${esc(r.email||'')}</td><td class="small">${esc(descMarc(r))}</td><td class="mini">${r.aplicado?'<span class="tag green">aplicada</span>':'<span class="tag">aguardando</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhuma marcação enviada pelas equipes ainda.</div>'}
+  catch(e){box.innerHTML='<div class="small">Não foi possível carregar: '+esc(e.message||e)+'<div class="mini" style="margin-top:8px">Se a mensagem fala da tabela <b>equipe_marcacoes</b>, rode no Supabase o script SQL desta atualização.</div></div>'}};
  $('#acCopy').onclick=()=>{const t=`Olá! Seu acesso ao Monitora APS (painel da sua equipe) foi liberado.\n1) Abra: ${link}\n2) Digite seu e-mail e uma senha (mínimo 6 caracteres) e clique em "Primeiro acesso? Criar senha".\n3) Confirme pelo link que chegará no seu e-mail.\n4) Volte ao endereço e clique em Entrar.`;navigator.clipboard.writeText(t).then(()=>toast('Mensagem copiada ✓'),()=>prompt('Copie a mensagem:',t))};
  $('#acPub').onclick=()=>PAINEL.publicar(true);
  $('#acAdd').onclick=async()=>{const email=$('#acEm').value.trim().toLowerCase(),v=$('#acEq').value;
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('Digite um e-mail válido');$('#acEm').focus();return}
   if(!v){toast('Escolha qual acesso liberar');$('#acEq').focus();return}
-  const row=v==='__admin'?{email,papel:'admin',equipe:null}:{email,papel:'equipe',equipe:v};
-  const{error}=await CLOUD.sb.from('usuarios_autorizados').upsert(row);if(error){toast('Erro: '+esc(error.message));return}
-  toast('Acesso liberado ✓');logAction('Acesso liberado',email+' → '+(v==='__admin'?'Coordenação':v));$('#acEm').value='';$('#acEq').value='';listarAcessos()};
+  const ed=/\|edit$/.test(v),eqv=ed?v.replace(/\|edit$/,''):v;
+  const row=v==='__admin'?{email,papel:'admin',equipe:null,pode_editar:false}:{email,papel:'equipe',equipe:eqv,pode_editar:ed};
+  let{error}=await CLOUD.sb.from('usuarios_autorizados').upsert(row);
+  if(error&&/pode_editar|column/i.test(error.message||'')){delete row.pode_editar;({error}=await CLOUD.sb.from('usuarios_autorizados').upsert(row));
+   if(!error&&ed)toast('Acesso liberado, mas sem a permissão de marcar: rode no Supabase o script SQL desta atualização.',8000)}
+  if(error){toast('Erro: '+esc(error.message));return}
+  toast('Acesso liberado ✓');logAction('Acesso liberado',email+' → '+(v==='__admin'?'Coordenação (total)':eqName(eqv)+(ed?' · consulta + marcações':' · somente consulta')));$('#acEm').value='';$('#acEq').value='';listarAcessos()};
  listarAcessos();
 }
 async function listarAcessos(){const box=$('#acList');if(!box)return;
- const{data,error}=await CLOUD.sb.from('usuarios_autorizados').select('email,papel,equipe,criado_em').order('papel').order('equipe').order('email');
+ let{data,error}=await CLOUD.sb.from('usuarios_autorizados').select('email,papel,equipe,pode_editar,criado_em').order('papel').order('equipe').order('email');
+ if(error&&/pode_editar|column/i.test(error.message||'')){({data,error}=await CLOUD.sb.from('usuarios_autorizados').select('email,papel,equipe,criado_em').order('papel').order('equipe').order('email'))}
  if(error){box.textContent='Erro ao carregar: '+error.message;return}
  box.classList.remove('muted');
- box.innerHTML=`<div class="tw"><table><thead><tr><th>E-mail</th><th>Acesso</th><th>Liberado em</th><th></th></tr></thead><tbody>${data.map(u=>`<tr><td>${esc(u.email)}</td><td>${u.papel==='admin'?'<b>Coordenação (total)</b>':eqChip(u.equipe)+' <span class="mini">consulta</span>'}</td><td class="mini">${u.criado_em?new Date(u.criado_em).toLocaleDateString('pt-BR'):''}</td><td>${u.email.toLowerCase()===CLOUD.email.toLowerCase()?'<span class="mini">você</span>':`<button class="btn sm danger" data-del="${esc(u.email)}">Remover</button>`}</td></tr>`).join('')}</tbody></table></div>`;
+ box.innerHTML=`<div class="tw"><table><thead><tr><th>E-mail</th><th>Acesso</th><th>Liberado em</th><th></th></tr></thead><tbody>${data.map(u=>`<tr><td>${esc(u.email)}</td><td>${u.papel==='admin'?'<b>Coordenação (total)</b>':eqChip(u.equipe)+(u.pode_editar?' <span class="tag green">consulta + marcações</span>':' <span class="mini">somente consulta</span>')}</td><td class="mini">${u.criado_em?new Date(u.criado_em).toLocaleDateString('pt-BR'):''}</td><td>${u.email.toLowerCase()===CLOUD.email.toLowerCase()?'<span class="mini">você</span>':`${u.papel==='equipe'?`<button class="btn sm" data-perm="${esc(u.email)}" data-on="${u.pode_editar?1:0}" title="${u.pode_editar?'Voltar para somente consulta':'Deixar esta pessoa marcar o que foi feito e informar a DUM'}">${u.pode_editar?'↩ Só consulta':'✏ Permitir marcar'}</button> `:''}<button class="btn sm danger" data-del="${esc(u.email)}">Remover</button>`}</td></tr>`).join('')}</tbody></table></div>`;
+ box.querySelectorAll('[data-perm]').forEach(b=>b.onclick=async()=>{const em=b.dataset.perm,on=b.dataset.on==='1';
+  const{error}=await CLOUD.sb.from('usuarios_autorizados').update({pode_editar:!on}).eq('email',em);
+  if(error){toast('Erro: '+esc(error.message)+(/pode_editar|column/i.test(error.message||'')?' — rode no Supabase o script SQL desta atualização.':''),8000);return}
+  toast(!on?'Agora essa pessoa pode marcar o que foi feito ✓':'Voltou para somente consulta ✓',5000);
+  logAction('Permissão de marcação alterada',em+' → '+(!on?'consulta + marcações':'somente consulta'));listarAcessos()});
  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const em=b.dataset.del,u=data.find(x=>x.email===em)||{};
-  const md=openModal('Remover acesso?',`<p style="margin:0 0 8px"><b>${esc(em)}</b> não vai mais conseguir entrar no Monitora APS.</p><p class="small muted" style="margin:0">Acesso atual: ${u.papel==='admin'?'Coordenação (total)':esc(eqName(u.equipe))+' · consulta'}. Para devolver o acesso, basta liberar o e-mail de novo.</p>`,
+  const md=openModal('Remover acesso?',`<p style="margin:0 0 8px"><b>${esc(em)}</b> não vai mais conseguir entrar no Monitora APS.</p><p class="small muted" style="margin:0">Acesso atual: ${u.papel==='admin'?'Coordenação (total)':esc(eqName(u.equipe))+(u.pode_editar?' · consulta + marcações':' · somente consulta')}. Para devolver o acesso, basta liberar o e-mail de novo.</p>`,
    async()=>{const{error}=await CLOUD.sb.from('usuarios_autorizados').delete().eq('email',em);if(error){toast('Erro: '+esc(error.message));return false}toast('Acesso removido');logAction('Acesso removido',em);listarAcessos()},null,'Remover acesso');
   const ok=$('#mOk',md.bg);if(ok)ok.className='btn danger'});
 }
 
 async function loadState(){for(const k of SKEYS){const v=await KV.get(k);if(v!==undefined)S[k]=v}}
-async function save(...keys){if(isEquipe()){avisoConsulta();return}for(const k of(keys.length?keys:SKEYS)){await KV.set(k,S[k]);CLOUD.mark(k)}}
+async function save(...keys){const ks=keys.length?keys:SKEYS;
+ if(isEquipe()){if(!podeEditarEq()||!_eqOk){avisoConsulta();return}_eqOk=false;
+  for(const k of ks)if(EQ_KEYS.indexOf(k)>=0)await KV.set(k,S[k]);return}
+ for(const k of ks){await KV.set(k,S[k]);CLOUD.mark(k)}}
 function logAction(acao,detalhe){if(isEquipe())return;S.log.unshift({quando:new Date().toISOString(),acao,detalhe,por:CLOUD.email||''});if(S.log.length>3000)S.log.length=3000;save('log')}
 
 const CLOUD={
@@ -602,13 +708,18 @@ async function iniciar(){
   try{await save('dumCfg')}catch(e){}}
  let offline=false;
  try{
-  let{data:aut,error:ea}=await CLOUD.sb.from('usuarios_autorizados').select('email,papel,equipe').ilike('email',CLOUD.email).limit(1);
+  let{data:aut,error:ea}=await CLOUD.sb.from('usuarios_autorizados').select('email,papel,equipe,pode_editar').ilike('email',CLOUD.email).limit(1);
+  if(ea&&/pode_editar|column/i.test(ea.message||'')){({data:aut,error:ea}=await CLOUD.sb.from('usuarios_autorizados').select('email,papel,equipe').ilike('email',CLOUD.email).limit(1))}
   if(ea&&/papel|equipe|column/i.test(ea.message||'')){({data:aut,error:ea}=await CLOUD.sb.from('usuarios_autorizados').select('email').ilike('email',CLOUD.email).limit(1))}
   if(ea)throw ea;
-  if(aut&&aut.length&&aut[0].papel==='equipe'){PERFIL.papel='equipe';PERFIL.equipe=aut[0].equipe;
+  if(aut&&aut.length&&aut[0].papel==='equipe'){PERFIL.papel='equipe';PERFIL.equipe=aut[0].equipe;PERFIL.edita=!!aut[0].pode_editar;
    const ok=await carregarPainelEquipe();
    if(!ok){gate(`<h2>Painel ainda não disponível</h2><p class="small">O painel da sua equipe ainda não foi publicado pela Coordenação. Tente novamente mais tarde.</p><div class="bar"><button class="btn pri" onclick="location.reload()">Tentar de novo</button><button class="btn" onclick="sair()">Sair</button></div>`);return}
-   gateClose();buildDB();prepararModoEquipe();wireChrome();wireEquipe();render();return}
+   await carregarMinhasMarcacoes();
+   gateClose();buildDB();prepararModoEquipe();wireChrome();wireEquipe();render();
+   enviarFilaEq();novidadesCheck();
+   window.addEventListener('online',()=>enviarFilaEq());
+   return}
   if(!aut||!aut.length){await CLOUD.sb.auth.signOut();gate(`<h2>Acesso não autorizado</h2><p class="small">O e-mail <b>${esc(CLOUD.email)}</b> ainda não foi liberado para usar o sistema. Peça à Coordenação da Atenção Primária para incluir seu e-mail na lista de usuários autorizados.</p><button class="btn" onclick="location.reload()">Voltar</button>`);return}
   if(CLOUD.dirty.size)await CLOUD.push();
   await CLOUD.pull((i,n)=>gateProgress('Baixando dados da nuvem…',i,n));
@@ -618,7 +729,10 @@ async function iniciar(){
  gateClose();
  buildDB();wireChrome();wireCloud();render();
  PAINEL.last=(await KV.get('__painelLast'))||'';
+ MARC.last=(await KV.get('__marcLast'))||'';
  if(!offline)PAINEL.existe().then(x=>{if(!x)PAINEL.publicar()}).catch(()=>{});
+ if(!offline)puxarMarcacoesEquipes();
+ novidadesCheck();
  CLOUD.setState(offline?'off':(CLOUD.dirty.size?'pend':'ok'));
  if(offline)toast('Sem internet: usando a cópia salva neste aparelho. As alterações serão enviadas quando a conexão voltar.',7000);
 }
@@ -630,6 +744,7 @@ function wireCloud(){
   <div class="bar" style="margin-top:12px"><button class="btn pri" id="cSync">⟳ Sincronizar agora</button><button class="btn danger" id="cOut">Sair deste aparelho</button><button class="btn danger" id="cOutAll">🚪 Sair de todos os aparelhos</button></div>`);
  $('#cSync',md.bg).onclick=async()=>{md.close();await CLOUD.push();await CLOUD.check();toast('Sincronizado ✓')};$('#cOut',md.bg).onclick=sair;$('#cOutAll',md.bg).onclick=()=>{md.close();sairTodos()}};
  setInterval(()=>CLOUD.check(),120000);
+ setInterval(()=>puxarMarcacoesEquipes(),180000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)CLOUD.check()});
  window.addEventListener('online',()=>{CLOUD.push();CLOUD.check()});
  window.addEventListener('offline',()=>CLOUD.setState('off'));
@@ -1404,12 +1519,12 @@ function tLista(b,rows){const s=UI.ind,d=IND[s.cod];const keys=Object.keys(d.bp)
   $('#lma').onchange=e=>{s.ma=e.target.value;s.page=0;tLista(b,rows)};$('#lpd').onchange=e=>{s.pend=e.target.value;s.page=0;tLista(b,rows)};
   if($('#lqd'))$('#lqd').onchange=e=>{s.quadri=e.target.value;s.page=0;tLista(b,rows)};
   if($('#lsv'))$('#lsv').onchange=e=>{s.sv=e.target.value;s.page=0;tLista(b,rows)};
-  $$('.dumInp',b).forEach(inp=>{inp.onclick=ev=>ev.stopPropagation();inp.onchange=async ev=>{ev.stopPropagation();const cod=inp.dataset.p;if(!cod)return;const p=DB.pes.get(cod);if(!p)return;const val=inp.value;if(val){const _y=+val.slice(0,4);if(!(_y>=1900&&_y<=new Date().getFullYear()+1))return;}if(p.orig)S.pEdit[cod]={...(S.pEdit[cod]||{}),dum:val};else{const n=S.pNew.find(z=>z.cod===cod);if(n)n.dum=val}await save(p.orig?'pEdit':'pNew');logAction('DUM informada',`${p.nome}: ${val?brDate(val):'(vazio)'}`);buildDB();await aplicarTestesAuto(cod);tLista(b,rows)}});
-  $$('.partoInp',b).forEach(inp=>{inp.onclick=ev=>ev.stopPropagation();inp.onchange=async ev=>{ev.stopPropagation();const cod=inp.dataset.p;if(!cod)return;const p=DB.pes.get(cod);if(!p)return;const val=inp.value;if(val){const _y=+val.slice(0,4);if(!(_y>=1900&&_y<=new Date().getFullYear()+1))return;}const ch={parto:val};if(val)ch.aborto='';if(p.orig)S.pEdit[cod]={...(S.pEdit[cod]||{}),...ch};else{const n=S.pNew.find(z=>z.cod===cod);if(n)Object.assign(n,ch)}await save(p.orig?'pEdit':'pNew');logAction(val?'Data do parto informada':'Data do parto removida',p.nome+(val?': '+brDate(val):''));buildDB();await aplicarPuerperioAuto(cod);tLista(b,rows)}});
-  $$('.abortoInp',b).forEach(inp=>{inp.onclick=ev=>ev.stopPropagation();inp.onchange=async ev=>{ev.stopPropagation();const cod=inp.dataset.p;if(!cod)return;const p=DB.pes.get(cod);if(!p)return;const val=inp.value;const ch={aborto:val};if(val)ch.parto='';if(p.orig)S.pEdit[cod]={...(S.pEdit[cod]||{}),...ch};else{const n=S.pNew.find(z=>z.cod===cod);if(n)Object.assign(n,ch)}await save(p.orig?'pEdit':'pNew');logAction(val?'Data do aborto informada':'Data do aborto removida',p.nome+(val?': '+brDate(val):''));buildDB();tLista(b,rows)}});
-  $$('.ganhouChk',b).forEach(chk=>{chk.onclick=ev=>ev.stopPropagation();chk.onchange=async ev=>{ev.stopPropagation();const cod=chk.dataset.p;if(!cod)return;const p=DB.pes.get(cod);if(!p)return;const val=chk.checked?(TODAY.toISOString().slice(0,10)):'';const ch={parto:val};if(val)ch.aborto='';if(p.orig)S.pEdit[cod]={...(S.pEdit[cod]||{}),...ch};else{const n=S.pNew.find(z=>z.cod===cod);if(n)Object.assign(n,ch)}await save(p.orig?'pEdit':'pNew');logAction(val?'Gestante marcada como "já ganhou"':'Data do parto removida',p.nome+(val?': '+brDate(val):''));buildDB();await aplicarPuerperioAuto(cod);tLista(b,rows)}});
-  $$('.abortoChk',b).forEach(chk=>{chk.onclick=ev=>ev.stopPropagation();chk.onchange=async ev=>{ev.stopPropagation();const cod=chk.dataset.p;if(!cod)return;const p=DB.pes.get(cod);if(!p)return;const val=chk.checked?(TODAY.toISOString().slice(0,10)):'';const ch={aborto:val};if(val){ch.parto='';ch.abortoEsus=false}if(p.orig)S.pEdit[cod]={...(S.pEdit[cod]||{}),...ch};else{const n=S.pNew.find(z=>z.cod===cod);if(n)Object.assign(n,ch)}await save(p.orig?'pEdit':'pNew');logAction(val?'Gestante marcada como "aborto"':'Aborto removido',p.nome+(val?': '+brDate(val):''));buildDB();tLista(b,rows)}});
-  $$('.mkToggle',b).forEach(sp=>sp.onclick=async ev=>{ev.stopPropagation();const rk=sp.dataset.rk,k=sp.dataset.k,cod=s.cod,d=IND[cod];const key=(d.tipo==='c7'&&k!=='NM')?'NM.'+k:k;let r=null;for(const imp of S.imports){if(imp.cod!==cod||imp.comp!==s.comp)continue;for(const rr of imp.rows){if(rowKey(rr)===rk){r=rr;break}}if(r)break}if(!r)r={mk:{DN:true}};const store=rk+'|'+cod+'|'+key;const cur=(S.mkEdit[store]!==undefined)?!!S.mkEdit[store]:!!r.mk[key];S.mkEdit[store]=cur?0:1;await save('mkEdit');logAction('Marca alterada manualmente',`${IND[cod].curto} · ${k} · ${rk} → ${cur?'pendente':'realizado'}`);tLista(b,rows)});
+  $$('.dumInp',b).forEach(inp=>{inp.onclick=ev=>ev.stopPropagation();inp.onchange=async ev=>{ev.stopPropagation();const cod=inp.dataset.p;if(!cod)return;const p=DB.pes.get(cod);if(!p)return;const val=inp.value;if(val){const _y=+val.slice(0,4);if(!(_y>=1900&&_y<=new Date().getFullYear()+1))return;}if(p.orig)S.pEdit[cod]={...(S.pEdit[cod]||{}),dum:val};else{const n=S.pNew.find(z=>z.cod===cod);if(n)n.dum=val}await eqMarcar('dum',cod,val,p.nome);await save(p.orig?'pEdit':'pNew');logAction('DUM informada',`${p.nome}: ${val?brDate(val):'(vazio)'}`);buildDB();await aplicarTestesAuto(cod);tLista(b,rows)}});
+  $$('.partoInp',b).forEach(inp=>{inp.onclick=ev=>ev.stopPropagation();inp.onchange=async ev=>{ev.stopPropagation();const cod=inp.dataset.p;if(!cod)return;const p=DB.pes.get(cod);if(!p)return;const val=inp.value;if(val){const _y=+val.slice(0,4);if(!(_y>=1900&&_y<=new Date().getFullYear()+1))return;}const ch={parto:val};if(val)ch.aborto='';if(p.orig)S.pEdit[cod]={...(S.pEdit[cod]||{}),...ch};else{const n=S.pNew.find(z=>z.cod===cod);if(n)Object.assign(n,ch)}await eqMarcar('parto',cod,val,p.nome);await save(p.orig?'pEdit':'pNew');logAction(val?'Data do parto informada':'Data do parto removida',p.nome+(val?': '+brDate(val):''));buildDB();await aplicarPuerperioAuto(cod);tLista(b,rows)}});
+  $$('.abortoInp',b).forEach(inp=>{inp.onclick=ev=>ev.stopPropagation();inp.onchange=async ev=>{ev.stopPropagation();const cod=inp.dataset.p;if(!cod)return;const p=DB.pes.get(cod);if(!p)return;const val=inp.value;const ch={aborto:val};if(val)ch.parto='';if(p.orig)S.pEdit[cod]={...(S.pEdit[cod]||{}),...ch};else{const n=S.pNew.find(z=>z.cod===cod);if(n)Object.assign(n,ch)}await eqMarcar('aborto',cod,val,p.nome);await save(p.orig?'pEdit':'pNew');logAction(val?'Data do aborto informada':'Data do aborto removida',p.nome+(val?': '+brDate(val):''));buildDB();tLista(b,rows)}});
+  $$('.ganhouChk',b).forEach(chk=>{chk.onclick=ev=>ev.stopPropagation();chk.onchange=async ev=>{ev.stopPropagation();const cod=chk.dataset.p;if(!cod)return;const p=DB.pes.get(cod);if(!p)return;const val=chk.checked?(TODAY.toISOString().slice(0,10)):'';const ch={parto:val};if(val)ch.aborto='';if(p.orig)S.pEdit[cod]={...(S.pEdit[cod]||{}),...ch};else{const n=S.pNew.find(z=>z.cod===cod);if(n)Object.assign(n,ch)}await eqMarcar('parto',cod,val,p.nome);await save(p.orig?'pEdit':'pNew');logAction(val?'Gestante marcada como "já ganhou"':'Data do parto removida',p.nome+(val?': '+brDate(val):''));buildDB();await aplicarPuerperioAuto(cod);tLista(b,rows)}});
+  $$('.abortoChk',b).forEach(chk=>{chk.onclick=ev=>ev.stopPropagation();chk.onchange=async ev=>{ev.stopPropagation();const cod=chk.dataset.p;if(!cod)return;const p=DB.pes.get(cod);if(!p)return;const val=chk.checked?(TODAY.toISOString().slice(0,10)):'';const ch={aborto:val};if(val){ch.parto='';ch.abortoEsus=false}if(p.orig)S.pEdit[cod]={...(S.pEdit[cod]||{}),...ch};else{const n=S.pNew.find(z=>z.cod===cod);if(n)Object.assign(n,ch)}await eqMarcar('aborto',cod,val,p.nome);await save(p.orig?'pEdit':'pNew');logAction(val?'Gestante marcada como "aborto"':'Aborto removido',p.nome+(val?': '+brDate(val):''));buildDB();tLista(b,rows)}});
+  $$('.mkToggle',b).forEach(sp=>sp.onclick=async ev=>{ev.stopPropagation();const rk=sp.dataset.rk,k=sp.dataset.k,cod=s.cod,d=IND[cod];const key=(d.tipo==='c7'&&k!=='NM')?'NM.'+k:k;let r=null;for(const imp of S.imports){if(imp.cod!==cod||imp.comp!==s.comp)continue;for(const rr of imp.rows){if(rowKey(rr)===rk){r=rr;break}}if(r)break}if(!r)r={mk:{DN:true}};const store=rk+'|'+cod+'|'+key;const cur=(S.mkEdit[store]!==undefined)?!!S.mkEdit[store]:!!r.mk[key];S.mkEdit[store]=cur?0:1;await eqMarcar('mk',store,cur?'0':'1',IND[cod].curto+' · '+k);await save('mkEdit');logAction('Marca alterada manualmente',`${IND[cod].curto} · ${k} · ${rk} → ${cur?'pendente':'realizado'}`);tLista(b,rows)});
   $$('[data-ip]',b).forEach(x=>x.onclick=()=>{s.page=+x.dataset.ip;tLista(b,rows);const t=$('#lTw',b);if(t&&t.getBoundingClientRect().top<0)window.scrollTo({top:scrollY+t.getBoundingClientRect().top-90})});
   $$('[data-rp]',b).forEach(tr=>tr.onclick=()=>{if(tr.dataset.rp)modalPessoa(tr.dataset.rp);else{s.tab='naoloc';render()}});
   if($('#lupd'))$('#lupd').onclick=()=>render();
@@ -2366,18 +2481,18 @@ function atConferencia(){const busy=UI.atend;const cods=['C4','C5','C6'];const p
  return `<h3>Conferência pela produção e-SUS</h3><div class="mini" style="margin-bottom:8px">Marcações que a produção (FAI/FAO) confirma para cada pessoa: C4/C5 A=consulta 6m · B=PA 6m · C=peso e altura 12m · C6 A=consulta 12m · B=peso e altura 12m · C3 K=saúde bucal na gestação.</div><div class="tw" style="max-height:600px"><table><thead><tr><th>Pessoa</th>${head}</tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.p.nome)}</td>${r.cells}</tr>`).join('')||'<tr><td colspan="'+(pares.length+1)+'" class="muted">—</td></tr>'}</tbody></table></div>`}
 function scoresPessoa(p){if(!p)return[];const out=[];if(['A','B','C','E'].some(k=>esusConfirma('C4',k,p)))out.push('C4');if(['A','B','C'].some(k=>esusConfirma('C5',k,p)))out.push('C5');if(['A','B','C'].some(k=>esusConfirma('C6',k,p)))out.push('C6');if(['A','B','C','D','E','G','H','I','J','K'].some(k=>esusConfirma('C3',k,p)))out.push('C3');if(['A','B','C','D'].some(k=>esusConfirma('C2',k,p)))out.push('C2');if(['A','D'].some(k=>esusConfirma('C7',k,p)))out.push('C7');return out}
 function motivosPessoa(p){if(!p)return[];const out=[];const ck=(cod,ks)=>ks.forEach(k=>{if(esusConfirma(cod,k,p))out.push(cod+'-'+k)});ck('C4',['A','B','C','E']);ck('C5',['A','B','C']);ck('C6',['A','B','C']);ck('C3',['A','B','C','D','E','G','H','I','J','K']);ck('C2',['A','B','C','D']);ck('C7',['A','D']);return out}
-async function aplicarPuerperioAuto(codPessoa){const p=DB.pes.get(codPessoa);if(!p||!p.parto)return;
+async function aplicarPuerperioAuto(codPessoa){const p=DB.pes.get(codPessoa);if(!p||!p.parto)return;_mkTmp=[];
  const pc=puerperioConfirma(p);if(!pc.I&&!pc.J)return;
  let n=0;
  for(const imp of S.imports){if(imp.cod!=='C3')continue;for(const r of imp.rows){const mm=matchRow(r);if(!mm.p||mm.p.cod!==codPessoa)continue;const rk=rowKey(r);
-  for(const k of['I','J']){if(!pc[k])continue;const store=rk+'|C3|'+k;const cur=(S.mkEdit[store]!==undefined)?!!S.mkEdit[store]:!!r.mk[k];if(!cur){S.mkEdit[store]=1;n++}}}}
- if(n){await save('mkEdit');logAction('Puerpério confirmado pelo sistema',`${p.nome}: ${n} item(ns) (consulta/visita ACS no puerpério)`);buildDB()}}
-async function aplicarTestesAuto(codPessoa){const p=DB.pes.get(codPessoa);if(!p||!p.dum)return;
+  for(const k of['I','J']){if(!pc[k])continue;const store=rk+'|C3|'+k;const cur=(S.mkEdit[store]!==undefined)?!!S.mkEdit[store]:!!r.mk[k];if(!cur){S.mkEdit[store]=1;n++;_mkTmp.push(store)}}}}
+ if(n){await eqMarcarMk(_mkTmp);await save('mkEdit');logAction('Puerpério confirmado pelo sistema',`${p.nome}: ${n} item(ns) (consulta/visita ACS no puerpério)`);buildDB()}}
+async function aplicarTestesAuto(codPessoa){const p=DB.pes.get(codPessoa);if(!p||!p.dum)return;_mkTmp=[];
  const tc=testesConfirmam(p);if(!tc.G&&!tc.H)return;
  let n=0;
  for(const imp of S.imports){if(imp.cod!=='C3')continue;for(const r of imp.rows){const mm=matchRow(r);if(!mm.p||mm.p.cod!==codPessoa)continue;const rk=rowKey(r);
-  for(const k of['G','H']){if(!tc[k])continue;const store=rk+'|C3|'+k;const cur=(S.mkEdit[store]!==undefined)?!!S.mkEdit[store]:!!r.mk[k];if(!cur){S.mkEdit[store]=1;n++}}}}
- if(n){await save('mkEdit');logAction('Testes confirmados pelo sistema',`${p.nome}: ${n} item(ns) (sífilis/HIV/hepatites)`);buildDB()}}
+  for(const k of['G','H']){if(!tc[k])continue;const store=rk+'|C3|'+k;const cur=(S.mkEdit[store]!==undefined)?!!S.mkEdit[store]:!!r.mk[k];if(!cur){S.mkEdit[store]=1;n++;_mkTmp.push(store)}}}}
+ if(n){await eqMarcarMk(_mkTmp);await save('mkEdit');logAction('Testes confirmados pelo sistema',`${p.nome}: ${n} item(ns) (sífilis/HIV/hepatites)`);buildDB()}}
 async function aplicarConfirmacoesTodos(){let n=0;
  for(const imp of S.imports){const cod=imp.cod,d=IND[cod];if(!d)continue;
   for(const r of imp.rows){const mm=matchRow(r);if(!mm.p)continue;const rk=rowKey(r);
@@ -2674,7 +2789,7 @@ function renderNotif(){const o=$('#ntOut');if(!o)return;const n=UI.notif,F=notif
   if(c)waModal(c.aviso?'Reenviar aviso a quem atendeu':'Avisar quem atendeu pelo WhatsApp',c.at.prof,notifMsg(c),tel=>notifMarcarAviso([c],tel))});
  $$('.ntChk',o).forEach(ch=>ch.onchange=async()=>{const k=ch.dataset.k;S.notifFeito=S.notifFeito||{};
   if(ch.checked)S.notifFeito[k]={quando:new Date().toISOString(),por:(CLOUD&&CLOUD.email)||''};else delete S.notifFeito[k];
-  await save('notifFeito');_ntC=null;_ntK='';
+  await eqMarcar('notif',k,ch.checked?'1':'0','');await save('notifFeito');_ntC=null;_ntK='';
   logAction('Notificação compulsória',(ch.checked?'marcada como notificada: ':'desmarcada: ')+k);
   renderNotif()})}
 function notifExport(){const out=notifFiltrados().map(c=>({
@@ -3568,6 +3683,7 @@ function wireChrome(){
     $('#oAll',md.bg).onclick=()=>{md.close();sairTodos()}
   };
   $('#impBtn').onclick=()=>{UI.view='imp';render();closeSide()};
+  const _nb=$('#novBtn');if(_nb)_nb.onclick=()=>novidadesModal(MUDANCAS,false);
   $('#orientBtn').onclick=toggleOrient;
   $('#searchBox').onclick=openPalette;
   $('#menuBtn').onclick=()=>{$('#side').classList.add('open');$('#ovl').classList.add('on')};

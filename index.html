@@ -65,7 +65,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a9dcbf;border-color:v
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--soft);color:var(--ink2);white-space:nowrap}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 .tag{font-size:11px;padding:1px 8px;border-radius:6px;background:#fff3d6;color:#8a6200;font-weight:600}
-.tag.red{background:#fde4e1;color:#a2342b}.tag.green{background:#dff3e6;color:#1d6b3e}.tag.blue{background:#e1eefc;color:#1f5aa6}.tag.gray{background:#edf0ee;color:#5b6a61}
+.tag.red{background:#fde4e1;color:#a2342b}.tag.green{background:#dff3e6;color:#1d6b3e}.tag.blue{background:#e1eefc;color:#1f5aa6}
+.tag.amber{background:#fdf0d5;color:#8a5a06}.tag.gray{background:#edf0ee;color:#5b6a61}
 table{width:100%;border-collapse:collapse}
 th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);font-weight:700;text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);background:#f7faf8;position:sticky;top:0;z-index:1}
 td{padding:9px 11px;border-bottom:1px solid var(--line2);vertical-align:top}
@@ -4667,7 +4668,7 @@ const TAB_API='https://bgvwaamwgcathojxtjqf.supabase.co/functions/v1/tabagismo';
 const TAB_SITE='https://rhmwmdjg-wq.github.io/monitora-aps-itacarambi/tabagismo/';
 const TAB={ins:[],grupos:[],carregado:false,carregando:false,erro:'',vinculando:false};
 const TAB_SIT={
- nova:['🆕 Nova inscrição','blue'],
+ nova:['Nova inscrição','blue'],
  triagem:['Em triagem',''],
  aguardando:['Aguardando turma','amber'],
  convocado:['Convocado','amber'],
@@ -4864,7 +4865,7 @@ function tabModalFicha(id){
 
    <h3 style="margin:16px 0 6px;font-size:15px">Acompanhamento</h3>
    <div class="grid g2">
-    <label>Situação<select id="tfSit">${TAB_SIT_ORDEM.map(s=>`<option value="${s}" ${i.situacao===s?'selected':''}>${esc(TAB_SIT[s][0].replace(/^[^ ]* /,''))}</option>`).join('')}</select></label>
+    <label>Situação<select id="tfSit">${TAB_SIT_ORDEM.map(s=>`<option value="${s}" ${i.situacao===s?'selected':''}>${esc(TAB_SIT[s][0])}</option>`).join('')}</select></label>
     <label>Turma<select id="tfGr"><option value="">— sem turma —</option>${TAB.grupos.map(x=>`<option value="${x.id}" ${i.grupo_id===x.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
    </div>
    <label>Anotações da coordenação<textarea id="tfNota" rows="3">${esc(i.nota_interna||'')}</textarea></label>
@@ -5057,7 +5058,7 @@ function tbLista(box){
 
  box.innerHTML=`<div class="card">
   <div class="bar noprint" style="flex-wrap:wrap;gap:8px">
-   <label class="mini">Situação <select id="tlSit"><option value="ALL">Todas</option>${TAB_SIT_ORDEM.map(k=>`<option value="${k}" ${s.sit===k?'selected':''}>${esc(TAB_SIT[k][0].replace(/^[^ ]* /,''))}</option>`).join('')}</select></label>
+   <label class="mini">Situação <select id="tlSit"><option value="ALL">Todas</option>${TAB_SIT_ORDEM.map(k=>`<option value="${k}" ${s.sit===k?'selected':''}>${esc(TAB_SIT[k][0])}</option>`).join('')}</select></label>
    <label class="mini">Equipe <select id="tlEq"><option value="ALL">Todas</option>${DB.eq.map(e=>`<option value="${e.id}" ${String(s.eq)===String(e.id)?'selected':''}>${esc(e.nome)}</option>`).join('')}</select></label>
    <label class="mini">Turma <select id="tlGr"><option value="ALL">Todas</option><option value="SEM" ${s.gr==='SEM'?'selected':''}>Sem turma</option>${TAB.grupos.map(g=>`<option value="${g.id}" ${s.gr===g.id?'selected':''}>${esc(g.nome)}</option>`).join('')}</select></label>
    <input id="tlQ" placeholder="Buscar nome, telefone, protocolo ou ACS" value="${esc(s.q)}" style="flex:1;min-width:200px">
@@ -5102,7 +5103,7 @@ function tabXls(lista){
   i.endereco||'',i.numero||'',i.bairro||'',i.cns||'',tabSimNao(i.fumante),i.cigarros_dia??'',i.anos_fumo??'',i.fumantes_casa??'',
   TAB_PER[i.periodo_fuma]||'',tabSimNao(i.ja_tentou),i.porque_nao_parou||'',tabSimNao(i.medo_adoecer),tabSimNao(i.quer_grupo),i.observacoes||'',
   i.equipe_nome||'',i.microarea||'',i.unidade||'',tabCap(i.acs_nome||''),tabTel(i.acs_tel),tabCap(i.enfermeiro_nome||''),
-  (TAB_SIT[i.situacao]||[''])[0].replace(/^[^ ]* /,''),g?g.nome:'',i.nota_interna||'']});
+  (TAB_SIT[i.situacao]||[''])[0],g?g.nome:'',i.nota_interna||'']});
  const csv=[cab,...linhas].map(l=>l.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
  const b=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
  const a=document.createElement('a');a.href=URL.createObjectURL(b);
@@ -5204,7 +5205,7 @@ function tbRel(box){
    <div class="card"><div class="mini">Média de anos fumando</div><b style="font-size:26px">${nAnos?f1(anos/nAnos):'—'}</b></div>
   </div>
   <div class="grid g2">
-   ${tabela('Por situação',Object.fromEntries(Object.entries(porSit).map(([k,v])=>[(TAB_SIT[k]||[k])[0].replace(/^[^ ]* /,''),v])),TAB.ins.length)}
+   ${tabela('Por situação',Object.fromEntries(Object.entries(porSit).map(([k,v])=>[(TAB_SIT[k]||[k])[0],v])),TAB.ins.length)}
    ${tabela('Por equipe de Saúde da Família',porEq,TAB.ins.length)}
    ${tabela('Período em que mais fumam',Object.fromEntries(Object.entries(porPer).map(([k,v])=>[TAB_PER[k]||k,v])),TAB.ins.length)}
    <div class="card"><h3>Sobre esta aba</h3>

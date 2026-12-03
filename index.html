@@ -384,7 +384,7 @@ const KV={db:null,
  set(k,v){return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ok()}catch(e){ok()}})},
  clear(){return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').clear();t.oncomplete=()=>ok()}catch(e){ok()}})}};
 /* Estado persistido */
-const S={dumCfg:{soMedicoEquipe:true,ignorarProf:['705102306009540','702608274362042','700202485963722'],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true},pEdit:{},pNew:[],fEdit:{},fNew:[],eqCfg:{},links:{},imports:[],log:[],seq:1,lastBackup:'',visits:[],visitsLog:[],eSusLog:[],mkEdit:{},atends:[],atendsOdonto:[],atendsLog:[],profNomes:{},coletivas:[],coletivasLog:[],consumo:[],consumoLog:[],procedimentos:[],procedimentosLog:[],vitaMk:{},vitaDoses:[],vitaLog:[],cadLog:[],notifFeito:{},notifAviso:{}};
+const S={dumCfg:{soMedicoEquipe:true,ignorarProf:['705102306009540','702608274362042','700202485963722'],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true},pEdit:{},pNew:[],fEdit:{},fNew:[],eqCfg:{},links:{},imports:[],log:[],seq:1,lastBackup:'',visits:[],visitsLog:[],eSusLog:[],mkEdit:{},atends:[],atendsOdonto:[],atendsLog:[],profNomes:{},coletivas:[],coletivasLog:[],consumo:[],consumoLog:[],procedimentos:[],procedimentosLog:[],vitaMk:{},vitaDoses:[],vitaLog:[],cadLog:[],notifFeito:{},notifAviso:{},autoEsus:true};
 const SKEYS=Object.keys(S);
 /* ===================== Acesso por equipe (painel somente consulta) ===================== */
 const PERFIL={papel:'admin',equipe:'',edita:false};
@@ -415,7 +415,7 @@ function aplicarMarcacao(r){const v=(r.valor==null)?'':String(r.valor);
   if(nv)Object.assign(nv,ch);else{S.pEdit=S.pEdit||{};S.pEdit[cod]={...(S.pEdit[cod]||{}),...ch}}
   return true}
  return false}
-function limparCaches(){_dumA=null;_dumAk='';_gstC=null;_gstK='';_taC=null;_taK='';_apc=null;_apk=-1;_ppl=null;_pplk=-1;_vitaC=null;_ntC=null;_ntK=''}
+function limparCaches(){_aeM=new Map();_aeK='';_aeRS=null;_aeRSk='';_dumA=null;_dumAk='';_gstC=null;_gstK='';_taC=null;_taK='';_apc=null;_apk=-1;_ppl=null;_pplk=-1;_vitaC=null;_ntC=null;_ntK=''}
 async function eqFilaGet(){return (await KV.get('__eqFila'))||[]}
 async function eqMarcar(tipo,chave,valor,descricao){
  if(!podeEditarEq())return;_eqOk=true;
@@ -448,8 +448,13 @@ async function puxarMarcacoesEquipes(manual){
  catch(e){console.warn('marcações das equipes',e);if(manual)toast('Não foi possível buscar as marcações: '+esc(e.message||e))}
  finally{MARC.busy=false}}
 /* ===== Novidades: o que mudou em cada atualização do sistema ===== */
-const APP_VER='2026.12.03b';
+const APP_VER='2026.12.03c';
 const MUDANCAS=[
+ {v:'2026.12.03c',t:'3 de dezembro de 2026 (tarde)',itens:[
+  'Agora, quando as <b>fichas importadas do e-SUS</b> cumprem o critério do item, o sistema <b>marca o ✓ e corrige a pontuação</b> na hora, sem esperar a próxima lista do ministério — em todos os indicadores, não só no C3.',
+  'Esses vistos vêm com <b>eSUS</b> escrito em cima, então dá para saber na hora o que veio da <b>lista oficial do ministério</b>, o que o <b>sistema contou pelas fichas</b> (eSUS) e o que foi <b>marcado por você</b> (⚑).',
+  'Vale apenas para a <b>competência mais recente</b> de cada indicador: as competências antigas seguem mostrando exatamente o que o ministério enviou, para a série histórica não mudar sozinha.',
+  'Em <b>Dados e backup</b> existe uma chave para desligar isso e voltar a ver só o que o ministério enviou.']},
  {v:'2026.12.03b',t:'3 de dezembro de 2026 (manhã)',itens:[
   'Corrigida uma <b>contagem dobrada</b> no placar do C3: o mesmo atendimento chega duas vezes (Ficha de Atendimento Individual e Procedimentos) e no mesmo dia pode haver ficha do médico e da enfermeira, o que fazia o número estourar (aparecia 21/7, 22/7). Agora o sistema conta <b>dias com registro</b>, não registros soltos — vale para consultas, pressão arterial, peso/altura e visitas do ACS.']},
  {v:'2026.12.03',t:'3 de dezembro de 2026',itens:[
@@ -940,10 +945,37 @@ function guessINE(imp){ // sugere a equipe pela maioria dos CPFs encontrados
   const out={};for(const ine of imp.ines){const c={};for(const r of imp.rows.filter(x=>x.ine===ine)){const m=matchRow(r);if(m.p){const e=eqOf(m.p);c[e]=(c[e]||0)+1}}
     const best=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];out[ine]=best?{eq:best[0],n:best[1],tot:imp.rows.filter(x=>x.ine===ine).length}:null}return out}
 
+/* --------- Confirmacao automatica pela producao e-SUS ---------
+   Quando as fichas importadas cumprem o critério do item, o sistema conta o
+   item como realizado e corrige a pontuação, marcando com "eSUS" para deixar
+   claro que o visto NAO veio da lista oficial do ministério. */
+const AUTO_ESUS=()=>S.autoEsus!==false;
+let _aeM=new Map(),_aeK='';
+function _aeKey(){const cfg=S.dumCfg||{};
+ return todosAtends().length+'|'+(S.procedimentos||[]).length+'|'+(S.visits||[]).length+'|'+(S.pNew||[]).length
+  +'|'+JSON.stringify(S.pEdit||{}).length+'|'+JSON.stringify(cfg).length+'|'+(AUTO_ESUS()?1:0)+'|'+DB.pes.size}
+/* So a competencia mais recente de cada indicador recebe a confirmacao
+   automatica: as competencias antigas continuam mostrando exatamente o que o
+   ministerio enviou, para a serie historica nao mudar sozinha. */
+let _aeRS=null,_aeRSk='';
+function _aeRowSet(){const k=S.imports.length+'|'+S.imports.map(i=>i.cod+i.comp).join(',');
+ if(_aeRS&&_aeRSk===k)return _aeRS;
+ const best={};for(const i of S.imports){if(!best[i.cod]||String(i.comp)>String(best[i.cod]))best[i.cod]=i.comp}
+ const st=new Set();for(const i of S.imports){if(i.comp===best[i.cod])for(const r of (i.rows||[]))st.add(r)}
+ _aeRSk=k;_aeRS=st;return st}
+function esusAuto(cod,r,k){
+ if(!AUTO_ESUS())return false;
+ if(!_aeRowSet().has(r))return false;
+ const kk=_aeKey();if(_aeK!==kk){_aeK=kk;_aeM=new Map()}
+ const id=rowKey(r)+'|'+cod+'|'+k;
+ if(_aeM.has(id))return _aeM.get(id);
+ let v=false;
+ try{const p=matchRow(r).p;v=p?!!esusConfirma(cod,k,p):false}catch(e){v=false}
+ _aeM.set(id,v);return v}
 /* --------- Cálculo --------- */
 function rowEval(cod,r){
   const d=IND[cod];const rk=rowKey(r);
-  const D=k=>{const sk=(d.tipo==='c7'&&k!=='NM')?'NM.'+k:k;const o=S.mkEdit&&S.mkEdit[rk+'|'+cod+'|'+sk];return o===undefined?!!r.mk[sk]:!!o};
+  const D=k=>{const sk=(d.tipo==='c7'&&k!=='NM')?'NM.'+k:k;const o=S.mkEdit&&S.mkEdit[rk+'|'+cod+'|'+sk];return o===undefined?(!!r.mk[sk]||esusAuto(cod,r,k)):!!o};
   if(d.tipo==='acesso'){const dn=!!r.mk.DN,nm=D('NM');return{dn,score:nm?100:0,max:100,pend:dn&&!nm?['NM']:[],ok:nm?['NM']:[],elig:['NM']}}
   if(d.tipo==='c7'){const elig=[],ok=[],pend=[];let sc=0,mx=0;
     for(const k of'ABCD'){if(r.mk['DN.'+k]){elig.push(k);mx+=d.bp[k][0];if(D(k)){ok.push(k);sc+=d.bp[k][0]}else pend.push(k)}}
@@ -951,7 +983,9 @@ function rowEval(cod,r){
   const ok=[],pend=[];let sc=0;for(const[k,[pt]]of Object.entries(d.bp)){if(D(k)){ok.push(k);sc+=pt}else pend.push(k)}
   return{dn:!!r.mk.DN,score:sc,max:100,pend,ok,elig:Object.keys(d.bp)};
 }
-function doneInfo(cod,r,k){const d=IND[cod];const sk=(d.tipo==='c7'&&k!=='NM')?'NM.'+k:k;const rk=rowKey(r);const o=S.mkEdit&&S.mkEdit[rk+'|'+cod+'|'+sk];const imp=!!r.mk[sk];return{done:o===undefined?imp:!!o,imp,ovr:o!==undefined&&!!o&&!imp}}
+function doneInfo(cod,r,k){const d=IND[cod];const sk=(d.tipo==='c7'&&k!=='NM')?'NM.'+k:k;const rk=rowKey(r);const o=S.mkEdit&&S.mkEdit[rk+'|'+cod+'|'+sk];const imp=!!r.mk[sk];
+ const aut=(o===undefined)&&!imp&&esusAuto(cod,r,k);
+ return{done:o===undefined?(imp||aut):!!o,imp,aut,ovr:o!==undefined&&!!o&&!imp}}
 /* C1 pela nota metodologica: atendimentos de demanda programada / total de atendimentos.
    O calculo por pessoa (lista nominal do SIAPS) segue sendo exibido ao lado. */
 const TP_ATEND_C1=['1','2','4','5','6'];
@@ -1347,7 +1381,7 @@ function modalPessoa(cod){const p=DB.pes.get(cod);const f=famOf(p);const e=DB.eq
    <div class="sep"></div><h3 style="font-size:14px;margin:0 0 8px">Indicadores de qualidade <small class="muted">última competência importada</small></h3>
    ${Object.keys(best).length?Object.values(best).sort((a,b)=>a.imp.cod.localeCompare(b.imp.cod)).map(({imp,r})=>{const d=IND[imp.cod];const ev=rowEval(imp.cod,r);
      return `<div class="card" style="padding:10px 12px;margin-bottom:8px;box-shadow:none"><div class="split"><b>${imp.cod} · ${d.nome}</b><span class="small">${compLabel(imp.comp)} · ${ev.dn?`<b>${ev.score}</b>/${ev.max} pts`:'<span class="tag gray">fora do denominador</span>'}</span></div>
-      <div style="margin-top:6px">${Object.entries(d.bp).map(([k,[pt,t]])=>{const st=ev.elig.includes(k)?(ev.ok.includes(k)?'y':'n'):'na';const ovr=st==='na'?false:doneInfo(imp.cod,r,k).ovr;const es=(st==='n'&&esusConfirma(imp.cod,k,p));return `<div class="small" style="display:flex;gap:8px;align-items:center;padding:2px 0"><span class="ck ${st}" ${st!=='na'?`data-tg="${imp.cod}|${k}" style="cursor:pointer" title="Clique para marcar/desmarcar como realizado"`:''}>${st==='y'?'✓':st==='n'?'✗':'–'}</span><span>${t}${pt?` <span class="muted">· ${pt} pts</span>`:''}${ovr?' <span class="tag" style="background:#fff3d6;color:#8a6200" title="Marcado por você — o ministério ainda não considerou">⚑ não consta no ministério</span>':''}${es?' <span class="tag green" title="A produção e-SUS confirma este item">✔ e-SUS confirma</span>':''}</span></div>`}).join('')}</div></div>`}).join(''):'<div class="muted small">Esta pessoa não aparece nas listas nominais importadas.</div>'}
+      <div style="margin-top:6px">${Object.entries(d.bp).map(([k,[pt,t]])=>{const st=ev.elig.includes(k)?(ev.ok.includes(k)?'y':'n'):'na';const _di=st==='na'?null:doneInfo(imp.cod,r,k);const ovr=!!(_di&&_di.ovr),aut=!!(_di&&_di.aut);const es=(st==='n'&&esusConfirma(imp.cod,k,p));return `<div class="small" style="display:flex;gap:8px;align-items:center;padding:2px 0"><span class="ck ${st}" ${st!=='na'?`data-tg="${imp.cod}|${k}" style="cursor:pointer" title="Clique para marcar/desmarcar como realizado"`:''}>${st==='y'?'✓':st==='n'?'✗':'–'}</span><span>${t}${pt?` <span class="muted">· ${pt} pts</span>`:''}${ovr?' <span class="tag" style="background:#fff3d6;color:#8a6200" title="Marcado por você — o ministério ainda não considerou">⚑ não consta no ministério</span>':''}${aut?' <span class="tag green" title="Contado pelas fichas importadas do e-SUS — não veio na lista do ministério">✔ contado pelo e-SUS</span>':''}${es?' <span class="tag green" title="A produção e-SUS confirma este item">✔ e-SUS confirma</span>':''}</span></div>`}).join('')}</div></div>`}).join(''):'<div class="muted small">Esta pessoa não aparece nas listas nominais importadas.</div>'}
    <div class="sep"></div><h3 style="font-size:14px;margin:0 0 8px">Linha do tempo <small class="muted">atendimentos e visitas</small></h3>
    ${(()=>{const evs=[];for(const a of (atendsPorPessoa().get(p.cod)||[]))evs.push({t:(a.data||'')+(a.hora?' '+a.hora:''),tipo:a.tipo==='fai'?'Atendimento':'Odonto',desc:profTxt(a.prof,a.cbo)+(atCods(a)?' · '+atCods(a):'')+(scoresPessoa(p).length?' · pontua '+scoresPessoa(p).join(','):'')});for(const v of visitas()){if(personOfVisit(v)===p)evs.push({t:v.data,tipo:'Visita',desc:(DESFECHO[v.desfecho]||v.desfecho)+' · '+acsName(v.prof)})}evs.sort((a,b)=>String(b.t).localeCompare(String(a.t)));return evs.length?evs.slice(0,40).map(e=>`<div class="small" style="padding:3px 0;border-bottom:1px solid #f0f3f1">${esc(e.t)} <span class="tag">${e.tipo}</span> ${esc(e.desc)}</div>`).join(''):'<span class="muted small">Sem atendimentos ou visitas para esta pessoa.</span>'})()}
    <div class="sep"></div><h3 style="font-size:14px;margin:0 0 8px">Família ${esc(f.num)} <small class="muted">${mem.length+1} pessoa(s)</small></h3>
@@ -1507,7 +1541,7 @@ function tLista(b,rows){const s=UI.ind,d=IND[s.cod];const keys=Object.keys(d.bp)
   const PS=80;const pg=L.slice(s.page*PS,(s.page+1)*PS);  const mas=[...new Set(enrich(rows).filter(x=>x.p).map(x=>x.eq+'-'+x.ma))].sort();
   const rowsHtml=x=>`<tr class="click" data-rp="${x.p?x.p.cod:''}" data-rk="${esc(rowKey(x.r))}"${isG&&x.p&&(x.p.parto||x.p.aborto)?(x.p.parto?' style="background:#ffe9f2"':' style="background:#fff5e6"'):''}><td class="pac" style="${isG&&x.p&&(x.p.parto||x.p.aborto)?(x.p.parto?'border-left:5px solid #d63384':'border-left:5px solid #d98a2b'):''}">${x.p?`<b>${esc(x.p.nome)}</b>${x.extra?' <span class="tag blue" title="Pessoa do cadastro que ainda não consta na lista SIAPS">🔹 não consta no SIAPS</span>':''}${isG&&x.p&&x.p.parto?' <span class="tag" style="background:#ffd6e7;color:#a3155b">puérpera'+(puerperioTxt(x.p)?' ('+puerperioTxt(x.p)+')':'' )+'</span>':''}${isG&&x.p&&x.p.aborto?' <span class="tag" style="background:#ffe9cf;color:#8a5a00">aborto</span>':''}${isG&&x.p&&x.p.aborto&&x.p.abortoEsus?' <span class="tag green" title="Detectado pelo Atendimento Individual (e-SUS)">via Atend. Individual</span>':''}${isG&&!dppRow(x)?' <span class="tag">sem DUM</span>':''}${(isG&&x.p&&gestacaoDeAtend(x.p))?' <span class="tag" style="background:#e7f0ff;color:#1f5aa6" title="Gestação identificada na Ficha de Atendimento Individual · '+esc(gestacaoFonteTxt(x.p))+(x.p.dum?'':' · a ficha veio SEM o campo DUM: informe a DUM para liberar DPP, IG e os itens do C3')+'">🤰 gestação detectada'+(x.p.dum?'':' · informar DUM')+'</span>':''}${isG&&x.p&&x.p.dumFonte==='esus'&&x.p.dum?' <span class="tag green" title="DUM lida da Ficha de Atendimento Individual · '+esc(dumFonteTxt(x.p))+'">DUM via e-SUS</span>':''}${(isG&&x.p&&!x.p.parto&&!x.p.aborto&&partoDeAtend(x.p))?' <span class="tag blue" title="Parto identificado no e-SUS (CID de parto)">👶 parto detectado</span>':''}${(isG&&x.p&&!x.p.parto&&!x.p.aborto&&abortoDeAtend(x.p))?' <span class="tag blue" title="Aborto identificado no e-SUS (CID O0x / CIAP W82-W83)">⚕ aborto detectado</span>':''}<div class="mini">${x.r.cpf?'CPF '+fmtCPF(x.r.cpf):'CNS '+esc(x.r.cns)} · via ${x.via}${s.sv?' · última visita: '+((visitasPorPessoa().get(x.p.cod))?brDate(visitasPorPessoa().get(x.p.cod)):'<b>nunca</b>'):''}</div>`:`<span class="tag red">não localizado</span><div class="mini">${x.r.cpf?'CPF '+fmtCPF(x.r.cpf):'CNS '+esc(x.r.cns)} · nasc. ${brDate(x.r.nasc)} · ${x.r.sexo}</div>`}</td>
      <td class="small">${idadeTxt(x.p?.nasc||x.r.nasc)}</td>${isG?`<td><input type="date" class="dumInp" data-p="${x.p?x.p.cod:''}" value="${x.p&&x.p.dum?x.p.dum:''}" ${x.p?'':'disabled'} style="padding:4px 6px"></td><td class="small">${dppRow(x)?brDate(dppRow(x)):'—'}</td><td class="small">${x.p&&x.p.dum?igTxtFrom(x.p.dum):'—'}</td><td style="text-align:center"><input type="checkbox" class="ganhouChk" data-p="${x.p?x.p.cod:''}" ${x.p&&x.p.parto?'checked':''} ${x.p?'':'disabled'} title="Marque se a gestante já ganhou (parto)"></td><td><input type="date" class="partoInp" data-p="${x.p?x.p.cod:''}" value="${x.p&&x.p.parto?x.p.parto:''}" ${x.p?'':'disabled'} style="padding:4px 6px"></td><td class="small">${puerperioTxt(x.p)||'—'}</td><td style="text-align:center"><input type="checkbox" class="abortoChk" data-p="${x.p?x.p.cod:''}" ${x.p&&x.p.aborto?'checked':''} ${x.p?'':'disabled'} title="Marque se houve aborto"></td><td><input type="date" class="abortoInp" data-p="${x.p?x.p.cod:''}" value="${x.p&&x.p.aborto?x.p.aborto:''}" ${x.p?'':'disabled'} style="padding:4px 6px"></td>`:''}${isC2?`<td class="small">${refRow(x)?brDate(refRow(x)):'—'}</td>`:''}<td class="small addr">${x.f?esc(endereco(x.f)):'—'}</td>
-     ${keys.map(k=>{const st=x.e.elig.includes(k)?(x.e.ok.includes(k)?'y':'n'):'na';const ovr=st==='na'?false:doneInfo(s.cod,x.r,k).ovr;const es=(st==='n'&&x.p&&esusConfirma(s.cod,k,x.p));if(st==='na')return '<td style="text-align:center"><span class="ck na">–</span></td>';return `<td style="text-align:center"><span class="ck ${st} mkToggle" data-rk="${esc(rowKey(x.r))}" data-k="${esc(k)}" title="Clique para marcar/desmarcar como realizado" style="cursor:pointer">${st==='y'?'✓':'✗'}</span>${ovr?'<sup title="Marcado por você — o ministério ainda não considerou" style="color:#b26a00;font-weight:700;cursor:help">⚑</sup>':''}${es?'<sup title="A produção e-SUS confirma este item" style="color:#0f6b41;font-weight:700;cursor:help">✔eSUS</sup>':''}${progTxt(s.cod,k,x.p)}</td>`}).join('')}
+     ${keys.map(k=>{const st=x.e.elig.includes(k)?(x.e.ok.includes(k)?'y':'n'):'na';const _di=st==='na'?null:doneInfo(s.cod,x.r,k);const ovr=!!(_di&&_di.ovr),aut=!!(_di&&_di.aut);const es=(st==='n'&&x.p&&esusConfirma(s.cod,k,x.p));if(st==='na')return '<td style="text-align:center"><span class="ck na">–</span></td>';return `<td style="text-align:center"><span class="ck ${st} mkToggle" data-rk="${esc(rowKey(x.r))}" data-k="${esc(k)}" title="Clique para marcar/desmarcar como realizado" style="cursor:pointer">${st==='y'?'✓':'✗'}</span>${ovr?'<sup title="Marcado por você — o ministério ainda não considerou" style="color:#b26a00;font-weight:700;cursor:help">⚑</sup>':''}${aut?'<sup title="Contado pelas fichas do e-SUS — não veio na lista do ministério" style="color:#0f6b41;font-weight:700;cursor:help">eSUS</sup>':''}${es?'<sup title="A produção e-SUS confirma este item" style="color:#0f6b41;font-weight:700;cursor:help">✔eSUS</sup>':''}${progTxt(s.cod,k,x.p)}</td>`}).join('')}
      <td class="num"><b>${x.e.score}</b><span class="muted">/${x.e.max}</span></td></tr>`;
   const ncols=4+((isG?8:isC2?1:0))+keys.length;
   const listBody=list=>{const grp=new Map();for(const x of list){const k=x.p?('g|'+x.eq+'|'+x.ma):'nl';if(!grp.has(k))grp.set(k,[]);grp.get(k).push(x)}return[...grp.entries()].map(([k,xs])=>{let head;if(k==='nl')head=`<tr class="grph"><td colspan="${ncols}"><span class="stl">Não localizados no cadastro (${xs.length})</span></td></tr>`;else{const pp=k.split('|'),eq=pp[1],ma=pp[2],info=DB.ma[eq+'-'+ma],cfg=S.eqCfg[eq]||{},aa=cfg.maAcs&&cfg.maAcs[ma],nome=(info&&info.acs)||(aa&&aa.nome)||'';head=`<tr class="grph"><td colspan="${ncols}"><span class="stl">${eqChip(eq)} · MA ${esc(ma)} · ACS ${esc(nome||'—')} <span class="muted" style="font-weight:400">(${xs.length} pessoa(s))</span></span></td></tr>`}return head+xs.map(rowsHtml).join('')}).join('')};
@@ -1524,7 +1558,7 @@ function tLista(b,rows){const s=UI.ind,d=IND[s.cod];const keys=Object.keys(d.bp)
     ${isG?'<button class="btn" id="ldet">🔎 Detectar partos/abortos</button><button class="btn" id="ldum">🩺 Regra da DUM / gestação</button>':''}
     <button class="btn" id="lupd">🔄 Atualizar lista</button>
     <button class="btn" id="lx">Exportar busca ativa (Excel)</button></div>
-   <div class="noprint"><div class="mini" style="margin-bottom:6px">${fmt(L.length)} ${isG?'gestantes':isC2?'crianças':'pessoas'}${isG?' · <b>DUM</b> editável · <b>DPP</b> = DUM + 280 dias · marque <b>Já ganhou?</b> ao nascer ou <b>Aborto?</b> se houve aborto · nos itens de <b>consultas</b>, <b>PA</b>, <b>peso/altura</b> e <b>visitas do ACS</b> o número embaixo mostra <b>quantos dias com registro já constam nas fichas e quantos faltam</b> · as <b>consultas</b> contam apenas os atendimentos individuais de <b>médico(a)/enfermeiro(a)</b> com registro de <b>pré-natal</b> (CIAP de gravidez ou CID de pré-natal), como manda a nota metodológica · o <b>~</b> antes do número quer dizer que a gestante <b>ainda não tem DUM</b>, então a contagem começa na 1ª ficha de pré-natal (passe o mouse para ver os detalhes)':isC2?' · ordenadas pela data em que completam <b>2 anos</b> — use o filtro de quadrimestre':''} · ✓ realizado · ✗ pendente · – não se aplica${nExtras?` · <b style="color:#1f5aa6">${nExtras} do cadastro ainda não constam no SIAPS</b>`:''}</div>
+   <div class="noprint"><div class="mini" style="margin-bottom:6px">${fmt(L.length)} ${isG?'gestantes':isC2?'crianças':'pessoas'}${isG?' · <b>DUM</b> editável · <b>DPP</b> = DUM + 280 dias · marque <b>Já ganhou?</b> ao nascer ou <b>Aborto?</b> se houve aborto · nos itens de <b>consultas</b>, <b>PA</b>, <b>peso/altura</b> e <b>visitas do ACS</b> <b>eSUS</b> em cima do ✓ quer dizer que o item foi <b>contado pelas fichas importadas</b>, e não pela lista do ministério · <b>⚑</b> quer dizer marcado por você · o número embaixo mostra <b>quantos dias com registro já constam nas fichas e quantos faltam</b> · as <b>consultas</b> contam apenas os atendimentos individuais de <b>médico(a)/enfermeiro(a)</b> com registro de <b>pré-natal</b> (CIAP de gravidez ou CID de pré-natal), como manda a nota metodológica · o <b>~</b> antes do número quer dizer que a gestante <b>ainda não tem DUM</b>, então a contagem começa na 1ª ficha de pré-natal (passe o mouse para ver os detalhes)':isC2?' · ordenadas pela data em que completam <b>2 anos</b> — use o filtro de quadrimestre':''} · ✓ realizado · ✗ pendente · – não se aplica${nExtras?` · <b style="color:#1f5aa6">${nExtras} do cadastro ainda não constam no SIAPS</b>`:''}</div>
    <div class="tw pg" id="lTw"><table>${thead}<tbody>
    ${bodyRows}</tbody></table></div>${pager(L.length,PS,'ip')}</div>
    <div class="printonly"><div class="tw"><table>${thead}<tbody>${bodyPrint}</tbody></table></div></div>`;
@@ -1739,7 +1773,11 @@ function preview(){const box=$('#prev');if(!box)return;
 async function baixarBackup(){const blob=new Blob([JSON.stringify({sistema:'aps-itacarambi',versao:1,salvoEm:new Date().toISOString(),dados:S,base:BASE})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`backup_aps_itacarambi_${new Date().toISOString().slice(0,10)}.json`;a.click();S.lastBackup=new Date().toISOString();await save('lastBackup');logAction('Backup baixado','');render()}
 function vConfig(m){const ne=Object.keys(S.pEdit).length,nf=Object.keys(S.fEdit).length;
   m.innerHTML=head('Dados e backup','Os dados ficam salvos na nuvem (acesso com login) e numa cópia neste aparelho. Mesmo assim, baixe um backup de vez em quando.')+
-  `<div class="grid g3">
+  `<div class="card" style="margin-bottom:14px"><h3>Contar o que as fichas do e-SUS confirmam</h3>
+    <p class="small">Com esta opção ligada, quando as fichas importadas cumprem o critério do item, o sistema <b>marca o item como realizado e corrige a pontuação</b>, sem esperar a próxima lista do ministério. Esses vistos aparecem com <b>eSUS</b> em cima, para você sempre saber o que veio da lista oficial e o que veio do atendimento registrado. Desligando, o sistema volta a mostrar só o que o ministério enviou.</p>
+    <label class="split small" style="padding:8px 0"><span>Contar automaticamente os itens que o e-SUS confirma</span><input type="checkbox" id="cfgAuto" ${S.autoEsus!==false?'checked':''}></label>
+    <p class="mini">A pontuação do painel, dos relatórios e dos painéis das equipes segue esta opção.</p></div>
+  <div class="grid g3">
    <div class="card"><h3>Backup</h3><p class="small">Salva alterações de cadastro, profissionais, vínculos e listas importadas em um arquivo. Inclui o cadastro base — serve como cópia de segurança completa.</p>
      <div class="bar"><button class="btn pri" id="bk">Baixar backup (.json)</button><button class="btn" id="rs">Restaurar backup</button><input type="file" id="rsf" accept=".json" hidden></div>
      <p class="mini" style="margin:8px 0 0">${S.lastBackup?`Último backup: há <b>${backupDias()} dia(s)</b>.`:'Você ainda não baixou um backup.'}</p></div>
@@ -1749,6 +1787,9 @@ function vConfig(m){const ne=Object.keys(S.pEdit).length,nf=Object.keys(S.fEdit)
   <div class="card" style="margin-top:14px"><h3>Histórico de alterações <small>${S.log.length} registros</small></h3>
    <div class="tw" style="max-height:440px"><table><thead><tr><th>Quando</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody>${S.log.slice(0,400).map(l=>`<tr><td class="small" style="white-space:nowrap">${new Date(l.quando).toLocaleString('pt-BR')}</td><td>${esc(l.acao)}</td><td class="small">${esc(l.detalhe)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Nada ainda.</td></tr>'}</tbody></table></div></div>
   <div class="warn" style="margin-top:14px">⚠️ Este sistema contém CPF, CNS e dados de saúde de toda a população cadastrada (LGPD). Não compartilhe sua senha, clique em <b>Sair</b> (no botão ☁ do topo) ao usar computador de terceiros, não envie o backup por WhatsApp/e-mail pessoal e guarde-o em local restrito.</div>`;
+  const _ca=$('#cfgAuto');if(_ca)_ca.onchange=async()=>{S.autoEsus=_ca.checked;await save('autoEsus');limparCaches();
+   logAction('Contagem pelo e-SUS '+(S.autoEsus?'ligada':'desligada'),'Itens confirmados pelas fichas importadas '+(S.autoEsus?'passam a contar na pontuacao':'deixam de contar na pontuacao'));
+   PAINEL.agendar();toast(S.autoEsus?'Ligado: o que as fichas confirmam passa a contar \u2713':'Desligado: s\u00f3 conta o que o minist\u00e9rio enviou');render()};
   $('#bk').onclick=baixarBackup;
   $('#rs').onclick=()=>$('#rsf').click();
   $('#rsf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.sistema!=='aps-itacarambi')throw 0;if(!confirm('Substituir os dados atuais pelo backup?'))return;Object.assign(S,j.dados);if(j.base){BASE=j.base;await KV.set('__base',BASE);CLOUD.mark('base')}await save();buildDB();toast('Backup restaurado ✓ — enviando para a nuvem…');render()}catch(x){toast('Arquivo de backup inválido')}};

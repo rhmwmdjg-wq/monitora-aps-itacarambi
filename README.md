@@ -6,6 +6,22 @@ Sistema de monitoramento da Atenção Primária à Saúde de Itacarambi (MG).
 - **Nenhum dado de paciente fica neste repositório.** O cadastro e as alterações ficam em armazenamento privado (Supabase), acessível apenas com login de usuários autorizados.
 - Para liberar um novo usuário: incluir o e-mail na tabela `usuarios_autorizados` do projeto Supabase.
 
+## Níveis de acesso
+
+Três tipos de acesso, todos pelo mesmo link, cada um com o próprio e-mail:
+
+| Papel (`usuarios_autorizados.papel`) | O que enxerga |
+| --- | --- |
+| `admin` | Tudo (Coordenação da Atenção Primária). |
+| `equipe` | Indicadores, relatórios e monitoramento **da própria equipe**. |
+| `tabagismo` | **Apenas a aba Grupo de Tabagismo** — lista de espera, turmas e resumo. |
+
+O acesso `tabagismo` não baixa a base da Coordenação: o perfil nem tenta, e as policies de
+`storage.objects` (`is_admin()` / `equipe_do_usuario()`) recusariam de qualquer forma. Dentro do
+módulo, `pode_editar` decide entre **somente consulta** e **acompanhar e organizar** (situação,
+turmas e mensagens de WhatsApp) — a edge function `tabagismo` valida isso no servidor. **Excluir
+inscrição** é sempre exclusivo do `admin`.
+
 ## Níveis de acesso das equipes
 
 Na tela **Acessos das equipes** cada e-mail é liberado como:

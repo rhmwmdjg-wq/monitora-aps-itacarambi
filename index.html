@@ -448,8 +448,12 @@ async function puxarMarcacoesEquipes(manual){
  catch(e){console.warn('marcações das equipes',e);if(manual)toast('Não foi possível buscar as marcações: '+esc(e.message||e))}
  finally{MARC.busy=false}}
 /* ===== Novidades: o que mudou em cada atualização do sistema ===== */
-const APP_VER='2026.12.03c';
+const APP_VER='2026.12.03d';
 const MUDANCAS=[
+ {v:'2026.12.03d',t:'3 de dezembro de 2026 (fim da manhã)',itens:[
+  'O visto automático do C3 agora usa a <b>mesma janela do placar</b>: antes ele exigia a DUM, então gestante sem DUM aparecia com 3/3 visitas ou 7/7 consultas e continuava sem o ✓. Itens <b>B, C, D e E</b> passam a fechar sozinhos também quando a contagem começa na 1ª ficha de pré-natal.',
+  'O item da <b>1ª consulta até a 12ª semana</b> continua exigindo a DUM — sem ela não há como saber a semana de gestação, e marcar sozinho seria chute.',
+  'As <b>3 visitas do ACS</b> passam a contar só as feitas <b>depois da 1ª consulta de pré-natal</b>, como manda a nota metodológica.']},
  {v:'2026.12.03c',t:'3 de dezembro de 2026 (tarde)',itens:[
   'Agora, quando as <b>fichas importadas do e-SUS</b> cumprem o critério do item, o sistema <b>marca o ✓ e corrige a pontuação</b> na hora, sem esperar a próxima lista do ministério — em todos os indicadores, não só no C3.',
   'Esses vistos vêm com <b>eSUS</b> escrito em cima, então dá para saber na hora o que veio da <b>lista oficial do ministério</b>, o que o <b>sistema contou pelas fichas</b> (eSUS) e o que foi <b>marcado por você</b> (⚑).',
@@ -2457,8 +2461,10 @@ function progContagem(cod,k,p){
     duas vezes (Ficha de Atendimento Individual + Procedimentos) e no mesmo dia
     pode haver ficha do médico e da enfermeira. Contar cada um inflava o placar. */
  const dias=l=>new Set(l.map(e=>e.data)).size;
- if(k==='E'){const V=(visitasListaPorPessoa().get(p.cod)||[]).filter(v=>v.desfecho==='1'&&v.data&&dentro(v.data));
-  return{...base,n:dias(V),oq:'dia(s) com visita do ACS'}}
+ if(k==='E'){const cons=eventosCuidado(p).filter(e=>e.data&&dentro(e.data)&&e.fai&&e.consulta&&e.preNatal&&e.medEnf).map(e=>e.data).sort();
+  const desde=cons[0]||b.ini;
+  const V=(visitasListaPorPessoa().get(p.cod)||[]).filter(v=>v.desfecho==='1'&&v.data&&dentro(v.data)&&v.data>=desde);
+  return{...base,n:dias(V),oq:'dia(s) com visita do ACS depois da 1ª consulta de pré-natal'+(cons[0]?' ('+brDate(cons[0])+')':'')}}
  const evs=eventosCuidado(p).filter(e=>e.data&&dentro(e.data));
  if(k==='B')return{...base,n:dias(evs.filter(e=>e.fai&&e.consulta&&e.preNatal&&e.medEnf)),total:dias(evs.filter(e=>e.consulta)),oq:'dia(s) com consulta de pré-natal de médico(a)/enfermeiro(a)'};
  if(k==='C')return{...base,n:dias(evs.filter(e=>e.pa)),oq:'dia(s) com afericao de pressão arterial'};
@@ -2480,7 +2486,8 @@ function esusConfirma(cod,k,p){if(!p)return false;const A=atendsPorPessoa().get(
   if(k==='K')return A.some(a=>a.tipo==='fao'&&a.gestante);
   if(k==='I'||k==='J')return puerperioConfirma(p)[k];
   if(k==='G'||k==='H')return testesConfirmam(p)[k];
-  if(k==='A'||k==='B'||k==='C'||k==='D'||k==='E'){
+  if(k==='B'||k==='C'||k==='D'||k==='E'){const pr=progContagem('C3',k,p);return !!pr&&pr.n>=pr.meta}
+  if(k==='A'){
    const evs=eventosCuidado(p).filter(e=>e.data&&igDias(e.data,p.dum)!==null&&igDias(e.data,p.dum)>=0&&igDias(e.data,p.dum)<=294);
    if(k==='A')return evs.some(e=>e.fai&&e.consulta&&e.preNatal&&e.medEnf&&igDias(e.data,p.dum)<=84);
    if(k==='B')return new Set(evs.filter(e=>e.fai&&e.consulta&&e.preNatal&&e.medEnf).map(e=>e.data)).size>=7;

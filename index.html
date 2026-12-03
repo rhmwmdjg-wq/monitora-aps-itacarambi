@@ -448,8 +448,11 @@ async function puxarMarcacoesEquipes(manual){
  catch(e){console.warn('marcações das equipes',e);if(manual)toast('Não foi possível buscar as marcações: '+esc(e.message||e))}
  finally{MARC.busy=false}}
 /* ===== Novidades: o que mudou em cada atualização do sistema ===== */
-const APP_VER='2026.12.02d';
+const APP_VER='2026.12.03';
 const MUDANCAS=[
+ {v:'2026.12.03',t:'3 de dezembro de 2026',itens:[
+  'O placar das <b>7 consultas</b> passa a seguir à risca a nota metodológica do C3: conta só os <b>atendimentos individuais de médico(a) ou enfermeiro(a)</b> (CBO 2231/2235/2251/2252/2253) com registro de pré-natal. Procedimento e atendimento de outro profissional não entram mais.',
+  'Nas gestantes <b>sem DUM</b>, a contagem agora começa na <b>1ª ficha de pré-natal da mesma gestação</b> (fichas emendadas, pelo intervalo configurado na Regra da DUM), e não mais só nos últimos 294 dias — antes, uma consulta do começo do pré-natal podia ficar de fora.']},
  {v:'2026.12.02d',t:'2 de dezembro de 2026 (noite)',itens:[
   'O placar das <b>7 consultas na gestação</b> passa a contar <b>somente as fichas de pré-natal</b> — identificadas pelo CIAP de gravidez (W78/W79/W81/W84), pelo CID de pré-natal (Z32.1, Z33, Z34, Z35, O10–O48) ou pelo procedimento de consulta de pré-natal. Antes entrava qualquer atendimento do período, o que inflava o número.',
   'Passando o mouse no placar, o sistema mostra também <b>quantos atendimentos a gestante teve no total</b> no período — útil para ver quando a consulta aconteceu mas o profissional não registrou o CIAP/CID de pré-natal.',
@@ -1519,7 +1522,7 @@ function tLista(b,rows){const s=UI.ind,d=IND[s.cod];const keys=Object.keys(d.bp)
     ${isG?'<button class="btn" id="ldet">🔎 Detectar partos/abortos</button><button class="btn" id="ldum">🩺 Regra da DUM / gestação</button>':''}
     <button class="btn" id="lupd">🔄 Atualizar lista</button>
     <button class="btn" id="lx">Exportar busca ativa (Excel)</button></div>
-   <div class="noprint"><div class="mini" style="margin-bottom:6px">${fmt(L.length)} ${isG?'gestantes':isC2?'crianças':'pessoas'}${isG?' · <b>DUM</b> editável · <b>DPP</b> = DUM + 280 dias · marque <b>Já ganhou?</b> ao nascer ou <b>Aborto?</b> se houve aborto · nos itens de <b>consultas</b>, <b>PA</b>, <b>peso/altura</b> e <b>visitas do ACS</b> o número embaixo mostra <b>quantas já constam nas fichas e quantas faltam</b> · as <b>consultas</b> contam apenas as fichas identificadas como <b>pré-natal</b> (CIAP de gravidez, CID de pré-natal ou procedimento de consulta de pré-natal) · o <b>~</b> antes do número quer dizer que a gestante <b>ainda não tem DUM</b>, então a contagem começa na 1ª ficha de pré-natal (passe o mouse para ver os detalhes)':isC2?' · ordenadas pela data em que completam <b>2 anos</b> — use o filtro de quadrimestre':''} · ✓ realizado · ✗ pendente · – não se aplica${nExtras?` · <b style="color:#1f5aa6">${nExtras} do cadastro ainda não constam no SIAPS</b>`:''}</div>
+   <div class="noprint"><div class="mini" style="margin-bottom:6px">${fmt(L.length)} ${isG?'gestantes':isC2?'crianças':'pessoas'}${isG?' · <b>DUM</b> editável · <b>DPP</b> = DUM + 280 dias · marque <b>Já ganhou?</b> ao nascer ou <b>Aborto?</b> se houve aborto · nos itens de <b>consultas</b>, <b>PA</b>, <b>peso/altura</b> e <b>visitas do ACS</b> o número embaixo mostra <b>quantas já constam nas fichas e quantas faltam</b> · as <b>consultas</b> contam apenas os atendimentos individuais de <b>médico(a)/enfermeiro(a)</b> com registro de <b>pré-natal</b> (CIAP de gravidez ou CID de pré-natal), como manda a nota metodológica · o <b>~</b> antes do número quer dizer que a gestante <b>ainda não tem DUM</b>, então a contagem começa na 1ª ficha de pré-natal (passe o mouse para ver os detalhes)':isC2?' · ordenadas pela data em que completam <b>2 anos</b> — use o filtro de quadrimestre':''} · ✓ realizado · ✗ pendente · – não se aplica${nExtras?` · <b style="color:#1f5aa6">${nExtras} do cadastro ainda não constam no SIAPS</b>`:''}</div>
    <div class="tw pg" id="lTw"><table>${thead}<tbody>
    ${bodyRows}</tbody></table></div>${pager(L.length,PS,'ip')}</div>
    <div class="printonly"><div class="tw"><table>${thead}<tbody>${bodyPrint}</tbody></table></div></div>`;
@@ -2376,7 +2379,7 @@ function eventosCuidado(p){const evs=[];
  const _nz=x=>String(x).trim().toUpperCase().replace(/[.\-]/g,'');
  for(const a of (atendsPorPessoa().get(p.cod)||[])){if(a.tipo!=='fai'||!a.data)continue;
   const _ci=String(a.ciap||'').split(',').map(_nz),_cd=String(a.cid10||'').split(',').map(_nz);
-  evs.push({data:a.data,consulta:true,preNatal:_ci.some(gCiapOk)||_cd.some(gCidOk),pa:!!(a.pas&&a.pad),pesoAlt:!!(a.peso&&a.altura)})}
+  evs.push({data:a.data,consulta:true,fai:true,medEnf:CBO_SSR.includes(String(a.cbo||'').slice(0,4)),preNatal:_ci.some(gCiapOk)||_cd.some(gCidOk),pa:!!(a.pas&&a.pad),pesoAlt:!!(a.peso&&a.altura)})}
  for(const pr of (procedimentosPorPessoa().get(p.cod)||[])){if(!pr.data)continue;const cs=pr.procs||[];evs.push({data:pr.data,consulta:cs.some(c=>PROC_CONSULTA.includes(c)),preNatal:cs.some(c=>PROC_PRE_NATAL.includes(c)),pa:(!!(pr.pas&&pr.pad))||cs.some(c=>PROC_PA.includes(c)),pesoAlt:(!!(pr.peso&&pr.altura))||cs.some(c=>PROC_PESO.includes(c)||PROC_ALTURA.includes(c))})}
  return evs}
 /* Quantos eventos a pessoa ja tem nos itens que exigem uma quantidade minima
@@ -2387,13 +2390,21 @@ function inicioGestacao(p){
  if(!p)return null;
  if(p.dum)return{ini:p.dum,aprox:false,origem:'DUM de '+brDate(p.dum)};
  const nz=x=>String(x).trim().toUpperCase().replace(/[.\-]/g,'');
- let ini='';
+ /* Sem DUM: junta as fichas de pre-natal da MESMA gestacao, caminhando de tras
+    para frente enquanto o intervalo entre uma ficha e a seguinte for curto.
+    Assim uma consulta do inicio do pre-natal nao fica de fora da contagem. */
+ const dts=[];
  for(const a of (atendsPorPessoa().get(p.cod)||[])){
   if(a.tipo!=='fai'||!a.data)continue;
-  const dd=diasAtras(a.data);if(dd===null||dd>294||dd<0)continue;
+  const dd=diasAtras(a.data);if(dd===null||dd<0||dd>500)continue;
   const ciaps=String(a.ciap||'').split(',').map(nz),cids=String(a.cid10||'').split(',').map(nz);
-  if(ciaps.some(gCiapOk)||cids.some(gCidOk)){if(!ini||a.data<ini)ini=a.data}}
- if(ini)return{ini,aprox:true,origem:'sem DUM — contagem a partir da 1ª ficha de pré-natal ('+brDate(ini)+')'};
+  if(ciaps.some(gCiapOk)||cids.some(gCidOk))dts.push(a.data)}
+ if(dts.length){dts.sort();
+  const vao=GEST_DIAS();let ini=dts[dts.length-1];
+  const ult=dts[dts.length-1];
+  for(let i=dts.length-1;i>0;i--){const g=igDias(dts[i],dts[i-1]);if(g===null||g>vao)break;
+   const span=igDias(ult,dts[i-1]);if(span===null||span>294)break;ini=dts[i-1]}
+  return{ini,aprox:true,origem:'sem DUM — contagem a partir da 1ª ficha de pré-natal desta gestação ('+brDate(ini)+')'}}
  const d=new Date(TODAY.getTime()-294*MS_DAY).toISOString().slice(0,10);
  return{ini:d,aprox:true,origem:'sem DUM e sem ficha de pré-natal — contagem dos últimos 294 dias'}}
 function progContagem(cod,k,p){
@@ -2405,15 +2416,15 @@ function progContagem(cod,k,p){
  if(k==='E'){const V=(visitasListaPorPessoa().get(p.cod)||[]).filter(v=>v.desfecho==='1'&&v.data&&dentro(v.data));
   return{...base,n:V.length,oq:'visita(s) do ACS'}}
  const evs=eventosCuidado(p).filter(e=>e.data&&dentro(e.data));
- if(k==='B'){const pn=evs.filter(e=>e.consulta&&e.preNatal).length,tot=evs.filter(e=>e.consulta).length;
-  return{...base,n:pn,total:tot,oq:'consulta(s) de pré-natal'}}
+ if(k==='B'){const pn=evs.filter(e=>e.fai&&e.consulta&&e.preNatal&&e.medEnf).length,tot=evs.filter(e=>e.consulta).length;
+  return{...base,n:pn,total:tot,oq:'consulta(s) de pré-natal com médico(a)/enfermeiro(a)'}}
  if(k==='C')return{...base,n:evs.filter(e=>e.pa).length,oq:'afericao(oes) de pressão arterial'};
  return{...base,n:evs.filter(e=>e.pesoAlt).length,oq:'registro(s) de peso e altura'}}
 function progTxt(cod,k,p){const pr=progContagem(cod,k,p);if(!pr)return '';
  const falta=Math.max(0,pr.meta-pr.n);
  const cor=falta?(pr.n?'#b26a00':'#b3261e'):'#0f6b41';
  const tit=pr.n+' de '+pr.meta+' '+pr.oq+' nas fichas importadas'+(falta?' · faltam '+falta:' · completo')
-  +(pr.total!==undefined?' · no total ela teve '+pr.total+' atendimento(s) no período (contam só os identificados como pré-natal por CIAP/CID ou pelo procedimento de consulta de pré-natal)':'')
+  +(pr.total!==undefined?' · no total ela teve '+pr.total+' atendimento(s) no período (pela nota metodológica contam só os atendimentos individuais de médico(a) ou enfermeiro(a) com registro de pré-natal — CIAP de gravidez ou CID de pré-natal)':'')
   +' · '+pr.origem+(pr.aprox?' · informe a DUM para a contagem exata':'');
  return `<div class="mini" style="margin-top:2px;line-height:1.25;color:${cor};font-weight:600" title="${esc(tit)}">${pr.aprox?'~':''}${pr.n}/${pr.meta}${falta?'<br><span style="font-weight:500">faltam '+falta+'</span>':''}</div>`}
 function progCel(cod,k,p){const pr=progContagem(cod,k,p);if(!pr)return '';
@@ -2428,8 +2439,8 @@ function esusConfirma(cod,k,p){if(!p)return false;const A=atendsPorPessoa().get(
   if(k==='G'||k==='H')return testesConfirmam(p)[k];
   if(k==='A'||k==='B'||k==='C'||k==='D'||k==='E'){
    const evs=eventosCuidado(p).filter(e=>e.data&&igDias(e.data,p.dum)!==null&&igDias(e.data,p.dum)>=0&&igDias(e.data,p.dum)<=294);
-   if(k==='A')return evs.some(e=>e.consulta&&e.preNatal&&igDias(e.data,p.dum)<=84);
-   if(k==='B')return evs.filter(e=>e.consulta&&e.preNatal).length>=7;
+   if(k==='A')return evs.some(e=>e.fai&&e.consulta&&e.preNatal&&e.medEnf&&igDias(e.data,p.dum)<=84);
+   if(k==='B')return evs.filter(e=>e.fai&&e.consulta&&e.preNatal&&e.medEnf).length>=7;
    if(k==='C')return evs.filter(e=>e.pa).length>=7;
    if(k==='D')return evs.filter(e=>e.pesoAlt).length>=7;
    if(k==='E'){const V=(visitasListaPorPessoa().get(p.cod)||[]).filter(v=>v.desfecho==='1'&&v.data&&igDias(v.data,p.dum)!==null&&igDias(v.data,p.dum)>=0&&igDias(v.data,p.dum)<=294);return V.length>=3}}

@@ -370,6 +370,7 @@ const ICON={
  db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
  alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
  spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+ tabag:'<circle cx="12" cy="12" r="9"/><path d="M5.6 18.4 18.4 5.6"/><path d="M6.5 12h6M15 12h2.5"/>',
  vita:'<path d="M9.5 3.2a4.6 4.6 0 0 1 5 0"/><path d="M7.2 6.1c-2 2.4-2 6.3.3 8.6l3.1 3.1a2 2 0 0 0 2.8 0l3.1-3.1c2.3-2.3 2.3-6.2.3-8.6z"/><path d="M12 9.2v5.4M9.6 11.9h4.8"/><path d="M5 20.5c2.2-1.2 4.6-1.8 7-1.8s4.8.6 7 1.8"/>'};
 const ico=(n,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 let PRINT_LANDSCAPE=false;
@@ -448,8 +449,15 @@ async function puxarMarcacoesEquipes(manual){
  catch(e){console.warn('marcações das equipes',e);if(manual)toast('Não foi possível buscar as marcações: '+esc(e.message||e))}
  finally{MARC.busy=false}}
 /* ===== Novidades: o que mudou em cada atualização do sistema ===== */
-const APP_VER='2026.12.03d';
+const APP_VER='2026.12.03e';
 const MUDANCAS=[
+ {v:'2026.12.03e',t:'3 de dezembro de 2026 (tarde)',itens:[
+  'Nova aba <b>Grupo de Tabagismo</b>: as inscrições feitas pelo paciente no formulário público (QR Code afixado nas unidades) caem direto aqui, na lista de espera.',
+  'Ao chegar, o sistema <b>cruza sozinho com o cadastro</b> e já mostra a <b>equipe</b>, a <b>microárea</b>, o <b>ACS responsável</b> e o <b>enfermeiro(a) de referência</b> de cada inscrito. Quem não for localizado fica sinalizado para vincular à mão.',
+  'Em <b>Turmas e agenda</b> dá para montar cada grupo com data de início, horário, local, <b>psicólogo</b> e <b>médico</b>, programar o cronograma dos encontros e encaixar os pacientes da lista.',
+  'Dois botões de <b>WhatsApp</b> por paciente: um abre a mensagem pronta <b>para o paciente</b> (com dia, hora, local e como funciona o grupo) e outro <b>para o ACS da microárea</b>, pedindo que passe na casa e reforçe. Tudo fica registrado no histórico da ficha.',
+  'O botão <b>Link e QR Code</b> mostra o endereço do formulário e imprime um <b>cartaz pronto</b> com o QR para afixar nas UBSs.',
+  'Os dados do formulário são pessoais e de saúde: ficam guardados em servidor próprio, só a Coordenação enxerga, o paciente autoriza o uso na própria ficha (LGPD) e há botão de exclusão quando ele pedir.']},
  {v:'2026.12.03d',t:'3 de dezembro de 2026 (fim da manhã)',itens:[
   'O visto automático do C3 agora usa a <b>mesma janela do placar</b>: antes ele exigia a DUM, então gestante sem DUM aparecia com 3/3 visitas ou 7/7 consultas e continuava sem o ✓. Itens <b>B, C, D e E</b> passam a fechar sozinhos também quando a contagem começa na 1ª ficha de pré-natal.',
   'O item da <b>1ª consulta até a 12ª semana</b> continua exigindo a DUM — sem ela não há como saber a semana de gestação, e marcar sozinho seria chute.',
@@ -836,7 +844,7 @@ function modalPlanilhaACS(){
 
 /* ===================== Base de dados em memória ===================== */
 const DB={eq:[],eqById:{},fam:new Map(),pes:new Map(),byCPF:new Map(),byCNS:new Map(),byDOB:new Map(),members:new Map(),ma:{}};
-function buildDB(){_aeM=new Map();_aeRS=null;
+function buildDB(){_aeM=new Map();_aeRS=null;_tabIdx=null;
   DB.eq=BASE.eq.map(e=>{const c=S.eqCfg[e.id]||{};return{...e,ine:c.ine??e.ine,cnes:c.cnes??e.cnes,prof:c.prof||null}});
   DB.eqById=Object.fromEntries(DB.eq.map(e=>[e.id,e]));
   DB.ma={};for(const e of DB.eq)for(const[c,ac,an]of e.mas)DB.ma[e.id+'-'+c]={eq:e.id,ma:c,acsCod:ac,acs:an};
@@ -1033,15 +1041,15 @@ function allComps(){return[...new Set(S.imports.map(i=>i.comp))].sort()}
 
 /* ===================== Navegação ===================== */
 const NAV=[
- {t:'Acompanhar',items:[['home','O que fazer agora','todo'],['ind','Indicadores','target'],['rel','Relatórios','doc'],['notif','Notificação compulsória','alert'],['ia','Assistente IA','spark']]},
+ {t:'Acompanhar',items:[['home','O que fazer agora','todo'],['ind','Indicadores','target'],['rel','Relatórios','doc'],['notif','Notificação compulsória','alert'],['tabag','Grupo de Tabagismo','tabag'],['ia','Assistente IA','spark']]},
  {t:'Dados',items:[['imp','Importar dados','upload'],['acs','Visitas dos ACS','house'],['atend','Atendimentos e-SUS / Procedimentos','steth'],['vita','Vitamina A','vita'],['coletiva','Atividade Coletiva','group'],['consumo','Consumo Alimentar','apple'],['esus','Cadastros e-SUS','clip'],['cadastro','Famílias e pessoas','family'],['equipes','Equipes e profissionais','team']]},
  {t:'Sistema',items:[['acessos','Acessos das equipes','key'],['config','Dados e backup','db']]}
 ];
-const UI={view:'home',comp:'',notif:{de:'',ate:'',sit:'PEND',prazo:'ALL',ag:'ALL',eq:'ALL',prof:'ALL',q:'',rep:'lista'},imp:{tab:'siaps'},cad:{eq:'',ma:'',q:'',faixa:'',flag:'',page:0,modo:'pessoas',hq:''},ind:{cod:'C5',comp:'',eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''},rel:{tipo:'gestao',cod:'C5',comp:'',eq:'ALL',pq:'',quadri:'',vdias:''},acs:{de:'',ate:'',ine:'ALL',prof:'ALL',ma:'ALL',desfecho:'ALL',q:'',rep:'resumo',mes:'ALL',cat:'ALL'},atend:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',q:'',rep:'resumo',pont:'ALL',cod:'',raca:'ALL'},coletiva:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',tema:'ALL',q:'',rep:'resumo'},consumo:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',q:'',rep:'resumo'},vita:{rep:'busca',ref:'',eq:'ALL',ma:'ALL',faixa:'ALL',sit:'DEVE',atraso:'',q:'',tel:'ALL',bk:'ALL',vis:'ALL',page:0,crianca:'',gr:'acs',rano:'',foco:'',gano:'',projIni:'',margem:'10',aeq:'',ama:''}};
-function nav(){$('#nav').innerHTML=NAV.map(g=>`<div class="navgroup">${g.t}</div>`+g.items.map(([k,t,i])=>`<button class="nav ${UI.view===k?'on':''}" data-v="${k}">${ico(i)}<span>${t}</span></button>`).join('')).join('');
+const UI={view:'home',comp:'',notif:{de:'',ate:'',sit:'PEND',prazo:'ALL',ag:'ALL',eq:'ALL',prof:'ALL',q:'',rep:'lista'},imp:{tab:'siaps'},cad:{eq:'',ma:'',q:'',faixa:'',flag:'',page:0,modo:'pessoas',hq:''},ind:{cod:'C5',comp:'',eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''},rel:{tipo:'gestao',cod:'C5',comp:'',eq:'ALL',pq:'',quadri:'',vdias:''},acs:{de:'',ate:'',ine:'ALL',prof:'ALL',ma:'ALL',desfecho:'ALL',q:'',rep:'resumo',mes:'ALL',cat:'ALL'},atend:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',q:'',rep:'resumo',pont:'ALL',cod:'',raca:'ALL'},coletiva:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',tema:'ALL',q:'',rep:'resumo'},consumo:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',q:'',rep:'resumo'},tabag:{tab:'lista',sit:'ALL',eq:'ALL',gr:'ALL',q:''},vita:{rep:'busca',ref:'',eq:'ALL',ma:'ALL',faixa:'ALL',sit:'DEVE',atraso:'',q:'',tel:'ALL',bk:'ALL',vis:'ALL',page:0,crianca:'',gr:'acs',rano:'',foco:'',gano:'',projIni:'',margem:'10',aeq:'',ama:''}};
+function nav(){$('#nav').innerHTML=NAV.map(g=>`<div class="navgroup">${g.t}</div>`+g.items.filter(([k])=>!(isEquipe()&&k==='tabag')).map(([k,t,i])=>`<button class="nav ${UI.view===k?'on':''}" data-v="${k}">${ico(i)}<span>${t}</span></button>`).join('')).join('');
   $$('#nav .nav').forEach(b=>b.onclick=()=>{UI.view=b.dataset.v;render();closeSide()})}
 function closeSide(){$('#side').classList.remove('open');$('#ovl').classList.remove('on')}
-function render(){if(isEquipe()&&!['home','ind','rel','acs','atend','vita','notif'].includes(UI.view))UI.view='home';nav();const m=$('main');m.innerHTML='';({home:vHome,ia:vIA,notif:vNotif,ind:vInd,rel:vRel,imp:vImp,acs:vACS,atend:vATEND,vita:vVita,coletiva:vColetiva,consumo:vConsumo,esus:vESUS,cadastro:vCadastro,equipes:vEquipes,config:vConfig,acessos:vAcessos})[UI.view](m);window.scrollTo(0,0);compBar();stkQueue()}
+function render(){if(isEquipe()&&!['home','ind','rel','acs','atend','vita','notif'].includes(UI.view))UI.view='home';nav();const m=$('main');m.innerHTML='';({home:vHome,ia:vIA,notif:vNotif,tabag:vTabag,ind:vInd,rel:vRel,imp:vImp,acs:vACS,atend:vATEND,vita:vVita,coletiva:vColetiva,consumo:vConsumo,esus:vESUS,cadastro:vCadastro,equipes:vEquipes,config:vConfig,acessos:vAcessos})[UI.view](m);window.scrollTo(0,0);compBar();stkQueue()}
 function head(t,sub,actions=''){return `<div class="top"><div><h1>${t}</h1><p>${sub}</p></div><div class="bar noprint">${actions}</div></div>`}
 function ativos(){return[...DB.pes.values()].filter(p=>p.situacao==='Ativo')}
 const eqName=id=>DB.eqById[id]?DB.eqById[id].nome:('INE '+id);
@@ -4652,6 +4660,560 @@ function vVita(m){
  const out=$('#vtOut',m);
  if(!temDados&&s.rep!=='proj'){out.innerHTML=`<div class="empty">Nenhuma dose de vitamina A importada ainda.<div class="mini" style="margin-top:8px">Va em <b>Importar dados → Atendimentos e-SUS / Procedimentos</b> e arraste o lote de <b>Ficha de Procedimentos</b> (.zip). O sistema reconhece as doses pelo codigo SIGTAP ${VITA_COD}.</div></div>`;return}
  ({busca:vtBusca,retorno:vtRetorno,msg:vtMsg,hist:vtHist,rel:vtRel,proj:vtProj,aud:vtAud,qual:vtQual})[s.rep](out)}
+
+const TAB_QR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0AQMAAAAHA5RxAAAABlBMVEX///8LazoZkldBAAABmElEQVR42tWXsa0lNgwER8blyw5+/2W9DlYVzAV6cGQHhpmcQkEgFkPtUoI/falNJWi0qOWvfzn93/fvOZDLx3u5/LyNrfq/wMsHOg7kAF4W9QPMZLiGY/9PnX/UD3SmMJ8fLrv1oVBDKRVtYa+/B/lb9FuBO3v6X82SQEm6zCe0rU2TJiTtav2IxsSgpbLprzLl3oG5YUbu7v0JtCKWxCbZ5i9aKQlu9zdSWrW21i7yBxtrrCpFWc1PuPNzGWbm8OM9OZt8DC2lLU1ossz/3SGs2GaZf5+3aJsYkmS1v75IkPranF39VJPGEtBt/pVQoUFRu6mfRtK0frXv8hEDsQ1Ngq7291kAq5Jkl/8hfAaZG7hyyYXZzs+0NQ1tWOZfhMamL+t2738rsS0p1rDKv+R4kOMBus0f9L1Lwptf2fYXqcZnMWO28/+FQn0R4Wr+fD1MJPlOyN189oVzsKldfl/dc8hkBi4fhoFZnV9tNd+PV7Sr/a1tvnzyjdHt/xG3mWbokLs9H6lEwDat2/PdgvomPNv++rPXb2qcg50hji7cAAAAAElFTkSuQmCC';
+/* ===================== Grupo de Tabagismo ===================== */
+const TAB_API='https://bgvwaamwgcathojxtjqf.supabase.co/functions/v1/tabagismo';
+const TAB_SITE='https://rhmwmdjg-wq.github.io/monitora-aps-itacarambi/tabagismo/';
+const TAB={ins:[],grupos:[],carregado:false,carregando:false,erro:'',vinculando:false};
+const TAB_SIT={
+ nova:['🆕 Nova inscrição','blue'],
+ triagem:['Em triagem',''],
+ aguardando:['Aguardando turma','amber'],
+ convocado:['Convocado','amber'],
+ confirmado:['Confirmou presença','green'],
+ em_grupo:['Participando do grupo','green'],
+ concluido:['Concluiu o tratamento','green'],
+ desistiu:['Desistiu','red'],
+ nao_localizado:['Não localizado','red']};
+const TAB_SIT_ORDEM=['nova','triagem','aguardando','convocado','confirmado','em_grupo','concluido','desistiu','nao_localizado'];
+const TAB_PER={manha:'Manhã',tarde:'Tarde',noite:'Noite'};
+const TAB_TIPO={grupo:'Encontro em grupo',psicologo:'Atendimento com psicólogo(a)',medico:'Atendimento médico',avaliacao:'Avaliação / acolhimento',encerramento:'Encerramento'};
+const tabSitChip=s=>{const x=TAB_SIT[s]||['—',''];return `<span class="tag ${x[1]}">${esc(x[0])}</span>`};
+const tabSimNao=v=>v===true?'Sim':v===false?'Não':'—';
+const tabTel=t=>{const d=onlyDig(t);return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:(d||'—')};
+const tabPrimeiro=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const tabCap=n=>String(n||'').toLowerCase().replace(/(^|\s|')([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase());
+const tabGrupo=id=>TAB.grupos.find(g=>g.id===id)||null;
+const tabQuando=iso=>{if(!iso)return '';const d=new Date(iso);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+
+async function tabApi(acao,extra){
+ const r=await fetch(TAB_API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await CLOUD.token()},
+  body:JSON.stringify(Object.assign({acao},extra||{}))});
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!j||!j.ok)throw new Error((j&&j.erro)||('Falha na comunicação ('+r.status+').'));
+ return j}
+
+/* --- cruzamento automático com o cadastro do Monitora --- */
+let _tabIdx=null;
+function tabIdx(){if(_tabIdx)return _tabIdx;
+ const n=new Map(),t=new Map();
+ for(const p of DB.pes.values()){
+  if(p.situacao!=='Ativo')continue;
+  const k=norm(p.nome);if(k){if(!n.has(k))n.set(k,[]);n.get(k).push(p)}
+  const d=onlyDig(p.tel);if(d.length>=10){const k2=d.slice(-8);if(!t.has(k2))t.set(k2,[]);t.get(k2).push(p)}}
+ return _tabIdx={n,t}}
+
+function tabVinculo(i){
+ const idx=tabIdx();let p=null,modo='';
+ const cns=onlyDig(i.cns);
+ if(cns.length===15&&DB.byCNS.has(cns)){p=DB.byCNS.get(cns);modo='CNS'}
+ if(!p&&i.nascimento){const l=(DB.byDOB.get(i.nascimento)||[]).filter(x=>norm(x.nome)===norm(i.nome));if(l.length===1){p=l[0];modo='nome + nascimento'}}
+ if(!p){const l=idx.n.get(norm(i.nome))||[];
+  if(l.length===1){p=l[0];modo='nome'}
+  else if(l.length>1&&i.nascimento){const l2=l.filter(x=>x.nasc===i.nascimento);if(l2.length===1){p=l2[0];modo='nome + nascimento'}}}
+ if(!p){const d=onlyDig(i.telefone);if(d.length>=10){const l=idx.t.get(d.slice(-8))||[];if(l.length===1){p=l[0];modo='telefone'}}}
+ if(!p)return null;
+ return tabDadosDe(p,modo)}
+
+function tabDadosDe(p,modo){
+ const f=famOf(p),e=DB.eqById[f.eq],profs=e?profsOf(e):[];
+ const acsP=profs.find(x=>/ACS|agente comunit/i.test(x.cat||'')&&String(x.ma||'')===String(f.ma||''));
+ const enfP=profs.find(x=>/enfermeir/i.test(x.cat||'')&&!/t[ée]cnic|auxiliar/i.test(x.cat||''));
+ return{pessoa_cod:p.cod,equipe_id:f.eq||'',equipe_nome:e?e.nome:'',microarea:f.ma||'',
+  acs_nome:(acsP?acsP.nome:acsOf(f))||'',acs_tel:acsP?onlyDig(acsP.tel):'',
+  enfermeiro_nome:enfP?enfP.nome:'',enfermeiro_tel:enfP?onlyDig(enfP.tel):'',
+  unidade:e?e.unidade:'',vinculo_modo:modo||'manual',vinculo_em:true}}
+
+async function tabAutoVincular(){
+ if(TAB.vinculando)return 0;TAB.vinculando=true;let n=0;
+ try{
+  for(const i of TAB.ins){
+   if(i.pessoa_cod)continue;
+   const v=tabVinculo(i);if(!v)continue;
+   try{await tabApi('salvar',{id:i.id,patch:v});Object.assign(i,v,{vinculo_em:new Date().toISOString()});n++}
+   catch(e){console.warn('vínculo',e)}}
+ }finally{TAB.vinculando=false}
+ return n}
+
+async function tabCarregar(forcar){
+ if(TAB.carregando)return;
+ if(TAB.carregado&&!forcar)return;
+ TAB.carregando=true;TAB.erro='';
+ try{
+  const j=await tabApi('listar',{});
+  TAB.ins=j.inscricoes||[];TAB.grupos=j.grupos||[];TAB.carregado=true;
+  const n=await tabAutoVincular();
+  if(n)toast('🔗 '+n+(n===1?' inscrição cruzada':' inscrições cruzadas')+' com o cadastro: equipe, ACS e enfermeiro identificados.',6000);
+ }catch(e){TAB.erro=e.message||String(e)}
+ finally{TAB.carregando=false;if(UI.view==='tabag')render()}}
+
+/* --- mensagens de WhatsApp --- */
+function tabAgendaTxt(g){
+ if(!g||!Array.isArray(g.encontros)||!g.encontros.length)return '';
+ return '\n\n📋 *Cronograma:*\n'+g.encontros.filter(e=>e&&e.data).sort((a,b)=>String(a.data).localeCompare(String(b.data)))
+  .map(e=>`${brDate(e.data)}${e.hora?' às '+e.hora:''} — ${TAB_TIPO[e.tipo]||'Encontro'}${e.prof?' ('+e.prof+')':''}`).join('\n')}
+
+function tabMsgPaciente(i,g){
+ const nome=tabPrimeiro(tabCap(i.nome));
+ let t=`Olá, ${nome}! 👋\nAqui é da *Secretaria Municipal de Saúde de Itacarambi* — Programa de Tabagismo.\n\n`;
+ if(g){
+  t+=`Você se inscreveu no nosso *Grupo de Tabagismo* (protocolo ${i.protocolo}) e já tem vaga na turma *${g.nome}*! 🎉\n\n`;
+  if(g.data_inicio)t+=`📅 *Início:* ${brDate(g.data_inicio)}\n`;
+  if(g.horario)t+=`🕐 *Horário:* ${g.horario}\n`;
+  if(g.local||g.unidade)t+=`📍 *Local:* ${g.local||g.unidade}\n`;
+  t+=`\n*Como funciona:*\n`;
+  t+=`• Encontros em grupo${g.psicologo?' com o(a) psicólogo(a) '+g.psicologo:' com o(a) psicólogo(a)'}\n`;
+  t+=`• Consulta${g.medico?' com o(a) médico(a) '+g.medico:' com o(a) médico(a) da sua equipe'} para avaliar sua saúde\n`;
+  if(i.acs_nome)t+=`• Acompanhamento do seu Agente Comunitário de Saúde, ${tabCap(i.acs_nome)}${i.equipe_nome?' ('+i.equipe_nome+')':''}\n`;
+  t+=tabAgendaTxt(g);
+  t+=`\n\n*O que levar:* documento com foto, Cartão SUS e a lista dos remédios que você usa.\nO tratamento é *gratuito pelo SUS*. Chegue uns 10 minutos antes.\n\nSe não puder comparecer, responda esta mensagem que a gente remarca.`;
+ }else{
+  t+=`Recebemos a sua inscrição no *Grupo de Tabagismo* (protocolo ${i.protocolo}). ✅\n\nSeu nome já está na lista de espera. Assim que a próxima turma for aberta, entramos em contato por aqui com o dia, o horário e o local dos encontros.\n\n`;
+  t+=`O acompanhamento é *gratuito pelo SUS* e inclui encontros em grupo com psicólogo(a), consulta médica e o acompanhamento da sua equipe de Saúde da Família.\n\n`;
+  t+=`Enquanto isso, se quiser conversar, procure a sua Unidade Básica de Saúde${i.unidade?' ('+i.unidade+')':''}${i.acs_nome?' ou fale com o(a) seu(sua) agente de saúde, '+tabCap(i.acs_nome):''}.`;
+ }
+ t+=`\n\nConte com a gente — você não está sozinho(a) nessa! 💚\n_Programa de Tabagismo · Enfª Karem Diedra da Silva · (38) 99161-0117_`;
+ return t}
+
+function tabMsgACS(i,g){
+ const acs=tabPrimeiro(tabCap(i.acs_nome))||'colega';
+ let t=`Olá, ${acs}! Aqui é da *Coordenação da Atenção Primária* — Programa de Tabagismo.\n\n`;
+ t+=`Um morador da sua microárea${i.microarea?' (MA '+i.microarea+')':''} se inscreveu no *Grupo de Tabagismo*:\n\n`;
+ t+=`👤 *${tabCap(i.nome)}*${i.idade?', '+i.idade+' anos':''}\n`;
+ t+=`📞 ${tabTel(i.telefone)}\n`;
+ if(i.endereco)t+=`🏠 ${i.endereco}${i.numero?', '+i.numero:''}${i.bairro?' — '+i.bairro:''}\n`;
+ if(i.cigarros_dia!=null)t+=`🚬 Fuma cerca de ${i.cigarros_dia} cigarro(s) por dia${i.anos_fumo!=null?', há '+i.anos_fumo+' anos':''}\n`;
+ if(g){
+  t+=`\n*Turma:* ${g.nome}\n`;
+  if(g.data_inicio)t+=`📅 Início em ${brDate(g.data_inicio)}${g.horario?' às '+g.horario:''}\n`;
+  if(g.local||g.unidade)t+=`📍 ${g.local||g.unidade}\n`;
+  t+=`\nPor favor, *passe na casa dele(a)* para avisar do grupo e reforçar a importância de comparecer no dia.`;
+ }else{
+  t+=`\nPor favor, *passe na casa dele(a)* na sua próxima visita para confirmar o interesse, conferir o telefone e reforçar que a equipe vai chamar assim que a turma abrir.`;
+ }
+ t+=`\n\nSe não conseguir localizar a pessoa, me avise para atualizarmos o cadastro.\nObrigado pelo apoio! 💚`;
+ return t}
+
+function tabEnviarWa(i,tipo,tel,msg,nomeDestino){
+ if(!waOpen(tel,msg,true))return;
+ tabApi('aviso',{id:i.id,tipo:tipo,para:nomeDestino||''})
+  .then(j=>{i.avisos=j.avisos||i.avisos;toast('Mensagem aberta no WhatsApp e registrada no histórico ✓',4000)})
+  .catch(e=>toast('Mensagem aberta, mas não deu para registrar no histórico: '+esc(e.message),6000))}
+
+function tabModalMsg(i,tipo){
+ const g=tabGrupo(i.grupo_id);
+ const paraPaciente=tipo==='paciente';
+ const tel=paraPaciente?i.telefone:i.acs_tel;
+ const nome=paraPaciente?tabCap(i.nome):tabCap(i.acs_nome||'');
+ const msg=paraPaciente?tabMsgPaciente(i,g):tabMsgACS(i,g);
+ const semTel=!waNum(tel);
+ const md=openModal(paraPaciente?'Mensagem para o paciente':'Mensagem para o Agente Comunitário de Saúde',
+  `<div class="info" style="margin-bottom:10px">A mensagem leva <b>dado de paciente</b>. Confira o número antes de enviar e mande apenas a quem cuida dessa pessoa (LGPD).</div>
+   <div class="split" style="margin-bottom:8px"><span class="mini">Para: <b>${esc(nome||'—')}</b></span>
+   <label class="mini">Telefone <input id="tgTel" value="${esc(tabTel(tel))}" style="width:150px;margin-left:6px"></label></div>
+   ${semTel?'<div class="warn" style="margin-bottom:8px">Não há telefone cadastrado para esse destinatário — digite o número com DDD acima.</div>':''}
+   <textarea id="tgMsg" rows="16" style="width:100%;font-family:inherit;font-size:13.5px">${esc(msg)}</textarea>
+   <p class="mini" style="margin:6px 0 0">Você pode editar o texto antes de enviar. O WhatsApp Web abre com a mensagem pronta.</p>`,
+  async()=>{const t=$('#tgTel',md.bg).value,x=$('#tgMsg',md.bg).value;
+   if(!waNum(t)){toast('Telefone inválido — informe DDD + número.');return false}
+   tabEnviarWa(i,paraPaciente?'paciente':'acs',t,x,nome);},null,'📲 Abrir no WhatsApp')}
+
+/* --- ficha da inscrição --- */
+function tabModalFicha(id){
+ const i=TAB.ins.find(x=>x.id===id);if(!i)return;
+ const g=tabGrupo(i.grupo_id);
+ const linha=(r,v)=>`<tr><th style="text-align:left;width:46%;font-weight:600;color:#5b6b62">${r}</th><td>${v}</td></tr>`;
+ const avisos=Array.isArray(i.avisos)?i.avisos:[];
+ const md=openModal('Ficha da inscrição · '+esc(tabCap(i.nome)),
+  `<div class="bar" style="margin-bottom:10px">${tabSitChip(i.situacao)}<span class="chip">Protocolo ${esc(i.protocolo)}</span>
+    <span class="chip">Inscrito em ${esc(tabQuando(i.criado_em))}</span>${g?`<span class="chip">Turma: ${esc(g.nome)}</span>`:''}</div>
+
+   <h3 style="margin:14px 0 6px;font-size:15px">Dados informados pelo paciente</h3>
+   <div class="tw"><table>
+    ${linha('Nome completo','<b>'+esc(tabCap(i.nome))+'</b>')}
+    ${linha('Nascimento',esc(brDate(i.nascimento))+(i.idade?' · '+i.idade+' anos':''))}
+    ${linha('Telefone','<b>'+esc(tabTel(i.telefone))+'</b>')}
+    ${linha('Endereço',esc([i.endereco,i.numero].filter(Boolean).join(', ')+(i.bairro?' — '+i.bairro:'')))}
+    ${linha('Cartão SUS',esc(i.cns||'—'))}
+    ${linha('É fumante?',tabSimNao(i.fumante))}
+    ${linha('Cigarros por dia',i.cigarros_dia!=null?i.cigarros_dia:'—')}
+    ${linha('Fuma há quantos anos',i.anos_fumo!=null?i.anos_fumo:'—')}
+    ${linha('Fumantes na residência',i.fumantes_casa!=null?i.fumantes_casa:'—')}
+    ${linha('Período em que fuma mais',esc(TAB_PER[i.periodo_fuma]||'—'))}
+    ${linha('Já tentou parar?',tabSimNao(i.ja_tentou))}
+    ${linha('Por que não parou',esc(i.porque_nao_parou||'—'))}
+    ${linha('Tem medo de adoecer?',tabSimNao(i.medo_adoecer))}
+    ${linha('Quer participar do grupo?',tabSimNao(i.quer_grupo))}
+    ${linha('Observações',esc(i.observacoes||'—'))}
+    ${linha('Autorizou o uso dos dados (LGPD)',i.consentimento?'Sim · '+esc(tabQuando(i.consentimento_em)):'<span class="tag red">não</span>')}
+   </table></div>
+
+   <h3 style="margin:16px 0 6px;font-size:15px">Vínculo com o cadastro da APS</h3>
+   ${i.pessoa_cod?`<div class="tw"><table>
+     ${linha('Equipe',(i.equipe_id?eqChip(i.equipe_id):'')+' '+esc(i.equipe_nome||''))}
+     ${linha('Microárea',esc(i.microarea||'—'))}
+     ${linha('Unidade',esc(i.unidade||'—'))}
+     ${linha('ACS responsável',esc(tabCap(i.acs_nome)||'—')+(i.acs_tel?' · '+esc(tabTel(i.acs_tel)):''))}
+     ${linha('Enfermeiro(a) de referência',esc(tabCap(i.enfermeiro_nome)||'—')+(i.enfermeiro_tel?' · '+esc(tabTel(i.enfermeiro_tel)):''))}
+     ${linha('Identificado por',esc(i.vinculo_modo||'—'))}
+    </table></div>`
+   :`<div class="warn">Não foi possível localizar essa pessoa no cadastro automaticamente. Use o botão <b>Vincular ao cadastro</b> abaixo para procurar pelo nome.</div>`}
+   <div class="bar" style="margin-top:8px"><button class="btn sm" id="tfVinc">🔎 ${i.pessoa_cod?'Trocar vínculo':'Vincular ao cadastro'}</button>
+    ${i.pessoa_cod?`<button class="btn sm" id="tfVer">Abrir ficha do cadastro</button>`:''}</div>
+
+   <h3 style="margin:16px 0 6px;font-size:15px">Acompanhamento</h3>
+   <div class="grid g2">
+    <label>Situação<select id="tfSit">${TAB_SIT_ORDEM.map(s=>`<option value="${s}" ${i.situacao===s?'selected':''}>${esc(TAB_SIT[s][0].replace(/^[^ ]* /,''))}</option>`).join('')}</select></label>
+    <label>Turma<select id="tfGr"><option value="">— sem turma —</option>${TAB.grupos.map(x=>`<option value="${x.id}" ${i.grupo_id===x.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
+   </div>
+   <label>Anotações da coordenação<textarea id="tfNota" rows="3">${esc(i.nota_interna||'')}</textarea></label>
+
+   <h3 style="margin:16px 0 6px;font-size:15px">Avisos enviados</h3>
+   ${avisos.length?`<div class="tw"><table><thead><tr><th>Quando</th><th>Para quem</th><th>Enviado por</th></tr></thead><tbody>
+     ${avisos.map(a=>`<tr><td class="mini">${esc(tabQuando(a.quando))}</td><td>${a.tipo==='paciente'?'Paciente':'ACS'}${a.para?' · '+esc(tabCap(a.para)):''}</td><td class="mini">${esc(a.por||'')}</td></tr>`).join('')}
+    </tbody></table></div>`:'<p class="mini">Nenhum aviso enviado ainda.</p>'}`,
+  async()=>{
+   const patch={situacao:$('#tfSit',md.bg).value,grupo_id:$('#tfGr',md.bg).value,nota_interna:$('#tfNota',md.bg).value};
+   try{await tabApi('salvar',{id:i.id,patch});Object.assign(i,patch);toast('Acompanhamento salvo ✓');render()}
+   catch(e){toast('Erro ao salvar: '+esc(e.message),6000);return false}},
+  {label:'🗑 Excluir inscrição (LGPD)',cls:'danger',fn:()=>{tabExcluir(i);return true}},'Salvar');
+ const bv=$('#tfVinc',md.bg);if(bv)bv.onclick=()=>{md.close();tabModalVincular(i)};
+ const bf=$('#tfVer',md.bg);if(bf)bf.onclick=()=>{if(DB.pes.get(i.pessoa_cod)){md.close();modalPessoa(i.pessoa_cod)}else toast('Essa pessoa não está mais no cadastro.')}}
+
+function tabExcluir(i){
+ const md=openModal('Excluir a inscrição?',
+  `<p style="margin:0 0 8px"><b>${esc(tabCap(i.nome))}</b> será apagado(a) definitivamente da lista de espera do Grupo de Tabagismo.</p>
+   <p class="small muted" style="margin:0">Use isto quando a pessoa pedir a exclusão dos dados (direito previsto na LGPD) ou quando a inscrição for duplicada. Não dá para desfazer.</p>`,
+  async()=>{try{await tabApi('excluir',{id:i.id});TAB.ins=TAB.ins.filter(x=>x.id!==i.id);toast('Inscrição excluída');render()}
+   catch(e){toast('Erro: '+esc(e.message),6000);return false}},null,'Excluir');
+ const ok=$('#mOk',md.bg);if(ok)ok.className='btn danger'}
+
+function tabModalVincular(i){
+ const md=openModal('Vincular ao cadastro da APS',
+  `<p class="small muted">Procure a pessoa no cadastro do Monitora para o sistema identificar a equipe, o ACS e o enfermeiro de referência.</p>
+   <label>Nome, CNS ou CPF<input id="tvQ" value="${esc(i.nome||'')}" placeholder="Digite parte do nome"></label>
+   <div id="tvOut" style="margin-top:10px;max-height:46vh;overflow:auto"></div>`,null,null);
+ const out=$('#tvOut',md.bg),inp=$('#tvQ',md.bg);
+ const buscar=()=>{
+  const q=norm(inp.value),qd=onlyDig(inp.value);
+  if(q.length<3&&qd.length<6){out.innerHTML='<p class="mini">Digite pelo menos 3 letras.</p>';return}
+  const r=[];
+  for(const p of DB.pes.values()){
+   if(p.situacao!=='Ativo')continue;
+   if((qd.length>=6&&(p.cns===qd||p.cpf===qd))||(q.length>=3&&norm(p.nome).includes(q))){r.push(p);if(r.length>=60)break}}
+  if(!r.length){out.innerHTML='<p class="mini">Ninguém encontrado com esse nome no cadastro.</p>';return}
+  out.innerHTML=`<div class="tw"><table><thead><tr><th>Nome</th><th>Nascimento</th><th>Equipe · MA</th><th></th></tr></thead><tbody>
+   ${r.map(p=>{const f=famOf(p);return `<tr><td><b>${esc(p.nome)}</b><div class="mini">${esc(endereco(f))}</div></td>
+    <td class="mini">${esc(brDate(p.nasc))}</td><td>${f.eq?eqChip(f.eq):''} <span class="mini">MA ${esc(f.ma||'—')}</span></td>
+    <td><button class="btn sm pri" data-pick="${esc(p.cod)}">Vincular</button></td></tr>`}).join('')}
+  </tbody></table></div>`;
+  $$('[data-pick]',out).forEach(b=>b.onclick=async()=>{
+   const p=DB.pes.get(b.dataset.pick);if(!p)return;
+   const v=tabDadosDe(p,'escolhido pela coordenação');
+   try{await tabApi('salvar',{id:i.id,patch:v});Object.assign(i,v,{vinculo_em:new Date().toISOString()});
+    toast('Vinculado a '+esc(p.nome)+' ✓');md.close();render()}
+   catch(e){toast('Erro: '+esc(e.message),6000)}})};
+ inp.oninput=buscar;buscar();inp.focus()}
+
+/* --- turmas --- */
+function tabModalGrupo(id){
+ const g=id?tabGrupo(id):null;
+ const base=g||{nome:'',unidade:'',local:'',data_inicio:'',horario:'',psicologo:'',psicologo_tel:'',medico:'',medico_tel:'',vagas:20,situacao:'planejado',encontros:[],observacoes:''};
+ let enc=(base.encontros||[]).map(e=>Object.assign({},e));
+ const unidades=[...new Set(DB.eq.map(e=>e.unidade).filter(Boolean))];
+ const profs=[];for(const e of DB.eq)for(const p of profsOf(e))if(p.nome)profs.push(p.nome);
+ const listaProf=[...new Set(profs)].sort();
+ const md=openModal(g?'Editar turma':'Nova turma do Grupo de Tabagismo',
+  `<div class="grid g2">
+    <label>Nome da turma<input id="tgNome" value="${esc(base.nome)}" placeholder="Ex.: Turma 1 · UBS Central · 2027"></label>
+    <label>Situação<select id="tgSit">${[['planejado','Em planejamento'],['aberto','Aberta para inscrições'],['andamento','Em andamento'],['encerrado','Encerrada']].map(([v,t])=>`<option value="${v}" ${base.situacao===v?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label>Unidade<input id="tgUni" list="tgUniL" value="${esc(base.unidade||'')}" placeholder="UBS onde a turma acontece"><datalist id="tgUniL">${unidades.map(u=>`<option value="${esc(u)}">`).join('')}</datalist></label>
+    <label>Local dos encontros<input id="tgLocal" value="${esc(base.local||'')}" placeholder="Ex.: Sala de reuniões da UBS Central"></label>
+    <label>Data de início<input type="date" id="tgIni" value="${esc(base.data_inicio||'')}"></label>
+    <label>Horário<input id="tgHora" value="${esc(base.horario||'')}" placeholder="Ex.: 14h às 15h30"></label>
+    <label>Psicólogo(a)<input id="tgPsi" list="tgProfL" value="${esc(base.psicologo||'')}"></label>
+    <label>WhatsApp do(a) psicólogo(a)<input id="tgPsiT" value="${esc(tabTel(base.psicologo_tel))}"></label>
+    <label>Médico(a)<input id="tgMed" list="tgProfL" value="${esc(base.medico||'')}"></label>
+    <label>WhatsApp do(a) médico(a)<input id="tgMedT" value="${esc(tabTel(base.medico_tel))}"></label>
+    <label>Vagas<input type="number" id="tgVagas" min="1" max="200" value="${base.vagas||20}"></label>
+   </div>
+   <datalist id="tgProfL">${listaProf.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+   <div class="split" style="margin:14px 0 6px"><b>Cronograma dos encontros</b><button class="btn sm" id="tgAdd">+ Encontro</button></div>
+   <div id="tgEnc"></div>
+   <label style="margin-top:12px">Observações<textarea id="tgObs" rows="2">${esc(base.observacoes||'')}</textarea></label>`,
+  async()=>{
+   const grupo={nome:$('#tgNome',md.bg).value.trim(),unidade:$('#tgUni',md.bg).value.trim(),local:$('#tgLocal',md.bg).value.trim(),
+    data_inicio:$('#tgIni',md.bg).value,horario:$('#tgHora',md.bg).value.trim(),
+    psicologo:$('#tgPsi',md.bg).value.trim(),psicologo_tel:onlyDig($('#tgPsiT',md.bg).value),
+    medico:$('#tgMed',md.bg).value.trim(),medico_tel:onlyDig($('#tgMedT',md.bg).value),
+    vagas:Number($('#tgVagas',md.bg).value)||20,situacao:$('#tgSit',md.bg).value,
+    encontros:enc.filter(e=>e.data||e.prof),observacoes:$('#tgObs',md.bg).value.trim()};
+   if(!grupo.nome){toast('Dê um nome para a turma.');return false}
+   try{await tabApi('grupo_salvar',{id:g?g.id:'',grupo});await tabCarregar(true);toast(g?'Turma atualizada ✓':'Turma criada ✓')}
+   catch(e){toast('Erro: '+esc(e.message),6000);return false}},
+  g?{label:'🗑 Excluir turma',cls:'danger',fn:async()=>{
+    try{await tabApi('grupo_excluir',{id:g.id});await tabCarregar(true);toast('Turma excluída')}
+    catch(e){toast('Erro: '+esc(e.message),6000);return false}}}:null,'Salvar');
+ const box=$('#tgEnc',md.bg);
+ const pintar=()=>{
+  box.innerHTML=enc.length?`<div class="tw"><table><thead><tr><th style="width:52px">Nº</th><th>Data</th><th style="width:92px">Hora</th><th>Tipo</th><th>Profissional</th><th></th></tr></thead><tbody>
+   ${enc.map((e,k)=>`<tr>
+    <td class="num">${k+1}</td>
+    <td><input type="date" data-e="${k}" data-c="data" value="${esc(e.data||'')}" style="width:100%"></td>
+    <td><input data-e="${k}" data-c="hora" value="${esc(e.hora||'')}" placeholder="14:00" style="width:100%"></td>
+    <td><select data-e="${k}" data-c="tipo">${Object.entries(TAB_TIPO).map(([v,t])=>`<option value="${v}" ${e.tipo===v?'selected':''}>${t}</option>`).join('')}</select></td>
+    <td><input data-e="${k}" data-c="prof" list="tgProfL" value="${esc(e.prof||'')}" style="width:100%"></td>
+    <td><button class="btn sm danger" data-del="${k}">×</button></td></tr>`).join('')}
+  </tbody></table></div>`:'<p class="mini">Nenhum encontro programado. Use <b>+ Encontro</b> para montar o cronograma (ex.: 1º com o psicólogo, 2º com o médico).</p>';
+  $$('[data-e]',box).forEach(el=>el.onchange=()=>{enc[+el.dataset.e][el.dataset.c]=el.value});
+  $$('[data-del]',box).forEach(b=>b.onclick=()=>{enc.splice(+b.dataset.del,1);pintar()})};
+ pintar();
+ $('#tgAdd',md.bg).onclick=()=>{enc.push({n:enc.length+1,data:'',hora:$('#tgHora',md.bg).value||'',tipo:enc.length===0?'avaliacao':enc.length===1?'psicologo':'grupo',prof:'',local:''});pintar()}}
+
+/* --- divulgação: link e QR Code --- */
+function tabModalDivulgar(){
+ openModal('Link e QR Code do formulário',
+  `<p class="small muted">Este é o endereço que o paciente abre para se inscrever. O QR Code pode ser impresso e afixado nas unidades de saúde.</p>
+   <div class="split" style="gap:8px;align-items:center;margin:10px 0">
+     <input id="tdUrl" value="${TAB_SITE}" readonly style="flex:1;font-size:13px">
+     <button class="btn sm" id="tdCopy">Copiar</button>
+     <a class="btn sm" href="${TAB_SITE}" target="_blank" rel="noopener">Abrir</a>
+   </div>
+   <div style="text-align:center;padding:14px 0"><img src="${TAB_QR}" alt="QR Code do formulário de inscrição" style="width:260px;height:260px;image-rendering:pixelated;border:10px solid #fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.12)"></div>
+   <div class="bar" style="justify-content:center"><button class="btn" id="tdCartaz">🖨 Imprimir cartaz com o QR Code</button></div>`,null,null);
+ $('#tdCopy').onclick=()=>{const el=$('#tdUrl');el.select();document.execCommand('copy');toast('Link copiado ✓')};
+ $('#tdCartaz').onclick=()=>tabCartaz()}
+
+function tabCartaz(){
+ const w=window.open('','_blank');if(!w){toast('O navegador bloqueou a janela de impressão.');return}
+ w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cartaz · Grupo de Tabagismo</title>
+ <style>@page{size:A4 portrait;margin:14mm}
+ body{font-family:system-ui,Arial,sans-serif;text-align:center;color:#16211b;margin:0}
+ .top{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:10px}
+ .top img{height:62px}
+ h1{font-size:46px;margin:14px 0 4px;color:#0b6b3a;line-height:1.05}
+ h2{font-size:25px;margin:0 0 14px;font-weight:600;color:#15905b}
+ .qr{width:330px;height:330px;margin:12px auto;display:block;border:12px solid #fff;box-shadow:0 0 0 2px #dde7e1}
+ p{font-size:19px;margin:8px 0}
+ .url{font-size:15px;color:#5d6b63;word-break:break-all}
+ .rod{margin-top:22px;font-size:14px;color:#5d6b63;border-top:2px solid #e8f5ee;padding-top:12px}
+ b{color:#0b6b3a}</style></head><body>
+ <div class="top"><img src="${TAB_SITE}img/brasao.png"><img src="${TAB_SITE}img/prefeitura.png" style="height:48px"></div>
+ <h1>QUER PARAR<br>DE FUMAR?</h1>
+ <h2>Grupo de Tabagismo · Gratuito pelo SUS</h2>
+ <p>Aponte a câmera do celular para o código abaixo<br>e faça a sua inscrição.</p>
+ <img class="qr" src="${TAB_QR}">
+ <p class="url">${TAB_SITE}</p>
+ <p style="font-size:17px">Acompanhamento com <b>psicólogo</b>, <b>médico</b> e a sua<br><b>equipe de Saúde da Família</b>.</p>
+ <div class="rod"><b>Secretaria Municipal de Saúde de Itacarambi/MG</b><br>
+ Programa de Tabagismo · Enfª Karem Diedra da Silva<br>
+ programassaude.itacarambi@gmail.com · Coordenação da APS (38) 99161-0117</div>
+ </body></html>`);
+ w.document.close();setTimeout(()=>{w.focus();w.print()},700)}
+
+/* --- a tela --- */
+const TABAG_TABS=[['lista','Lista de espera'],['grupos','Turmas e agenda'],['rel','Resumo']];
+
+function vTabag(m){
+ const s=UI.tabag;
+ m.innerHTML=head('Grupo de Tabagismo','Inscrições recebidas pelo QR Code, formação das turmas e acompanhamento dos pacientes',
+  `<button class="btn" id="tbQr">🔗 Link e QR Code</button><button class="btn" id="tbNovo">+ Nova turma</button><button class="btn pri" id="tbUp">↻ Atualizar</button>`)+
+  `<div id="tbOut"></div>`;
+ $('#tbQr',m).onclick=tabModalDivulgar;
+ $('#tbNovo',m).onclick=()=>tabModalGrupo('');
+ $('#tbUp',m).onclick=()=>{toast('Buscando novas inscrições…',2000);tabCarregar(true)};
+ const out=$('#tbOut',m);
+
+ if(TAB.carregando&&!TAB.carregado){out.innerHTML='<div class="empty">Carregando as inscrições…</div>';return}
+ if(!TAB.carregado){out.innerHTML='<div class="empty">Carregando as inscrições…</div>';tabCarregar(false);return}
+ if(TAB.erro){out.innerHTML=`<div class="warn">Não foi possível carregar: ${esc(TAB.erro)}<div class="mini" style="margin-top:6px">Confira se você entrou com o e-mail da Coordenação e tente <b>Atualizar</b>.</div></div>`;return}
+
+ const cont={};for(const i of TAB.ins)cont[i.situacao]=(cont[i.situacao]||0)+1;
+ const novas=cont.nova||0,emGrupo=(cont.em_grupo||0)+(cont.confirmado||0);
+ const semVinculo=TAB.ins.filter(i=>!i.pessoa_cod).length;
+
+ out.innerHTML=`
+  <div class="grid g4" style="margin-bottom:4px">
+   <div class="card"><div class="mini">Inscrições recebidas</div><b style="font-size:28px">${fmt(TAB.ins.length)}</b></div>
+   <div class="card"><div class="mini">Novas, ainda sem triagem</div><b style="font-size:28px;color:${novas?'var(--bl,#1b5e9e)':'inherit'}">${fmt(novas)}</b></div>
+   <div class="card"><div class="mini">Em acompanhamento no grupo</div><b style="font-size:28px">${fmt(emGrupo)}</b></div>
+   <div class="card"><div class="mini">Turmas cadastradas</div><b style="font-size:28px">${fmt(TAB.grupos.length)}</b></div>
+  </div>
+  ${semVinculo?`<div class="warn" style="margin-top:12px">${fmt(semVinculo)} ${semVinculo===1?'inscrição não foi localizada':'inscrições não foram localizadas'} no cadastro da APS — abra a ficha e use <b>Vincular ao cadastro</b> para identificar a equipe e o ACS.</div>`:''}
+  <div class="tabs noprint" style="margin-top:12px">${TABAG_TABS.map(([k,t])=>`<button class="tab ${s.tab===k?'on':''}" data-tt="${k}">${t}</button>`).join('')}</div>
+  <div id="tbBody" style="margin-top:12px"></div>`;
+ $$('[data-tt]',out).forEach(b=>b.onclick=()=>{s.tab=b.dataset.tt;render()});
+ ({lista:tbLista,grupos:tbGrupos,rel:tbRel})[s.tab]($('#tbBody',out))}
+
+function tbLista(box){
+ const s=UI.tabag;
+ const q=norm(s.q);
+ let lista=TAB.ins.filter(i=>
+  (s.sit==='ALL'||i.situacao===s.sit)&&
+  (s.eq==='ALL'||String(i.equipe_id)===String(s.eq))&&
+  (s.gr==='ALL'||(s.gr==='SEM'?!i.grupo_id:i.grupo_id===s.gr))&&
+  (!q||norm(i.nome).includes(q)||onlyDig(i.telefone).includes(onlyDig(s.q))||norm(i.protocolo).includes(q)||norm(i.acs_nome||'').includes(q)));
+
+ box.innerHTML=`<div class="card">
+  <div class="bar noprint" style="flex-wrap:wrap;gap:8px">
+   <label class="mini">Situação <select id="tlSit"><option value="ALL">Todas</option>${TAB_SIT_ORDEM.map(k=>`<option value="${k}" ${s.sit===k?'selected':''}>${esc(TAB_SIT[k][0].replace(/^[^ ]* /,''))}</option>`).join('')}</select></label>
+   <label class="mini">Equipe <select id="tlEq"><option value="ALL">Todas</option>${DB.eq.map(e=>`<option value="${e.id}" ${String(s.eq)===String(e.id)?'selected':''}>${esc(e.nome)}</option>`).join('')}</select></label>
+   <label class="mini">Turma <select id="tlGr"><option value="ALL">Todas</option><option value="SEM" ${s.gr==='SEM'?'selected':''}>Sem turma</option>${TAB.grupos.map(g=>`<option value="${g.id}" ${s.gr===g.id?'selected':''}>${esc(g.nome)}</option>`).join('')}</select></label>
+   <input id="tlQ" placeholder="Buscar nome, telefone, protocolo ou ACS" value="${esc(s.q)}" style="flex:1;min-width:200px">
+   <button class="btn sm" id="tlXls">⬇ Planilha</button><button class="btn sm" id="tlPr">🖨 Imprimir</button>
+  </div>
+  <p class="mini" style="margin:8px 0 0">${fmt(lista.length)} de ${fmt(TAB.ins.length)} inscrições</p>
+  ${lista.length?`<div class="tw" style="margin-top:8px"><table><thead><tr>
+    <th>Paciente</th><th>Telefone</th><th>Equipe · MA</th><th>ACS responsável</th><th>Enfermeiro(a)</th><th>Situação</th><th>Turma</th><th class="noprint"></th>
+   </tr></thead><tbody>
+   ${lista.map(i=>{const g=tabGrupo(i.grupo_id);return `<tr>
+    <td><b class="click" data-ficha="${i.id}" style="cursor:pointer;text-decoration:underline">${esc(tabCap(i.nome))}</b>
+     <div class="mini">${esc(brDate(i.nascimento))}${i.idade?' · '+i.idade+'a':''} · ${esc(i.protocolo)}
+      <br>${esc([i.endereco,i.numero].filter(Boolean).join(', ')+(i.bairro?' — '+i.bairro:''))}</div></td>
+    <td>${esc(tabTel(i.telefone))}</td>
+    <td>${i.equipe_id?eqChip(i.equipe_id):'<span class="tag red">sem vínculo</span>'}${i.microarea?' <span class="mini">MA '+esc(i.microarea)+'</span>':''}</td>
+    <td>${esc(tabCap(i.acs_nome)||'—')}${i.acs_tel?'<div class="mini">'+esc(tabTel(i.acs_tel))+'</div>':''}</td>
+    <td class="mini">${esc(tabCap(i.enfermeiro_nome)||'—')}</td>
+    <td>${tabSitChip(i.situacao)}</td>
+    <td class="mini">${g?esc(g.nome)+(g.data_inicio?'<br>'+esc(brDate(g.data_inicio)):''):'—'}</td>
+    <td class="noprint" style="white-space:nowrap">
+      <button class="btn sm" data-wp="${i.id}" title="Mensagem para o paciente">📲 Paciente</button>
+      <button class="btn sm" data-wa="${i.id}" title="Avisar o Agente Comunitário de Saúde">🏠 ACS</button>
+      <button class="btn sm" data-ficha="${i.id}">Ficha</button></td>
+   </tr>`}).join('')}
+   </tbody></table></div>`
+  :'<div class="empty" style="margin-top:10px">Nenhuma inscrição com esses filtros.</div>'}
+ </div>`;
+
+ const lig=(id,k)=>{const el=$('#'+id,box);if(el)el[el.tagName==='INPUT'?'oninput':'onchange']=()=>{UI.tabag[k]=el.value;render()}};
+ lig('tlSit','sit');lig('tlEq','eq');lig('tlGr','gr');lig('tlQ','q');
+ $$('[data-ficha]',box).forEach(b=>b.onclick=()=>tabModalFicha(b.dataset.ficha));
+ $$('[data-wp]',box).forEach(b=>b.onclick=()=>{const i=TAB.ins.find(x=>x.id===b.dataset.wp);if(i)tabModalMsg(i,'paciente')});
+ $$('[data-wa]',box).forEach(b=>b.onclick=()=>{const i=TAB.ins.find(x=>x.id===b.dataset.wa);if(!i)return;
+  if(!i.acs_nome&&!i.acs_tel){toast('Essa inscrição ainda não está vinculada a um ACS. Abra a ficha e use "Vincular ao cadastro".',6000);return}
+  tabModalMsg(i,'acs')});
+ const xp=$('#tlXls',box);if(xp)xp.onclick=()=>tabXls(lista);
+ const pr=$('#tlPr',box);if(pr)pr.onclick=()=>{PRINT_LANDSCAPE=true;imprimir()}}
+
+function tabXls(lista){
+ const cab=['Protocolo','Inscrito em','Nome','Nascimento','Idade','Telefone','Endereço','Número','Bairro','CNS','Fumante','Cigarros/dia','Anos de fumo','Fumantes na casa','Período','Já tentou parar','Por que não parou','Medo de adoecer','Quer o grupo','Observações','Equipe','Microárea','Unidade','ACS','Telefone do ACS','Enfermeiro(a)','Situação','Turma','Anotações'];
+ const linhas=lista.map(i=>{const g=tabGrupo(i.grupo_id);return[i.protocolo,tabQuando(i.criado_em),tabCap(i.nome),brDate(i.nascimento),i.idade??'',tabTel(i.telefone),
+  i.endereco||'',i.numero||'',i.bairro||'',i.cns||'',tabSimNao(i.fumante),i.cigarros_dia??'',i.anos_fumo??'',i.fumantes_casa??'',
+  TAB_PER[i.periodo_fuma]||'',tabSimNao(i.ja_tentou),i.porque_nao_parou||'',tabSimNao(i.medo_adoecer),tabSimNao(i.quer_grupo),i.observacoes||'',
+  i.equipe_nome||'',i.microarea||'',i.unidade||'',tabCap(i.acs_nome||''),tabTel(i.acs_tel),tabCap(i.enfermeiro_nome||''),
+  (TAB_SIT[i.situacao]||[''])[0].replace(/^[^ ]* /,''),g?g.nome:'',i.nota_interna||'']});
+ const csv=[cab,...linhas].map(l=>l.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const b=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);
+ a.download='grupo_tabagismo_itacarambi_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ toast('Planilha gerada ✓')}
+
+function tbGrupos(box){
+ if(!TAB.grupos.length){box.innerHTML='<div class="empty">Nenhuma turma cadastrada ainda.<div class="mini" style="margin-top:8px">Use <b>+ Nova turma</b> para montar o primeiro grupo, com data de início, horário, local, psicólogo e médico. Depois é só encaixar os pacientes da lista de espera.</div></div>';return}
+ const SITG={planejado:['Em planejamento',''],aberto:['Aberta para inscrições','blue'],andamento:['Em andamento','green'],encerrado:['Encerrada','']};
+ box.innerHTML=`<div class="grid g2">${TAB.grupos.map(g=>{
+  const mem=TAB.ins.filter(i=>i.grupo_id===g.id);
+  const st=SITG[g.situacao]||['',''];
+  const enc=(g.encontros||[]).filter(e=>e&&e.data).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  return `<div class="card">
+   <div class="split"><div><h3 style="margin:0">${esc(g.nome)}</h3>
+     <div class="mini">${esc(g.unidade||'')}${g.local?' · '+esc(g.local):''}</div></div>
+    <button class="btn sm" data-eg="${g.id}">Editar</button></div>
+   <div class="bar" style="margin:10px 0"><span class="tag ${st[1]}">${esc(st[0])}</span>
+    ${g.data_inicio?`<span class="chip">Início ${esc(brDate(g.data_inicio))}</span>`:''}
+    ${g.horario?`<span class="chip">${esc(g.horario)}</span>`:''}
+    <span class="chip">${fmt(mem.length)} de ${fmt(g.vagas||20)} vagas</span></div>
+   <div class="small">${g.psicologo?`🧠 <b>${esc(g.psicologo)}</b> · psicólogo(a)<br>`:''}${g.medico?`🩺 <b>${esc(g.medico)}</b> · médico(a)`:''}</div>
+   ${enc.length?`<div class="sep"></div><b class="small">Cronograma</b>
+     <table style="margin-top:4px"><tbody>${enc.map(e=>`<tr><td class="mini" style="width:92px">${esc(brDate(e.data))}${e.hora?' '+esc(e.hora):''}</td><td class="small">${esc(TAB_TIPO[e.tipo]||'Encontro')}${e.prof?' · '+esc(e.prof):''}</td></tr>`).join('')}</tbody></table>`:''}
+   <div class="sep"></div>
+   <div class="split"><b class="small">Participantes (${fmt(mem.length)})</b>
+    <span class="bar">${mem.length?`<button class="btn sm" data-todos="${g.id}">📲 Avisar todos</button>`:''}<button class="btn sm" data-add="${g.id}">+ Encaixar paciente</button></span></div>
+   ${mem.length?`<div style="margin-top:6px">${mem.map(i=>`<div class="split small" style="padding:5px 0;border-bottom:1px solid #f0f3f1">
+     <span><b>${esc(tabCap(i.nome))}</b> <span class="muted">· ${esc(tabTel(i.telefone))}${i.equipe_nome?' · '+esc(i.equipe_nome.replace('Equipe ','')):''}</span></span>
+     <span class="bar"><button class="btn sm" data-wp2="${i.id}">📲</button><button class="btn sm" data-wa2="${i.id}">🏠</button><button class="btn sm" data-ficha2="${i.id}">Ficha</button></span></div>`).join('')}</div>`
+    :'<p class="mini" style="margin:6px 0 0">Ninguém encaixado nesta turma ainda.</p>'}
+   ${g.observacoes?`<div class="sep"></div><p class="mini" style="margin:0">${esc(g.observacoes)}</p>`:''}
+  </div>`}).join('')}</div>`;
+ $$('[data-eg]',box).forEach(b=>b.onclick=()=>tabModalGrupo(b.dataset.eg));
+ $$('[data-ficha2]',box).forEach(b=>b.onclick=()=>tabModalFicha(b.dataset.ficha2));
+ $$('[data-wp2]',box).forEach(b=>b.onclick=()=>{const i=TAB.ins.find(x=>x.id===b.dataset.wp2);if(i)tabModalMsg(i,'paciente')});
+ $$('[data-wa2]',box).forEach(b=>b.onclick=()=>{const i=TAB.ins.find(x=>x.id===b.dataset.wa2);if(i)tabModalMsg(i,'acs')});
+ $$('[data-add]',box).forEach(b=>b.onclick=()=>tabEncaixar(b.dataset.add));
+ $$('[data-todos]',box).forEach(b=>b.onclick=()=>tabAvisarTodos(b.dataset.todos))}
+
+function tabEncaixar(gid){
+ const g=tabGrupo(gid);if(!g)return;
+ const livres=TAB.ins.filter(i=>!i.grupo_id&&!['desistiu','concluido'].includes(i.situacao));
+ const md=openModal('Encaixar pacientes na turma '+esc(g.nome),
+  livres.length?`<p class="small muted">Marque quem entra nesta turma. A situação deles passa para <b>Convocado</b>.</p>
+   <div style="max-height:52vh;overflow:auto"><div class="tw"><table><thead><tr><th style="width:40px"></th><th>Paciente</th><th>Equipe · MA</th><th>ACS</th><th>Inscrição</th></tr></thead><tbody>
+   ${livres.map(i=>`<tr><td><input type="checkbox" data-pick="${i.id}" style="width:20px;height:20px"></td>
+    <td><b>${esc(tabCap(i.nome))}</b><div class="mini">${esc(tabTel(i.telefone))}</div></td>
+    <td>${i.equipe_id?eqChip(i.equipe_id):'<span class="mini">—</span>'} <span class="mini">${esc(i.microarea||'')}</span></td>
+    <td class="mini">${esc(tabCap(i.acs_nome)||'—')}</td>
+    <td class="mini">${esc(tabQuando(i.criado_em).slice(0,10))}</td></tr>`).join('')}
+   </tbody></table></div></div>`
+  :'<div class="empty">Todo mundo da lista de espera já está em alguma turma.</div>',
+  livres.length?async()=>{
+   const ids=$$('[data-pick]:checked',md.bg).map(x=>x.dataset.pick);
+   if(!ids.length){toast('Marque pelo menos um paciente.');return false}
+   let n=0;
+   for(const id of ids){const i=TAB.ins.find(x=>x.id===id);if(!i)continue;
+    try{await tabApi('salvar',{id,patch:{grupo_id:gid,situacao:'convocado'}});i.grupo_id=gid;i.situacao='convocado';n++}
+    catch(e){toast('Erro em '+esc(i.nome)+': '+esc(e.message),6000)}}
+   toast(n+(n===1?' paciente encaixado':' pacientes encaixados')+' na turma ✓');render()}:null,null,'Encaixar')}
+
+function tabAvisarTodos(gid){
+ const g=tabGrupo(gid);if(!g)return;
+ const mem=TAB.ins.filter(i=>i.grupo_id===gid);
+ const md=openModal('Avisar os participantes da turma '+esc(g.nome),
+  `<div class="info" style="margin-bottom:10px">O WhatsApp Web abre <b>uma conversa por vez</b>. Clique em cada botão abaixo, envie a mensagem e volte para esta janela.</div>
+   <div class="tw"><table><thead><tr><th>Paciente</th><th>Avisar paciente</th><th>Avisar o ACS</th></tr></thead><tbody>
+   ${mem.map(i=>`<tr><td><b>${esc(tabCap(i.nome))}</b><div class="mini">${esc(tabTel(i.telefone))}${i.acs_nome?' · ACS '+esc(tabCap(i.acs_nome)):''}</div></td>
+    <td><button class="btn sm" data-p="${i.id}">📲 Abrir</button></td>
+    <td>${i.acs_tel||i.acs_nome?`<button class="btn sm" data-a="${i.id}">🏠 Abrir</button>`:'<span class="mini">sem ACS</span>'}</td></tr>`).join('')}
+   </tbody></table></div>`,null,null);
+ $$('[data-p]',md.bg).forEach(b=>b.onclick=()=>{const i=TAB.ins.find(x=>x.id===b.dataset.p);if(!i)return;
+  tabEnviarWa(i,'paciente',i.telefone,tabMsgPaciente(i,g),tabCap(i.nome));b.textContent='✓ Enviado'});
+ $$('[data-a]',md.bg).forEach(b=>b.onclick=()=>{const i=TAB.ins.find(x=>x.id===b.dataset.a);if(!i)return;
+  tabEnviarWa(i,'acs',i.acs_tel,tabMsgACS(i,g),tabCap(i.acs_nome||''));b.textContent='✓ Enviado'})}
+
+function tbRel(box){
+ const porSit={},porEq={},porPer={};
+ let fumam=0,cig=0,nCig=0,anos=0,nAnos=0,querem=0;
+ for(const i of TAB.ins){
+  porSit[i.situacao]=(porSit[i.situacao]||0)+1;
+  const k=i.equipe_nome||'Sem vínculo';porEq[k]=(porEq[k]||0)+1;
+  if(i.periodo_fuma)porPer[i.periodo_fuma]=(porPer[i.periodo_fuma]||0)+1;
+  if(i.fumante)fumam++;
+  if(i.cigarros_dia!=null){cig+=i.cigarros_dia;nCig++}
+  if(i.anos_fumo!=null){anos+=i.anos_fumo;nAnos++}
+  if(i.quer_grupo)querem++}
+ const tabela=(titulo,obj,total)=>`<div class="card"><h3>${titulo}</h3><table><tbody>
+   ${Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num"><b>${fmt(v)}</b></td>
+     <td class="num mini">${total?f1(pct(v,total))+'%':''}</td></tr>`).join('')||'<tr><td class="mini">Sem dados</td></tr>'}
+  </tbody></table></div>`;
+ box.innerHTML=`
+  <div class="grid g4" style="margin-bottom:12px">
+   <div class="card"><div class="mini">Declaram ser fumantes</div><b style="font-size:26px">${fmt(fumam)}</b></div>
+   <div class="card"><div class="mini">Querem participar do grupo</div><b style="font-size:26px">${fmt(querem)}</b></div>
+   <div class="card"><div class="mini">Média de cigarros por dia</div><b style="font-size:26px">${nCig?f1(cig/nCig):'—'}</b></div>
+   <div class="card"><div class="mini">Média de anos fumando</div><b style="font-size:26px">${nAnos?f1(anos/nAnos):'—'}</b></div>
+  </div>
+  <div class="grid g2">
+   ${tabela('Por situação',Object.fromEntries(Object.entries(porSit).map(([k,v])=>[(TAB_SIT[k]||[k])[0].replace(/^[^ ]* /,''),v])),TAB.ins.length)}
+   ${tabela('Por equipe de Saúde da Família',porEq,TAB.ins.length)}
+   ${tabela('Período em que mais fumam',Object.fromEntries(Object.entries(porPer).map(([k,v])=>[TAB_PER[k]||k,v])),TAB.ins.length)}
+   <div class="card"><h3>Sobre esta aba</h3>
+    <p class="small">As inscrições chegam do formulário público divulgado por QR Code. Ao entrar, o sistema procura a pessoa no cadastro da APS e preenche sozinho a <b>equipe</b>, a <b>microárea</b>, o <b>ACS responsável</b> e o <b>enfermeiro(a) de referência</b>.</p>
+    <p class="small">Os dados são pessoais e de saúde: trate conforme a <b>LGPD</b>, use só para o cuidado dessas pessoas e exclua a inscrição quando o paciente pedir.</p>
+    <div class="bar"><button class="btn sm" id="trQr">🔗 Link e QR Code</button></div></div>
+  </div>`;
+ const b=$('#trQr',box);if(b)b.onclick=tabModalDivulgar}
+
 
 iniciar();
 </script>

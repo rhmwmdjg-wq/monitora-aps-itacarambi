@@ -17,6 +17,20 @@ As marcações das equipes são gravadas na tabela `equipe_marcacoes` e aplicada
 
 > Antes de usar: rodar uma vez, no SQL Editor do Supabase, o script `supabase/sql/2026-12-02-marcacoes-equipes.sql` — ele já libera a permissão de marcar para todas as equipes cadastradas.
 
+## Grupo de Tabagismo
+
+A aba **Grupo de Tabagismo** recebe as inscrições feitas pelo próprio paciente no formulário público:
+
+- Formulário: `tabagismo/index.html` → <https://rhmwmdjg-wq.github.io/monitora-aps-itacarambi/tabagismo/>
+- Divulgação por QR Code (o botão **Link e QR Code**, dentro da aba, imprime o cartaz pronto).
+- Os dados vão para as tabelas `tabagismo_inscricoes` e `tabagismo_grupos`, sempre pela edge function `tabagismo`.
+  As tabelas têm RLS **sem políticas**: a chave pública não lê nem grava nada. O formulário só insere; ler, alterar
+  e excluir exige login do Monitora APS com papel de coordenação.
+- Ao carregar, o sistema cruza cada inscrição com o cadastro da APS (CNS → nome + nascimento → nome → telefone) e
+  preenche equipe, microárea, ACS responsável e enfermeiro(a) de referência.
+- São **dados pessoais e de saúde**: o paciente autoriza o uso no próprio formulário (LGPD) e a ficha tem botão de
+  exclusão para atender o pedido de eliminação.
+
 ## Novidades
 
 A cada atualização do sistema, a janela **✨ Novidades** abre sozinha mostrando o que mudou. A versão e a lista de mudanças ficam em `APP_VER` / `MUDANCAS`, no início do script de `index.html`.

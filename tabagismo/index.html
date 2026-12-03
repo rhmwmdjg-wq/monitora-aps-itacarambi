@@ -3,494 +3,776 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Quero Parar de Fumar · Grupo de Tabagismo — Itacarambi/MG</title>
-<meta name="description" content="Inscreva-se no Grupo de Tabagismo da Secretaria Municipal de Saúde de Itacarambi/MG. Acompanhamento gratuito pelo SUS com psicólogo, médico e equipe de Saúde da Família.">
-<meta name="theme-color" content="#0b6b3a">
-<meta property="og:title" content="Quero Parar de Fumar · Itacarambi/MG">
-<meta property="og:description" content="Grupo de Tabagismo gratuito pelo SUS. Faça sua inscrição na lista de espera.">
+<title>Programa Municipal de Controle do Tabagismo · Itacarambi/MG</title>
+<meta name="description" content="Programa Municipal de Controle do Tabagismo de Itacarambi/MG. Acompanhamento gratuito pelo SUS para quem deseja parar de fumar. Faça sua inscrição.">
+<meta name="theme-color" content="#168447">
+<meta property="og:title" content="Programa Municipal de Controle do Tabagismo · Itacarambi/MG">
+<meta property="og:description" content="Acompanhamento gratuito pelo SUS para quem deseja parar de fumar. Faça sua inscrição.">
 <meta property="og:type" content="website">
 <link rel="icon" href="img/brasao.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://bgvwaamwgcathojxtjqf.supabase.co">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --verde:#0b6b3a; --verde2:#15905b; --verde-claro:#e8f5ee; --verde-escuro:#064d29;
-  --azul:#1b5e9e; --azul-claro:#eaf2fa;
-  --amarelo:#f4b400; --vermelho:#c6342b;
-  --tinta:#16211b; --cinza:#5d6b63; --linha:#dde7e1; --fundo:#f6f9f7; --branco:#fff;
-  --sombra:0 1px 2px rgba(10,40,25,.05),0 8px 28px rgba(10,40,25,.08);
-  --sombra-forte:0 18px 50px rgba(10,40,25,.16);
-  --raio:16px;
+  --v1:#168447;      /* verde principal */
+  --v2:#20A45A;      /* verde secundário */
+  --marinho:#102D46; /* azul-marinho */
+  --br:#FFFFFF;
+  --bg:#F2F7F4;
+  --cinza:#64748B;
+  --tinta:#0F1C17;
+  --linha:#E3EDE7;
+  --v-suave:#E8F4ED;
+  --v-mais-suave:#F3FAF6;
+  --amb:#B45309;
+  --erro:#B42318;
+  --s1:0 1px 2px rgba(16,45,70,.05);
+  --s2:0 2px 6px rgba(16,45,70,.06),0 10px 28px rgba(16,45,70,.07);
+  --s3:0 10px 24px rgba(16,45,70,.10),0 28px 64px rgba(16,45,70,.12);
+  --r-s:10px; --r:14px; --r-g:22px;
+  --topo:76px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  color:var(--tinta);background:var(--fundo);line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--topo) + 14px)}
+body{margin:0;background:var(--bg);color:var(--tinta);font-size:16.5px;line-height:1.65;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
-h1,h2,h3{line-height:1.2;margin:0 0 .4em;letter-spacing:-.02em}
-h1{font-size:clamp(30px,6.4vw,54px);font-weight:800}
-h2{font-size:clamp(25px,4.4vw,38px);font-weight:800}
-h3{font-size:19px;font-weight:700}
+h1,h2,h3,h4{font-family:Poppins,Inter,system-ui,sans-serif;line-height:1.18;margin:0 0 .45em;letter-spacing:-.02em;font-weight:600}
+h1{font-size:clamp(31px,4.6vw,52px);font-weight:700}
+h2{font-size:clamp(25px,3.4vw,38px);font-weight:700}
+h3{font-size:19px}
 p{margin:0 0 1em}
-a{color:var(--verde)}
-.wrap{width:min(1120px,92vw);margin:0 auto}
-.sec{padding:clamp(52px,8vw,96px) 0}
-.olho{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--verde2);margin-bottom:10px}
-.olho::before{content:"";width:26px;height:3px;border-radius:3px;background:var(--amarelo)}
-.lead{font-size:clamp(17px,2.1vw,20px);color:var(--cinza);max-width:62ch}
+a{color:var(--v1);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--v2);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1180px,92vw);margin:0 auto}
+.sec{padding:clamp(56px,7.5vw,104px) 0}
+.ancora{scroll-margin-top:calc(var(--topo) + 20px)}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--v2);margin-bottom:12px}
+.eyebrow::before{content:"";width:24px;height:2px;border-radius:2px;background:var(--v2)}
+.lead{font-size:clamp(16.5px,1.6vw,18.5px);color:var(--cinza);max-width:64ch}
+.centro{text-align:center}
+.centro .eyebrow{justify-content:center}
+.centro .lead{margin-left:auto;margin-right:auto}
 
-/* ---------- barra de órgãos ---------- */
-.oficial{background:var(--branco);border-bottom:1px solid var(--linha);position:relative;z-index:5}
-.oficial .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;flex-wrap:wrap}
-.oficial img{height:46px;width:auto}
-.oficial .marcas{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.oficial .sus{height:34px}
-.oficial .brasao{height:52px}
-@media(max-width:640px){.oficial img{height:34px}.oficial .brasao{height:40px}.oficial .sus{height:26px}
-  .oficial .wrap{justify-content:center;gap:14px}}
+/* ============ cabeçalho ============ */
+.topo{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.6) blur(10px);
+  border-bottom:1px solid var(--linha);transition:box-shadow .25s,border-color .25s}
+.topo.rolou{box-shadow:0 4px 20px rgba(16,45,70,.08)}
+.topo .wrap{display:flex;align-items:center;gap:18px;height:var(--topo)}
+.marca{display:flex;align-items:center;gap:12px;min-width:0;flex:0 0 auto}
+.marca img.brasao{height:46px;width:auto}
+.marca .divisor{width:1px;height:38px;background:var(--linha)}
+.marca .txt{min-width:0}
+.marca .txt b{display:block;font-family:Poppins,sans-serif;font-weight:600;font-size:14.5px;color:var(--marinho);
+  line-height:1.25;white-space:nowrap}
+.marca .txt small{display:block;font-size:11.5px;color:var(--cinza);line-height:1.3;white-space:nowrap}
+nav.menu{margin-left:auto;display:flex;align-items:center;gap:4px}
+nav.menu a{padding:9px 14px;border-radius:999px;font-size:14.5px;font-weight:500;color:var(--marinho);transition:.18s}
+nav.menu a:hover{background:var(--v-suave);color:var(--v1);text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;cursor:pointer;font:inherit;
+  font-weight:600;border-radius:999px;transition:.22s;text-decoration:none;font-size:15.5px;padding:13px 24px;
+  font-family:Inter,sans-serif;white-space:nowrap}
+.btn:hover{text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn-pri{background:var(--v1);color:#fff;box-shadow:0 4px 14px rgba(22,132,71,.28)}
+.btn-pri:hover{background:#12703c;box-shadow:0 8px 24px rgba(22,132,71,.34);transform:translateY(-1px)}
+.btn-sec{background:#fff;color:var(--marinho);border:1.5px solid var(--linha)}
+.btn-sec:hover{border-color:var(--v2);color:var(--v1);background:var(--v-mais-suave)}
+.btn-fantasma{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.btn-fantasma:hover{background:rgba(255,255,255,.22)}
+.btn-g{padding:16px 30px;font-size:16.5px}
+.btn[disabled]{opacity:.6;cursor:progress;transform:none}
+.hamb{display:none;margin-left:auto;background:none;border:1.5px solid var(--linha);border-radius:10px;
+  width:44px;height:44px;cursor:pointer;color:var(--marinho);align-items:center;justify-content:center}
+@media(max-width:1040px){
+  nav.menu{position:fixed;inset:var(--topo) 0 auto 0;background:#fff;flex-direction:column;align-items:stretch;
+    gap:2px;padding:14px 5vw 22px;border-bottom:1px solid var(--linha);box-shadow:var(--s2);
+    transform:translateY(-130%);transition:transform .3s;margin:0}
+  nav.menu.aberto{transform:none}
+  nav.menu a{padding:13px 12px;border-radius:10px;font-size:16px}
+  nav.menu .btn{margin-top:8px;justify-content:center}
+  .hamb{display:inline-flex}
+  .marca .txt small{display:none}
+}
+@media(max-width:420px){.marca .txt b{font-size:13px}.marca img.brasao{height:40px}}
 
-/* ---------- topo ---------- */
-.hero{position:relative;overflow:hidden;color:#fff;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:0;z-index:-2;
-  background:url("https://images.unsplash.com/photo-1533228876829-65c94e7b5025?auto=format&fit=crop&w=1800&q=70") center 42%/cover no-repeat;
-  transform:scale(1.06);animation:zoom 22s ease-in-out infinite alternate}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(105deg,rgba(6,61,33,.94) 0%,rgba(11,107,58,.86) 45%,rgba(21,144,91,.55) 100%)}
-@keyframes zoom{to{transform:scale(1.16)}}
-.hero .wrap{padding:clamp(60px,9vw,110px) 0 clamp(64px,9vw,104px)}
-.hero h1{color:#fff;max-width:17ch;text-shadow:0 2px 24px rgba(0,0,0,.28)}
-.hero h1 em{font-style:normal;color:#ffe08a;display:block}
-.hero p{font-size:clamp(17px,2.2vw,21px);max-width:54ch;color:#e4f3ea}
-.selo{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
-  backdrop-filter:blur(6px);padding:7px 15px;border-radius:999px;font-size:14px;font-weight:700;margin-bottom:20px}
-.selo .ponto{width:9px;height:9px;border-radius:50%;background:#7ff0ad;box-shadow:0 0 0 0 rgba(127,240,173,.7);animation:pulso 2.2s infinite}
-@keyframes pulso{70%{box-shadow:0 0 0 12px rgba(127,240,173,0)}100%{box-shadow:0 0 0 0 rgba(127,240,173,0)}}
-.acoes{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;cursor:pointer;
-  font:inherit;font-weight:800;padding:15px 28px;border-radius:999px;text-decoration:none;transition:.22s;font-size:17px}
-.btn-pri{background:var(--amarelo);color:#3a2a00;box-shadow:0 10px 30px rgba(244,180,0,.4)}
-.btn-pri:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(244,180,0,.5)}
-.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
-.btn-ghost:hover{background:rgba(255,255,255,.2)}
-.btn:active{transform:translateY(1px) scale(.99)}
+/* ============ hero ============ */
+.hero{position:relative;overflow:hidden;background:
+   radial-gradient(760px 420px at 92% 6%,rgba(32,164,90,.1),transparent 62%),
+   linear-gradient(180deg,#fff 0%,var(--bg) 100%)}
+.hero .wrap{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(30px,5vw,68px);align-items:center;
+  padding:clamp(44px,6vw,86px) 0 clamp(52px,7vw,96px)}
+@media(max-width:940px){.hero .wrap{grid-template-columns:1fr;gap:34px}}
+.tarja{display:inline-flex;align-items:center;gap:9px;background:var(--v-suave);color:var(--v1);
+  border:1px solid #CBE6D7;padding:7px 15px 7px 11px;border-radius:999px;font-size:13.5px;font-weight:600;margin-bottom:20px}
+.tarja .ponto{width:8px;height:8px;border-radius:50%;background:var(--v2);box-shadow:0 0 0 0 rgba(32,164,90,.55);animation:pulso 2.4s infinite}
+@keyframes pulso{70%{box-shadow:0 0 0 10px rgba(32,164,90,0)}100%{box-shadow:0 0 0 0 rgba(32,164,90,0)}}
+.hero h1{color:var(--marinho);max-width:16ch}
+.hero h1 span{color:var(--v1)}
+.hero .lead{font-size:clamp(17px,1.8vw,19.5px);max-width:52ch}
+.hero .botoes{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}
+.hero .conf{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;padding-top:24px;border-top:1px solid var(--linha)}
+.hero .conf div{font-size:13.5px;color:var(--cinza);display:flex;align-items:center;gap:8px;font-weight:500}
+.hero .conf svg{color:var(--v2);flex:0 0 auto}
+.palco{position:relative}
+.palco .quadro{border-radius:var(--r-g);overflow:hidden;box-shadow:var(--s3);background:#dfeae4}
+.palco .quadro img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3.3}
+.flutua{position:absolute;background:#fff;border:1px solid var(--linha);border-radius:var(--r);padding:13px 17px;
+  box-shadow:var(--s2);display:flex;align-items:center;gap:11px}
+.flutua b{display:block;font-family:Poppins,sans-serif;font-size:17px;color:var(--marinho);line-height:1.2}
+.flutua small{display:block;font-size:12px;color:var(--cinza)}
+.flutua .mi{width:38px;height:38px;border-radius:11px;background:var(--v-suave);color:var(--v1);
+  display:grid;place-items:center;flex:0 0 auto}
+.f1{left:-16px;bottom:58px;animation:bob 6s ease-in-out infinite}
+.f2{right:-14px;top:44px;animation:bob 6s ease-in-out infinite .9s}
+@keyframes bob{50%{transform:translateY(-9px)}}
+@media(max-width:940px){.f1{left:8px;bottom:14px}.f2{right:8px;top:14px}}
+@media(max-width:480px){.flutua{padding:10px 13px}.flutua b{font-size:15px}.f2{display:none}}
 
-/* ---------- números ---------- */
-.faixa{background:var(--verde-escuro);color:#dff0e6}
-.faixa .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px;padding:0}
-.faixa div{padding:26px 20px;text-align:center;border-right:1px solid rgba(255,255,255,.1)}
-.faixa div:last-child{border:0}
-.faixa b{display:block;font-size:clamp(26px,3.6vw,34px);color:#fff;font-weight:800;line-height:1.1}
-.faixa span{font-size:14px;opacity:.9}
+/* ============ cards ============ */
+.grade{display:grid;gap:20px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(238px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(282px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.cartao{background:#fff;border:1px solid var(--linha);border-radius:var(--r-g);padding:28px 26px;box-shadow:var(--s1);
+  transition:transform .25s,box-shadow .25s,border-color .25s}
+.cartao:hover{transform:translateY(-4px);box-shadow:var(--s2);border-color:#C9E4D5}
+.cartao .mi{width:52px;height:52px;border-radius:15px;background:var(--v-suave);color:var(--v1);
+  display:grid;place-items:center;margin-bottom:16px}
+.cartao h3{color:var(--marinho);margin-bottom:7px}
+.cartao p{margin:0;color:var(--cinza);font-size:15.5px}
 
-/* ---------- cartões ---------- */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(252px,1fr));gap:20px;margin-top:34px}
-.card{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);padding:26px 24px;
-  box-shadow:var(--sombra);transition:.25s}
-.card:hover{transform:translateY(-4px);box-shadow:var(--sombra-forte);border-color:#bfe0cd}
-.card .ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:24px;
-  background:var(--verde-claro);margin-bottom:14px}
-.card p{margin:0;color:var(--cinza);font-size:15.5px}
-.card h3{margin-bottom:6px}
+/* ============ linha do tempo ============ */
+.trilha{position:relative;margin-top:40px;display:grid;gap:0}
+.trilha::before{content:"";position:absolute;left:25px;top:16px;bottom:34px;width:2px;background:linear-gradient(var(--v2),var(--linha))}
+.etapa{position:relative;padding:0 0 30px 74px}
+.etapa:last-child{padding-bottom:0}
+.etapa .bolha{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:50%;background:#fff;
+  border:2px solid var(--v2);color:var(--v1);display:grid;place-items:center;font-family:Poppins,sans-serif;
+  font-weight:700;font-size:18px;box-shadow:0 0 0 6px var(--bg)}
+.etapa h3{color:var(--marinho);margin-bottom:5px}
+.etapa p{margin:0;color:var(--cinza);font-size:15.5px;max-width:58ch}
+@media(max-width:560px){.etapa{padding-left:62px}.trilha::before{left:21px}.etapa .bolha{width:44px;height:44px;font-size:16px}}
+.quadro-lado{border-radius:var(--r-g);overflow:hidden;box-shadow:var(--s3);height:100%;min-height:320px;background:#dfeae4}
+.quadro-lado img{width:100%;height:100%;object-fit:cover}
+.duo{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,4.5vw,60px);align-items:center}
+@media(max-width:940px){.duo{grid-template-columns:1fr}.quadro-lado{min-height:240px}}
 
-/* ---------- passos ---------- */
-.passos{counter-reset:p;display:grid;gap:16px;margin-top:34px}
-.passo{display:flex;gap:18px;align-items:flex-start;background:var(--branco);border:1px solid var(--linha);
-  border-left:4px solid var(--verde2);border-radius:14px;padding:20px 22px;box-shadow:var(--sombra)}
-.passo::before{counter-increment:p;content:counter(p);flex:0 0 auto;width:40px;height:40px;border-radius:50%;
-  background:var(--verde);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
-.passo h3{margin:2px 0 4px}
-.passo p{margin:0;color:var(--cinza);font-size:15.5px}
+/* ============ profissional ============ */
+.prof{background:#fff;border:1px solid var(--linha);border-radius:var(--r-g);box-shadow:var(--s2);overflow:hidden;
+  display:grid;grid-template-columns:300px 1fr;gap:0;margin-top:34px}
+@media(max-width:780px){.prof{grid-template-columns:1fr}}
+.prof .retrato{background:linear-gradient(160deg,var(--v-suave),#fff);display:grid;place-items:center;padding:26px}
+.prof .retrato img{width:100%;max-width:248px;aspect-ratio:3/4;object-fit:cover;object-position:center 16%;
+  border-radius:18px;box-shadow:var(--s2)}
+.prof .dados{padding:clamp(24px,3.4vw,40px)}
+.prof h3{font-size:clamp(22px,2.6vw,28px);color:var(--marinho);margin-bottom:3px}
+.prof .cargo{color:var(--v1);font-weight:600;font-size:14.5px;margin-bottom:4px}
+.prof .org{color:var(--cinza);font-size:14px;margin-bottom:16px}
+.contatos{display:grid;gap:9px;margin-top:16px}
+.contatos a,.contatos span{display:flex;align-items:center;gap:11px;background:var(--v-mais-suave);
+  border:1px solid var(--linha);border-radius:var(--r);padding:12px 16px;font-size:15px;color:var(--marinho);
+  font-weight:500;transition:.2s;word-break:break-word}
+.contatos a:hover{border-color:var(--v2);background:var(--v-suave);text-decoration:none;transform:translateX(3px)}
+.contatos svg{color:var(--v1);flex:0 0 auto}
 
-/* ---------- duas colunas com foto ---------- */
-.duo{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(26px,4vw,56px);align-items:center}
-@media(max-width:860px){.duo{grid-template-columns:1fr}}
-.foto{border-radius:var(--raio);overflow:hidden;box-shadow:var(--sombra-forte);position:relative}
-.foto img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3;transition:transform .7s}
-.foto:hover img{transform:scale(1.05)}
-.foto figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;font-size:12.5px;color:#eaf4ee;
-  background:linear-gradient(transparent,rgba(0,0,0,.72))}
+/* ============ faixa marinho ============ */
+.faixa{background:var(--marinho);color:#CFE0EC;position:relative;overflow:hidden}
+.faixa::after{content:"";position:absolute;inset:0;opacity:.14;
+  background:url("https://images.unsplash.com/photo-1533228876829-65c94e7b5025?auto=format&fit=crop&w=1600&q=60") center/cover}
+.faixa .wrap{position:relative;z-index:1;padding:clamp(44px,5.5vw,70px) 0;text-align:center}
+.faixa h2{color:#fff;margin-bottom:10px}
+.faixa p{color:#CFE0EC;max-width:62ch;margin:0 auto 26px;font-size:17px}
 
-/* ---------- responsável ---------- */
-.resp{background:linear-gradient(135deg,var(--verde-claro),#fff 70%);border:1px solid #cce6d8;
-  border-radius:22px;padding:clamp(22px,3.4vw,38px);display:grid;grid-template-columns:230px 1fr;gap:clamp(22px,3.5vw,44px);
-  align-items:center;box-shadow:var(--sombra)}
-@media(max-width:760px){.resp{grid-template-columns:1fr;text-align:center;justify-items:center}}
-.resp .retrato{width:230px;height:290px;border-radius:20px;overflow:hidden;box-shadow:var(--sombra-forte);
-  border:5px solid #fff;background:#dcebe2}
-.resp .retrato img{width:100%;height:100%;object-fit:cover;object-position:center 18%}
-.resp h3{font-size:clamp(23px,3vw,30px);margin-bottom:2px}
-.resp .cargo{color:var(--verde2);font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
-.contatos{display:grid;gap:9px;margin-top:6px}
-.contatos a,.contatos span{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--linha);
-  border-radius:12px;padding:11px 16px;font-size:15.5px;text-decoration:none;color:var(--tinta);font-weight:600;transition:.2s;word-break:break-word}
-.contatos a:hover{border-color:var(--verde2);transform:translateX(3px);box-shadow:var(--sombra)}
-@media(max-width:760px){.contatos{width:100%}}
+/* ============ formulário ============ */
+.form-sec{background:linear-gradient(180deg,var(--bg),#fff)}
+.caixa{background:#fff;border:1px solid var(--linha);border-radius:var(--r-g);box-shadow:var(--s3);
+  margin-top:36px;overflow:hidden}
+.passos{display:flex;gap:0;background:var(--v-mais-suave);border-bottom:1px solid var(--linha);padding:18px clamp(18px,3vw,34px)}
+.pbox{flex:1;display:flex;align-items:center;gap:11px;min-width:0}
+.pbox .num{width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid var(--linha);color:var(--cinza);
+  display:grid;place-items:center;font-weight:700;font-size:14px;flex:0 0 auto;transition:.25s;font-family:Poppins,sans-serif}
+.pbox .rot{font-size:13.5px;font-weight:600;color:var(--cinza);transition:.25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbox .barra{flex:1;height:2px;background:var(--linha);margin:0 12px;border-radius:2px;transition:.3s}
+.pbox.ativo .num{background:var(--v1);border-color:var(--v1);color:#fff;box-shadow:0 0 0 5px var(--v-suave)}
+.pbox.ativo .rot{color:var(--v1)}
+.pbox.feito .num{background:var(--v2);border-color:var(--v2);color:#fff}
+.pbox.feito .rot{color:var(--marinho)}
+.pbox.feito .barra{background:var(--v2)}
+@media(max-width:720px){.pbox .rot{display:none}.pbox{flex:0 0 auto}.pbox .barra{min-width:26px}.passos{justify-content:center}}
+.conteudo{padding:clamp(24px,3.6vw,42px)}
+.etapa-form{display:none;animation:entra .35s ease both}
+.etapa-form.on{display:block}
+@keyframes entra{from{opacity:0;transform:translateY(12px)}}
+.titulo-etapa{margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--linha)}
+.titulo-etapa h3{color:var(--marinho);margin-bottom:3px;font-size:21px}
+.titulo-etapa p{margin:0;color:var(--cinza);font-size:14.5px}
+.bloco{background:var(--v-mais-suave);border:1px solid var(--linha);border-radius:var(--r);padding:20px 20px 6px;margin-bottom:18px}
+.bloco > .rotulo-bloco{font-family:Poppins,sans-serif;font-weight:600;font-size:14px;color:var(--marinho);
+  margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.bloco > .rotulo-bloco svg{color:var(--v1)}
+.linha{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin-bottom:14px}
+.campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.campo.largo{grid-column:1/-1}
+@media(min-width:620px){.campo.span2{grid-column:span 2}}
+label{font-weight:600;font-size:14px;color:var(--marinho)}
+label .ob{color:var(--erro)}
+.dica{font-size:12.5px;color:var(--cinza);font-weight:400;line-height:1.45}
+input[type=text],input[type=tel],input[type=date],input[type=number],textarea{
+  font:inherit;font-size:16px;font-family:Inter,sans-serif;padding:13px 15px;border:1.5px solid var(--linha);
+  border-radius:var(--r-s);background:#fff;color:var(--tinta);transition:.18s;width:100%}
+textarea{resize:vertical;min-height:94px;line-height:1.55}
+input:hover,textarea:hover{border-color:#C6DCCF}
+input:focus,textarea:focus{outline:0;border-color:var(--v2);box-shadow:0 0 0 4px rgba(32,164,90,.14)}
+.campo.ruim input,.campo.ruim textarea{border-color:#E8B4AE;background:#FFFBFA}
+.campo.ruim .msg{display:flex}
+.campo.bom input{border-color:#A8D8BE}
+.msg{display:none;align-items:center;gap:6px;font-size:12.5px;color:var(--erro);font-weight:500}
+.escolhas{display:flex;gap:9px;flex-wrap:wrap}
+.escolhas input{position:absolute;opacity:0;width:0;height:0}
+.escolhas label{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--linha);border-radius:999px;
+  padding:10px 19px;cursor:pointer;font-weight:600;font-size:15px;background:#fff;transition:.18s;user-select:none;color:var(--marinho)}
+.escolhas label:hover{border-color:#A8D8BE;background:var(--v-mais-suave)}
+.escolhas input:checked+label{background:var(--v1);border-color:var(--v1);color:#fff;box-shadow:0 4px 12px rgba(22,132,71,.25)}
+.escolhas input:focus-visible+label{outline:3px solid var(--v2);outline-offset:2px}
+.navega{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:26px;
+  padding-top:22px;border-top:1px solid var(--linha);flex-wrap:wrap}
+.navega .dir{display:flex;gap:10px;margin-left:auto}
+@media(max-width:520px){.navega .btn{flex:1;justify-content:center}.navega .dir{width:100%}}
 
-/* ---------- formulário ---------- */
-.form-sec{background:
-   radial-gradient(900px 360px at 85% -8%,rgba(21,144,91,.1),transparent 62%),
-   linear-gradient(180deg,#fff,var(--verde-claro))}
-.form-box{background:#fff;border:1px solid var(--linha);border-radius:22px;box-shadow:var(--sombra-forte);
-  padding:clamp(24px,4vw,46px);margin-top:34px}
-fieldset{border:0;padding:0;margin:0 0 30px}
-legend{font-weight:800;font-size:17px;color:var(--verde);display:flex;align-items:center;gap:10px;
-  padding:0;margin-bottom:16px;width:100%;border-bottom:2px solid var(--verde-claro);padding-bottom:10px}
-legend .n{width:28px;height:28px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;
-  font-size:14px;flex:0 0 auto}
-.linha{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-bottom:16px}
-.campo{display:flex;flex-direction:column;gap:6px}
-.campo.full{grid-column:1/-1}
-label{font-weight:700;font-size:14.5px;color:#2c3a32}
-label .ob{color:var(--vermelho)}
-.dica{font-size:13px;color:var(--cinza);font-weight:500}
-input[type=text],input[type=tel],input[type=date],input[type=number],select,textarea{
-  font:inherit;font-size:16.5px;padding:13px 15px;border:1.6px solid var(--linha);border-radius:12px;background:#fff;
-  color:var(--tinta);transition:.18s;width:100%}
-textarea{resize:vertical;min-height:92px}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--verde2);box-shadow:0 0 0 4px rgba(21,144,91,.15)}
-input:invalid:not(:placeholder-shown){border-color:#e6b0ac}
-.opcoes{display:flex;gap:10px;flex-wrap:wrap}
-.opcoes input{position:absolute;opacity:0;width:0;height:0}
-.opcoes label{display:inline-flex;align-items:center;gap:8px;border:1.6px solid var(--linha);border-radius:999px;
-  padding:11px 20px;cursor:pointer;font-weight:700;font-size:15.5px;background:#fff;transition:.18s;user-select:none}
-.opcoes label:hover{border-color:#a9d6bd}
-.opcoes input:checked+label{background:var(--verde);border-color:var(--verde);color:#fff;
-  box-shadow:0 6px 18px rgba(11,107,58,.26)}
-.opcoes input:focus-visible+label{box-shadow:0 0 0 4px rgba(21,144,91,.2)}
-.lgpd{background:var(--azul-claro);border:1px solid #c8ddf0;border-left:4px solid var(--azul);border-radius:14px;
-  padding:22px 24px;margin-bottom:22px}
-.lgpd h3{color:var(--azul);font-size:17px;display:flex;align-items:center;gap:9px}
-.lgpd p,.lgpd li{font-size:14.5px;color:#36475a;margin:0 0 8px}
-.lgpd ul{margin:0 0 10px;padding-left:20px}
-.lgpd details{margin-top:8px}
-.lgpd summary{cursor:pointer;font-weight:700;color:var(--azul);font-size:14.5px}
-.aceite{display:flex;gap:13px;align-items:flex-start;background:#fff;border:1.6px solid var(--linha);
-  border-radius:14px;padding:17px 19px;cursor:pointer;transition:.18s}
-.aceite:hover{border-color:var(--verde2)}
-.aceite input{width:24px;height:24px;flex:0 0 auto;margin:1px 0 0;accent-color:var(--verde)}
-.aceite span{font-size:15px;font-weight:600}
+/* privacidade */
+.privacidade{background:#F5F9FD;border:1px solid #D9E7F2;border-radius:var(--r);padding:22px 24px;margin-bottom:20px}
+.privacidade h4{color:var(--marinho);font-size:16px;display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.privacidade h4 svg{color:var(--marinho)}
+.privacidade p,.privacidade li{font-size:14px;color:#45566B;margin:0 0 8px;line-height:1.6}
+.privacidade ul{margin:0 0 10px;padding-left:19px}
+.privacidade details{margin-top:6px;border-top:1px solid #D9E7F2;padding-top:10px}
+.privacidade summary{cursor:pointer;font-weight:600;color:var(--marinho);font-size:14px;list-style:none;display:flex;align-items:center;gap:7px}
+.privacidade summary::-webkit-details-marker{display:none}
+.privacidade summary::before{content:"＋";color:var(--v1);font-weight:700}
+.privacidade details[open] summary::before{content:"－"}
+.aceite{display:flex;gap:13px;align-items:flex-start;background:#fff;border:1.5px solid var(--linha);
+  border-radius:var(--r);padding:17px 19px;cursor:pointer;transition:.18s}
+.aceite:hover{border-color:var(--v2);background:var(--v-mais-suave)}
+.aceite.ruim{border-color:#E8B4AE;background:#FFFBFA}
+.aceite input{width:22px;height:22px;flex:0 0 auto;margin:2px 0 0;accent-color:var(--v1);cursor:pointer}
+.aceite span{font-size:14.5px;font-weight:500;color:var(--marinho);line-height:1.55}
 .armadilha{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.enviar{width:100%;background:linear-gradient(135deg,var(--verde2),var(--verde));color:#fff;padding:19px;
-  font-size:19px;border-radius:14px;margin-top:24px;box-shadow:0 12px 32px rgba(11,107,58,.33)}
-.enviar:hover{transform:translateY(-2px);box-shadow:0 18px 42px rgba(11,107,58,.42)}
-.enviar[disabled]{opacity:.6;cursor:progress;transform:none}
-.erro{background:#fdecea;border:1px solid #f3c2bd;border-left:4px solid var(--vermelho);color:#8d2b23;
-  border-radius:12px;padding:14px 17px;margin-top:18px;font-size:15px;font-weight:600;display:none}
-.erro.on{display:block;animation:tremer .4s}
-@keyframes tremer{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.alerta{background:#FEF3F2;border:1px solid #F3C6C0;border-left:3px solid var(--erro);color:#8D2B23;
+  border-radius:var(--r-s);padding:14px 17px;margin-top:18px;font-size:14.5px;font-weight:500;display:none;align-items:center;gap:10px}
+.alerta.on{display:flex;animation:treme .4s}
+@keyframes treme{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.rodape-form{text-align:center;font-size:13px;color:var(--cinza);margin:18px 0 0;display:flex;
+  align-items:center;justify-content:center;gap:8px}
 
-/* ---------- sucesso ---------- */
-.ok{display:none;text-align:center;padding:clamp(26px,5vw,56px) 20px}
-.ok.on{display:block;animation:subir .5s ease both}
-.ok .tick{width:92px;height:92px;border-radius:50%;background:var(--verde-claro);color:var(--verde);
-  display:grid;place-items:center;margin:0 auto 20px;font-size:46px;animation:pop .55s cubic-bezier(.2,1.5,.4,1) both}
+/* confirmação */
+.ok{display:none;text-align:center;padding:clamp(30px,5vw,62px) 20px}
+.ok.on{display:block;animation:entra .5s ease both}
+.ok .tick{width:88px;height:88px;border-radius:50%;background:var(--v-suave);color:var(--v1);
+  display:grid;place-items:center;margin:0 auto 22px;animation:pop .55s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes pop{from{transform:scale(0)}}
-.protocolo{display:inline-block;background:var(--verde-escuro);color:#fff;border-radius:14px;padding:15px 30px;
-  font-size:clamp(21px,3.6vw,28px);font-weight:800;letter-spacing:.06em;margin:14px 0 18px;font-family:ui-monospace,monospace}
+.ok h2{color:var(--v1)}
+.cartao-prot{display:inline-block;background:var(--marinho);color:#fff;border-radius:var(--r);
+  padding:18px 34px;margin:16px 0 20px;box-shadow:var(--s2)}
+.cartao-prot small{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.72;margin-bottom:4px}
+.cartao-prot b{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:clamp(21px,3.4vw,28px);letter-spacing:.06em}
+.proximos{background:var(--v-mais-suave);border:1px solid var(--linha);border-radius:var(--r);
+  padding:20px 24px;max-width:580px;margin:0 auto;text-align:left}
+.proximos h4{color:var(--marinho);font-size:15px;margin-bottom:10px}
+.proximos li{font-size:14.5px;color:var(--cinza);margin-bottom:7px}
 
-/* ---------- rodapé ---------- */
-footer{background:var(--verde-escuro);color:#c9e3d3;padding:50px 0 34px;font-size:14.5px}
-footer h4{color:#fff;font-size:16px;margin:0 0 10px}
-footer a{color:#ffe08a}
-.frodape{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:30px}
-.creditos{border-top:1px solid rgba(255,255,255,.14);margin-top:30px;padding-top:18px;font-size:13px;opacity:.82;
+/* ============ rodapé ============ */
+footer{background:var(--marinho);color:#AFC5D6;padding:56px 0 30px;font-size:14.5px}
+footer h4{color:#fff;font-size:15px;margin:0 0 12px;font-family:Poppins,sans-serif;font-weight:600}
+footer a{color:#8FD8AE}
+footer p{margin:0 0 10px;line-height:1.7}
+.colunas{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:clamp(26px,4vw,52px)}
+@media(max-width:860px){.colunas{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.colunas{grid-template-columns:1fr}}
+.rod-marca{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+.rod-marca img{height:54px;width:auto}
+.rod-marca b{display:block;color:#fff;font-family:Poppins,sans-serif;font-size:15px;line-height:1.3}
+.rod-marca small{color:#AFC5D6;font-size:12.5px}
+.selos{display:flex;gap:18px;align-items:center;margin-top:18px}
+.selos img{height:34px;width:auto;filter:brightness(0) invert(1);opacity:.78}
+.fim{border-top:1px solid rgba(255,255,255,.13);margin-top:36px;padding-top:20px;font-size:13px;opacity:.82;
   display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
-footer .marcas{display:flex;gap:16px;align-items:center;margin-top:12px}
-footer .marcas img{height:34px;filter:brightness(0) invert(1);opacity:.82}
 
-/* ---------- animação de entrada ---------- */
-.rev{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+/* animação ao rolar */
+.rev{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease}
 .rev.vis{opacity:1;transform:none}
+@media print{.topo,nav.menu,.hero .botoes{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rev{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 
-<!-- ====== barra oficial ====== -->
-<div class="oficial">
+<!-- ============ cabeçalho institucional ============ -->
+<header class="topo" id="topo">
   <div class="wrap">
-    <div class="marcas">
+    <a class="marca" href="#inicio" aria-label="Página inicial do Programa Municipal de Controle do Tabagismo">
       <img class="brasao" src="img/brasao.png" alt="Brasão do Município de Itacarambi">
-      <img src="img/prefeitura.png" alt="Prefeitura Municipal de Itacarambi — Secretaria Municipal de Saúde">
-    </div>
-    <div class="marcas">
-      <img src="img/saude-familia.png" alt="Saúde da Família" style="height:46px">
-      <img class="sus" src="img/sus.png" alt="SUS — Sistema Único de Saúde">
-    </div>
-  </div>
-</div>
-
-<!-- ====== topo ====== -->
-<header class="hero">
-  <div class="wrap">
-    <span class="selo"><span class="ponto"></span> Inscrições abertas · Atendimento gratuito pelo SUS</span>
-    <h1>Hoje pode ser o seu<em>último cigarro.</em></h1>
-    <p>A Secretaria Municipal de Saúde de Itacarambi tem um grupo para quem quer parar de fumar — com psicólogo, médico e a equipe de Saúde da Família do seu bairro acompanhando você do começo ao fim. É de graça, e começa com esta inscrição.</p>
-    <div class="acoes">
-      <a class="btn btn-pri" href="#inscricao">Quero me inscrever →</a>
-      <a class="btn btn-ghost" href="#como">Como funciona o grupo</a>
-    </div>
+      <span class="divisor" aria-hidden="true"></span>
+      <span class="txt">
+        <b>Programa Municipal de Controle do Tabagismo</b>
+        <small>Prefeitura de Itacarambi · Secretaria Municipal de Saúde</small>
+      </span>
+    </a>
+    <button class="hamb" id="hamb" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <nav class="menu" id="menu">
+      <a href="#programa">O programa</a>
+      <a href="#tratamento">Tratamento</a>
+      <a href="#como">Como funciona</a>
+      <a href="#responsavel">Responsável</a>
+      <a class="btn btn-pri" href="#inscricao">Quero me inscrever</a>
+    </nav>
   </div>
 </header>
 
-<div class="faixa">
+<!-- ============ hero ============ -->
+<section class="hero ancora" id="inicio">
   <div class="wrap">
-    <div><b>20 min</b><span>depois do último cigarro a pressão começa a normalizar</span></div>
-    <div><b>2 a 12 semanas</b><span>a circulação e o fôlego melhoram</span></div>
-    <div><b>1 ano</b><span>o risco de infarto cai pela metade</span></div>
-    <div><b>100%</b><span>gratuito, pelo SUS, aqui no município</span></div>
-  </div>
-</div>
-
-<!-- ====== por que ====== -->
-<section class="sec wrap rev">
-  <span class="olho">Você não precisa fazer isso sozinho</span>
-  <h2>Parar de fumar é difícil — e tem tratamento</h2>
-  <p class="lead">A dependência da nicotina é uma doença reconhecida, e tem tratamento no SUS. No grupo você encontra outras pessoas passando pelo mesmo, aprende a lidar com a vontade de fumar e recebe acompanhamento de profissionais de saúde.</p>
-  <div class="cards">
-    <div class="card"><div class="ic">🧠</div><h3>Apoio psicológico</h3><p>Encontros com psicólogo para entender os gatilhos, trabalhar a ansiedade e sustentar a decisão nos dias difíceis.</p></div>
-    <div class="card"><div class="ic">🩺</div><h3>Avaliação médica</h3><p>Consulta com o médico da equipe para avaliar sua saúde e, quando indicado, o apoio de medicamento.</p></div>
-    <div class="card"><div class="ic">🏠</div><h3>Seu ACS por perto</h3><p>O Agente Comunitário de Saúde da sua microárea acompanha você em casa e lembra dos encontros.</p></div>
-    <div class="card"><div class="ic">👥</div><h3>Força do grupo</h3><p>Gente da sua cidade, com a mesma luta. Quem tenta acompanhado tem muito mais chance de conseguir.</p></div>
+    <div>
+      <span class="tarja"><span class="ponto"></span> Inscrições abertas · Gratuito pelo SUS</span>
+      <h1>Sua decisão de parar de fumar pode <span>começar hoje.</span></h1>
+      <p class="lead">O Município de Itacarambi oferece acompanhamento gratuito pelo SUS para quem deseja abandonar o tabagismo. Você não precisa enfrentar esse desafio sozinho.</p>
+      <div class="botoes">
+        <a class="btn btn-pri btn-g" href="#inscricao">Quero participar do grupo</a>
+        <a class="btn btn-sec btn-g" href="#tratamento">Conheça o tratamento</a>
+      </div>
+      <div class="conf">
+        <div><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Atendimento 100% gratuito</div>
+        <div><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Equipe multiprofissional</div>
+        <div><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Inscrição em poucos minutos</div>
+      </div>
+    </div>
+    <div class="palco">
+      <div class="quadro">
+        <img src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=1000&q=74" alt="Profissional de saúde conversando com um paciente durante o atendimento">
+      </div>
+      <div class="flutua f1">
+        <span class="mi"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.6 2-3.3 2-5a7 7 0 0 0-14 0c0 1.7.5 3.4 2 5"/><path d="M12 22v-8"/><path d="M8 18h8"/></svg></span>
+        <span><b>Acolhimento</b><small>Sem julgamento, no seu ritmo</small></span>
+      </div>
+      <div class="flutua f2">
+        <span class="mi"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.4-7 10-7 10z"/></svg></span>
+        <span><b>Saúde da Família</b><small>Sua equipe por perto</small></span>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- ====== como funciona ====== -->
-<section class="sec" id="como" style="background:#fff;border-block:1px solid var(--linha)">
+<!-- ============ o programa ============ -->
+<section class="sec ancora" id="programa" style="background:#fff;border-block:1px solid var(--linha)">
   <div class="wrap duo rev">
     <div>
-      <span class="olho">Passo a passo</span>
-      <h2>Como funciona</h2>
-      <div class="passos">
-        <div class="passo"><div><h3>Você se inscreve aqui</h3><p>Preenche o formulário desta página pelo celular ou computador. Leva menos de 3 minutos.</p></div></div>
-        <div class="passo"><div><h3>A Coordenação recebe e localiza você</h3><p>Sua inscrição chega direto na Coordenação da Atenção Primária, que identifica a sua equipe de Saúde da Família, o seu ACS e o enfermeiro de referência.</p></div></div>
-        <div class="passo"><div><h3>Você é chamado para o grupo</h3><p>Assim que uma turma for aberta, a equipe entra em contato pelo telefone que você informou, avisando o dia, o horário e o local dos encontros.</p></div></div>
-        <div class="passo"><div><h3>Começa o acompanhamento</h3><p>Encontros em grupo com o psicólogo, consulta com o médico e o acompanhamento do seu ACS durante todo o tratamento.</p></div></div>
-      </div>
+      <span class="eyebrow">O programa</span>
+      <h2>Parar de fumar é difícil — e tem tratamento no SUS</h2>
+      <p class="lead">A dependência da nicotina é reconhecida como doença e conta com tratamento oferecido pela rede pública. Em Itacarambi, o Programa Municipal de Controle do Tabagismo reúne os usuários em grupos de acompanhamento, com apoio de psicólogo, avaliação médica e a presença constante da equipe de Saúde da Família do seu território.</p>
+      <p class="lead">A proposta é simples: você não precisa dar conta disso sozinho. O grupo oferece orientação profissional, troca de experiência com pessoas da sua cidade e acompanhamento contínuo até o fim do processo.</p>
+      <p style="margin-top:24px"><a class="btn btn-pri" href="#inscricao">Fazer minha inscrição</a></p>
     </div>
-    <figure class="foto" style="margin:0">
-      <img loading="lazy" src="https://images.unsplash.com/photo-1780946101636-00004978f8c1?auto=format&fit=crop&w=900&q=72" alt="Grupo de pessoas reunidas em roda de conversa">
-      <figcaption>Os encontros são em roda — conversa, troca de experiência e orientação profissional.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<!-- ====== quem conduz ====== -->
-<section class="sec wrap rev">
-  <span class="olho">Quem conduz o programa</span>
-  <h2>Fale com a responsável</h2>
-  <div class="resp" style="margin-top:28px">
-    <div class="retrato"><img src="img/karem.jpg" alt="Enfermeira Karem Diedra da Silva, responsável pelo Programa de Tabagismo de Itacarambi"></div>
-    <div>
-      <h3>Karem Diedra da Silva</h3>
-      <div class="cargo">Enfermeira · Responsável pelo Programa de Tabagismo</div>
-      <p style="color:var(--cinza);font-size:16px">Coordenação da Atenção Primária à Saúde · Secretaria Municipal de Saúde de Itacarambi/MG. Qualquer dúvida sobre o grupo, o tratamento ou a sua inscrição, pode falar com ela.</p>
-      <div class="contatos">
-        <a href="mailto:programassaude.itacarambi@gmail.com">✉️ programassaude.itacarambi@gmail.com</a>
-        <a href="https://wa.me/5538991610117" target="_blank" rel="noopener">📱 (38) 99161-0117 — Coordenação da Atenção Primária</a>
-        <span>📍 Rua Alferes Propécio, 39 — Centro, Itacarambi/MG</span>
-      </div>
+    <div class="quadro-lado">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1780946101636-00004978f8c1?auto=format&fit=crop&w=900&q=72" alt="Grupo de pessoas reunidas em roda de conversa durante um encontro de acompanhamento">
     </div>
   </div>
 </section>
 
-<!-- ====== formulário ====== -->
-<section class="sec form-sec" id="inscricao">
+<!-- ============ benefícios ============ -->
+<section class="sec ancora" id="tratamento">
   <div class="wrap">
-    <div style="text-align:center;max-width:720px;margin:0 auto">
-      <span class="olho" style="justify-content:center">Lista de espera</span>
-      <h2>Ficha de inscrição</h2>
-      <p class="lead" style="margin:0 auto">Preencha com atenção. Os campos marcados com <span style="color:var(--vermelho);font-weight:800">*</span> são obrigatórios — principalmente o <b>telefone</b>, porque é por ele que a equipe vai te chamar.</p>
+    <div class="centro rev" style="max-width:720px;margin:0 auto 10px">
+      <span class="eyebrow">Benefícios</span>
+      <h2>O que muda quando você para de fumar</h2>
+      <p class="lead">Abandonar o cigarro traz ganhos que aparecem no dia a dia — na respiração, na disposição e na saúde do coração.</p>
+    </div>
+    <div class="grade g4 rev" style="margin-top:38px">
+      <article class="cartao">
+        <span class="mi"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M8.5 21c-2 0-3.5-1.5-3.5-3.5 0-3 1-5.6 2.4-7.4.6-.8 1.9-.4 1.9.6V18a3 3 0 0 1-.8 3z"/><path d="M15.5 21c2 0 3.5-1.5 3.5-3.5 0-3-1-5.6-2.4-7.4-.6-.8-1.9-.4-1.9.6V18a3 3 0 0 0 .8 3z"/></svg></span>
+        <h3>Saúde respiratória</h3>
+        <p>A respiração fica mais fácil, a tosse diminui e o fôlego melhora com o passar das semanas.</p>
+      </article>
+      <article class="cartao">
+        <span class="mi"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.9 4 10.2A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 8 2.2c0 5.7-8 10.3-8 10.3z"/><path d="M3 13h3l1.6-3 2.4 5 2-3h3"/></svg></span>
+        <h3>Menos risco cardiovascular</h3>
+        <p>O coração e os vasos sanguíneos deixam de sofrer o efeito diário da nicotina e do monóxido de carbono.</p>
+      </article>
+      <article class="cartao">
+        <span class="mi"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span>
+        <h3>Mais qualidade de vida</h3>
+        <p>O paladar e o olfato voltam, o cheiro de cigarro sai da casa e da roupa, e sobra dinheiro no fim do mês.</p>
+      </article>
+      <article class="cartao">
+        <span class="mi"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></svg></span>
+        <h3>Mais disposição</h3>
+        <p>Subir uma ladeira, trabalhar e brincar com os netos deixa de ser um esforço tão grande.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ como funciona ============ -->
+<section class="sec ancora" id="como" style="background:#fff;border-block:1px solid var(--linha)">
+  <div class="wrap duo rev">
+    <div>
+      <span class="eyebrow">Como funciona</span>
+      <h2>Do primeiro clique ao fim do tratamento</h2>
+      <p class="lead">O caminho é acompanhado de ponta a ponta pela Atenção Primária do município.</p>
+      <div class="trilha">
+        <div class="etapa">
+          <span class="bolha">1</span>
+          <h3>Inscrição no programa</h3>
+          <p>Você preenche a ficha desta página, pelo celular ou pelo computador. Leva poucos minutos e o sistema gera um protocolo para você guardar.</p>
+        </div>
+        <div class="etapa">
+          <span class="bolha">2</span>
+          <h3>Avaliação e acolhimento pela equipe</h3>
+          <p>A Coordenação da Atenção Primária recebe a inscrição e identifica a sua equipe de Saúde da Família, o seu Agente Comunitário de Saúde e o enfermeiro de referência.</p>
+        </div>
+        <div class="etapa">
+          <span class="bolha">3</span>
+          <h3>Convocação para participação</h3>
+          <p>Quando uma nova turma é aberta, a equipe entra em contato pelo telefone informado, com o dia, o horário e o local dos encontros.</p>
+        </div>
+        <div class="etapa">
+          <span class="bolha">4</span>
+          <h3>Início do acompanhamento</h3>
+          <p>Começam os encontros em grupo com o psicólogo e a avaliação com o médico, que define, quando indicado, o apoio de medicamento.</p>
+        </div>
+        <div class="etapa">
+          <span class="bolha">5</span>
+          <h3>Continuidade do tratamento</h3>
+          <p>O acompanhamento segue com a sua equipe de Saúde da Família e as visitas do Agente Comunitário de Saúde, para sustentar a decisão no dia a dia.</p>
+        </div>
+      </div>
+    </div>
+    <div class="quadro-lado">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=900&q=72" alt="Profissional de saúde orientando um paciente durante a consulta">
+    </div>
+  </div>
+</section>
+
+<!-- ============ profissional responsável ============ -->
+<section class="sec ancora" id="responsavel">
+  <div class="wrap rev">
+    <div class="centro" style="max-width:660px;margin:0 auto">
+      <span class="eyebrow">Profissional responsável</span>
+      <h2>Quem conduz o programa</h2>
+      <p class="lead">Qualquer dúvida sobre o grupo, o tratamento ou a sua inscrição pode ser tratada diretamente com a responsável técnica.</p>
+    </div>
+    <div class="prof">
+      <div class="retrato">
+        <img src="img/karem.jpg" alt="Enfermeira Karem Diedra da Silva, responsável pelo Programa Municipal de Controle do Tabagismo de Itacarambi">
+      </div>
+      <div class="dados">
+        <h3>Karem Diedra da Silva</h3>
+        <div class="cargo">Enfermeira · Responsável pelo Programa Municipal de Controle do Tabagismo</div>
+        <div class="org">Coordenação da Atenção Primária à Saúde · Secretaria Municipal de Saúde de Itacarambi/MG</div>
+        <p class="lead" style="font-size:15.5px">O programa é conduzido pela Coordenação da Atenção Primária, em articulação com as equipes de Saúde da Família do município e com os profissionais que atuam nos encontros do grupo.</p>
+        <div class="contatos">
+          <a href="mailto:programassaude.itacarambi@gmail.com">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            programassaude.itacarambi@gmail.com
+          </a>
+          <a href="https://wa.me/5538991610117" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.9v2a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 3.2 2 2 0 0 1 3.1 1h2a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L6.4 8.6a16 16 0 0 0 6 6l1-1a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+            (38) 99161-0117 — Coordenação da Atenção Primária
+          </a>
+          <span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Rua Alferes Propécio, 39 — Centro, Itacarambi/MG
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ chamada ============ -->
+<section class="faixa">
+  <div class="wrap">
+    <h2>O primeiro passo é o mais simples</h2>
+    <p>Preencher a ficha não compromete você com nada. É só o jeito de a equipe de saúde saber que você quer ajuda — e chamar você quando a próxima turma abrir.</p>
+    <a class="btn btn-fantasma btn-g" href="#inscricao">Fazer minha inscrição agora</a>
+  </div>
+</section>
+
+<!-- ============ formulário ============ -->
+<section class="sec form-sec ancora" id="inscricao">
+  <div class="wrap">
+    <div class="centro" style="max-width:700px;margin:0 auto">
+      <span class="eyebrow">Ficha de inscrição</span>
+      <h2>Entre para a lista de espera</h2>
+      <p class="lead">Os campos marcados com <span style="color:var(--erro);font-weight:700">*</span> são obrigatórios. O <b>telefone</b> é essencial: é por ele que a equipe vai entrar em contato com você.</p>
     </div>
 
-    <div class="form-box">
-      <!-- sucesso -->
-      <div class="ok" id="ok">
-        <div class="tick">✓</div>
-        <h2 style="color:var(--verde)">Inscrição registrada!</h2>
-        <p class="lead" style="margin:0 auto 4px">Guarde o número do seu protocolo:</p>
-        <div class="protocolo" id="protocolo">—</div>
-        <p class="lead" style="margin:0 auto">A Coordenação da Atenção Primária já recebeu seus dados. A equipe de Saúde da Família do seu bairro vai entrar em contato pelo telefone que você informou, assim que a próxima turma do grupo for aberta.</p>
-        <p style="margin-top:22px"><a class="btn btn-pri" href="#" id="novaIns">Fazer outra inscrição</a></p>
+    <div class="caixa">
+      <!-- indicador de progresso -->
+      <div class="passos" id="passos" role="list" aria-label="Etapas da inscrição">
+        <div class="pbox ativo" data-p="1" role="listitem"><span class="num">1</span><span class="rot">Seus dados</span><span class="barra"></span></div>
+        <div class="pbox" data-p="2" role="listitem"><span class="num">2</span><span class="rot">Sobre o cigarro</span><span class="barra"></span></div>
+        <div class="pbox" data-p="3" role="listitem"><span class="num">3</span><span class="rot">Confirmação</span></div>
       </div>
 
-      <form id="form" novalidate>
-        <!-- LGPD -->
-        <div class="lgpd">
-          <h3>🔒 Tratamento dos seus dados pessoais — LGPD</h3>
-          <p>A Secretaria Municipal de Saúde de Itacarambi/MG, CNPJ 18.283.101/0001-82, é a <b>controladora</b> dos dados informados nesta ficha, nos termos da <b>Lei nº 13.709/2018 (Lei Geral de Proteção de Dados)</b>.</p>
-          <ul>
-            <li><b>Para que servem:</b> organizar a lista de espera do Grupo de Tabagismo, localizar a sua equipe de Saúde da Família e o seu Agente Comunitário de Saúde, convocar você para os encontros e acompanhar o seu tratamento.</li>
-            <li><b>Base legal:</b> execução de política pública de saúde e tutela da saúde, por profissionais de saúde (art. 7º, III e art. 11, II, "b" e "f" da LGPD), somada ao seu consentimento.</li>
-            <li><b>Quem acessa:</b> apenas a Coordenação da Atenção Primária e os profissionais de saúde envolvidos no seu cuidado. Os dados <b>não são vendidos, cedidos nem divulgados</b> a terceiros.</li>
-            <li><b>Por quanto tempo:</b> enquanto durar o acompanhamento e pelos prazos exigidos à documentação em saúde.</li>
-          </ul>
-          <details>
-            <summary>Seus direitos como titular dos dados</summary>
-            <p style="margin-top:8px">Você pode, a qualquer momento e sem custo, pedir <b>confirmação</b> do tratamento, <b>acesso</b>, <b>correção</b>, <b>anonimização</b>, <b>eliminação</b> dos seus dados e <b>revogar este consentimento</b> (arts. 9º, 17 e 18 da LGPD). Basta procurar a Secretaria Municipal de Saúde, na Rua Alferes Propécio, 39 — Centro, Itacarambi/MG, ou escrever para <a href="mailto:programassaude.itacarambi@gmail.com">programassaude.itacarambi@gmail.com</a>. A revogação do consentimento interrompe a sua participação no grupo, mas não anula o que já foi feito antes legalmente.</p>
-          </details>
+      <div class="conteudo">
+        <!-- confirmação -->
+        <div class="ok" id="ok" role="status" aria-live="polite">
+          <div class="tick"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <h2>Inscrição registrada!</h2>
+          <p class="lead" style="margin:0 auto">A Coordenação da Atenção Primária já recebeu os seus dados.</p>
+          <div class="cartao-prot"><small>Protocolo de inscrição</small><b id="protocolo">—</b></div>
+          <div class="proximos">
+            <h4>O que acontece agora</h4>
+            <ol style="margin:0;padding-left:20px">
+              <li>A equipe identifica a sua unidade de saúde e o seu Agente Comunitário de Saúde.</li>
+              <li>Seu nome entra na lista de espera da próxima turma do grupo.</li>
+              <li>A equipe entra em contato pelo telefone informado com o dia, o horário e o local.</li>
+            </ol>
+            <p style="margin:12px 0 0;font-size:14px">Guarde o número do protocolo. Em caso de dúvida, fale com a enfermeira responsável pelo e-mail <a href="mailto:programassaude.itacarambi@gmail.com">programassaude.itacarambi@gmail.com</a>.</p>
+          </div>
+          <p style="margin-top:26px"><a class="btn btn-sec" href="#" id="novaIns">Fazer outra inscrição</a></p>
         </div>
 
-        <fieldset>
-          <legend><span class="n">1</span> Seus dados</legend>
-          <div class="linha">
-            <div class="campo full">
-              <label for="nome">Nome completo <span class="ob">*</span></label>
-              <input id="nome" name="nome" type="text" placeholder="Como está no seu documento" autocomplete="name" required maxlength="120">
-            </div>
-          </div>
-          <div class="linha">
-            <div class="campo">
-              <label for="nascimento">Data de nascimento <span class="ob">*</span></label>
-              <input id="nascimento" name="nascimento" type="date" required max="2026-12-31" min="1900-01-01">
-            </div>
-            <div class="campo">
-              <label for="telefone">Telefone com WhatsApp <span class="ob">*</span></label>
-              <input id="telefone" name="telefone" type="tel" inputmode="numeric" placeholder="(38) 99999-9999" required autocomplete="tel">
-              <span class="dica">É por aqui que a equipe vai te chamar para o grupo.</span>
-            </div>
-            <div class="campo">
-              <label for="cns">Cartão Nacional de Saúde (CNS)</label>
-              <input id="cns" name="cns" type="text" inputmode="numeric" placeholder="15 números — se souber" maxlength="18">
-            </div>
-          </div>
-          <div class="linha">
-            <div class="campo" style="grid-column:span 2">
-              <label for="endereco">Endereço (rua) <span class="ob">*</span></label>
-              <input id="endereco" name="endereco" type="text" placeholder="Rua, avenida, comunidade ou fazenda" required maxlength="160" autocomplete="street-address">
-            </div>
-            <div class="campo">
-              <label for="numero">Número</label>
-              <input id="numero" name="numero" type="text" placeholder="Nº" maxlength="20">
-            </div>
-            <div class="campo">
-              <label for="bairro">Bairro / localidade</label>
-              <input id="bairro" name="bairro" type="text" placeholder="Centro, Zona Rural…" maxlength="80">
-            </div>
-          </div>
-        </fieldset>
+        <form id="form" novalidate>
 
-        <fieldset>
-          <legend><span class="n">2</span> Sobre o cigarro</legend>
-          <div class="campo" style="margin-bottom:18px">
-            <label>Você é fumante?</label>
-            <div class="opcoes">
-              <input type="radio" id="fum_s" name="fumante" value="sim"><label for="fum_s">Sim</label>
-              <input type="radio" id="fum_n" name="fumante" value="nao"><label for="fum_n">Não</label>
+          <!-- ======= etapa 1 ======= -->
+          <div class="etapa-form on" data-etapa="1">
+            <div class="titulo-etapa">
+              <h3>Seus dados</h3>
+              <p>Precisamos saber quem você é e onde encontrar você.</p>
             </div>
-          </div>
-          <div class="linha">
-            <div class="campo">
-              <label for="cigarros">Quantos cigarros fuma por dia?</label>
-              <input id="cigarros" name="cigarros_dia" type="number" min="0" max="200" placeholder="Ex.: 10">
-            </div>
-            <div class="campo">
-              <label for="anos">Fuma há quantos anos?</label>
-              <input id="anos" name="anos_fumo" type="number" min="0" max="100" placeholder="Ex.: 15">
-            </div>
-            <div class="campo">
-              <label for="casa">Quantos fumantes moram com você?</label>
-              <input id="casa" name="fumantes_casa" type="number" min="0" max="30" placeholder="Ex.: 2">
-            </div>
-          </div>
-          <div class="campo" style="margin-bottom:18px">
-            <label>Em qual período do dia você fuma mais?</label>
-            <div class="opcoes">
-              <input type="radio" id="per_m" name="periodo" value="manha"><label for="per_m">🌅 Manhã</label>
-              <input type="radio" id="per_t" name="periodo" value="tarde"><label for="per_t">🌤️ Tarde</label>
-              <input type="radio" id="per_n" name="periodo" value="noite"><label for="per_n">🌙 Noite</label>
-            </div>
-          </div>
-          <div class="campo" style="margin-bottom:18px">
-            <label>Já sentiu vontade ou já tentou parar de fumar?</label>
-            <div class="opcoes">
-              <input type="radio" id="tent_s" name="ja_tentou" value="sim"><label for="tent_s">Sim</label>
-              <input type="radio" id="tent_n" name="ja_tentou" value="nao"><label for="tent_n">Não</label>
-            </div>
-          </div>
-          <div class="campo full" style="margin-bottom:18px">
-            <label for="porque">Por que não parou de fumar?</label>
-            <textarea id="porque" name="porque_nao_parou" maxlength="600" placeholder="Pode escrever à vontade — isso ajuda a equipe a te apoiar melhor."></textarea>
-          </div>
-          <div class="campo">
-            <label>Tem medo de adoecer por causa do cigarro?</label>
-            <div class="opcoes">
-              <input type="radio" id="medo_s" name="medo" value="sim"><label for="medo_s">Sim</label>
-              <input type="radio" id="medo_n" name="medo" value="nao"><label for="medo_n">Não</label>
-            </div>
-          </div>
-        </fieldset>
 
-        <fieldset>
-          <legend><span class="n">3</span> Participação no grupo</legend>
-          <div class="campo" style="margin-bottom:18px">
-            <label>Quer participar de um grupo de tabagismo para parar de fumar?</label>
-            <div class="opcoes">
-              <input type="radio" id="gr_s" name="quer_grupo" value="sim" checked><label for="gr_s">Sim, quero participar</label>
-              <input type="radio" id="gr_n" name="quer_grupo" value="nao"><label for="gr_n">Só quero informações</label>
+            <div class="bloco">
+              <p class="rotulo-bloco"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg> Identificação</p>
+              <div class="linha">
+                <div class="campo largo">
+                  <label for="nome">Nome completo <span class="ob">*</span></label>
+                  <input id="nome" name="nome" type="text" placeholder="Como está no seu documento" autocomplete="name" maxlength="120" required>
+                  <span class="msg">Informe o nome e o sobrenome.</span>
+                </div>
+              </div>
+              <div class="linha">
+                <div class="campo">
+                  <label for="nascimento">Data de nascimento <span class="ob">*</span></label>
+                  <input id="nascimento" name="nascimento" type="date" min="1900-01-01" required>
+                  <span class="msg">Informe uma data de nascimento válida.</span>
+                </div>
+                <div class="campo">
+                  <label for="telefone">Telefone com WhatsApp <span class="ob">*</span></label>
+                  <input id="telefone" name="telefone" type="tel" inputmode="numeric" placeholder="(38) 99999-9999" autocomplete="tel" required>
+                  <span class="dica">É por aqui que a equipe vai chamar você.</span>
+                  <span class="msg">Informe o número com DDD.</span>
+                </div>
+                <div class="campo">
+                  <label for="cns">Cartão Nacional de Saúde</label>
+                  <input id="cns" name="cns" type="text" inputmode="numeric" placeholder="15 números — se souber" maxlength="18">
+                </div>
+              </div>
+            </div>
+
+            <div class="bloco">
+              <p class="rotulo-bloco"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> Onde você mora</p>
+              <div class="linha">
+                <div class="campo span2">
+                  <label for="endereco">Endereço <span class="ob">*</span></label>
+                  <input id="endereco" name="endereco" type="text" placeholder="Rua, avenida, comunidade ou fazenda" autocomplete="street-address" maxlength="160" required>
+                  <span class="msg">Informe o endereço.</span>
+                </div>
+                <div class="campo">
+                  <label for="numero">Número</label>
+                  <input id="numero" name="numero" type="text" placeholder="Nº" maxlength="20">
+                </div>
+                <div class="campo">
+                  <label for="bairro">Bairro ou localidade</label>
+                  <input id="bairro" name="bairro" type="text" placeholder="Centro, zona rural…" maxlength="80">
+                </div>
+              </div>
+            </div>
+
+            <div class="navega">
+              <span class="dica">Etapa 1 de 3</span>
+              <div class="dir"><button type="button" class="btn btn-pri" data-ir="2">Continuar
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
             </div>
           </div>
-          <div class="campo full">
-            <label for="obs">Observações</label>
-            <textarea id="obs" name="observacoes" maxlength="1000" placeholder="Melhor horário para te procurar, alguma doença, ponto de referência do endereço…"></textarea>
+
+          <!-- ======= etapa 2 ======= -->
+          <div class="etapa-form" data-etapa="2">
+            <div class="titulo-etapa">
+              <h3>Sobre o cigarro</h3>
+              <p>Essas respostas ajudam a equipe a planejar o seu acompanhamento. Responda com tranquilidade — ninguém vai julgar você.</p>
+            </div>
+
+            <div class="bloco">
+              <p class="rotulo-bloco"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h14v4H3z"/><path d="M19 16h2v4h-2z"/><path d="M17 12c1.5-1 1.5-3 0-4"/><path d="M14 12c2-1.4 2-4.6 0-6"/></svg> Seu consumo</p>
+              <div class="campo" style="margin-bottom:16px">
+                <label>Você é fumante?</label>
+                <div class="escolhas">
+                  <input type="radio" id="fum_s" name="fumante" value="sim"><label for="fum_s">Sim</label>
+                  <input type="radio" id="fum_n" name="fumante" value="nao"><label for="fum_n">Não</label>
+                </div>
+              </div>
+              <div class="linha">
+                <div class="campo">
+                  <label for="cigarros">Quantos cigarros por dia?</label>
+                  <input id="cigarros" name="cigarros_dia" type="number" min="0" max="200" placeholder="Ex.: 10">
+                </div>
+                <div class="campo">
+                  <label for="anos">Fuma há quantos anos?</label>
+                  <input id="anos" name="anos_fumo" type="number" min="0" max="100" placeholder="Ex.: 15">
+                </div>
+                <div class="campo">
+                  <label for="casa">Fumantes na sua residência</label>
+                  <input id="casa" name="fumantes_casa" type="number" min="0" max="30" placeholder="Ex.: 2">
+                </div>
+              </div>
+              <div class="campo">
+                <label>Em qual período do dia você fuma mais?</label>
+                <div class="escolhas">
+                  <input type="radio" id="per_m" name="periodo" value="manha"><label for="per_m">Manhã</label>
+                  <input type="radio" id="per_t" name="periodo" value="tarde"><label for="per_t">Tarde</label>
+                  <input type="radio" id="per_n" name="periodo" value="noite"><label for="per_n">Noite</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="bloco">
+              <p class="rotulo-bloco"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Sua experiência</p>
+              <div class="campo" style="margin-bottom:16px">
+                <label>Já sentiu vontade ou já tentou parar de fumar?</label>
+                <div class="escolhas">
+                  <input type="radio" id="tent_s" name="ja_tentou" value="sim"><label for="tent_s">Sim</label>
+                  <input type="radio" id="tent_n" name="ja_tentou" value="nao"><label for="tent_n">Não</label>
+                </div>
+              </div>
+              <div class="campo largo" style="margin-bottom:16px">
+                <label for="porque">Por que não parou de fumar?</label>
+                <textarea id="porque" name="porque_nao_parou" maxlength="600" placeholder="Pode escrever à vontade — isso ajuda a equipe a apoiar você melhor."></textarea>
+              </div>
+              <div class="campo" style="margin-bottom:16px">
+                <label>Tem medo de adoecer por causa do cigarro?</label>
+                <div class="escolhas">
+                  <input type="radio" id="medo_s" name="medo" value="sim"><label for="medo_s">Sim</label>
+                  <input type="radio" id="medo_n" name="medo" value="nao"><label for="medo_n">Não</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="navega">
+              <button type="button" class="btn btn-sec" data-ir="1">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Voltar</button>
+              <div class="dir"><button type="button" class="btn btn-pri" data-ir="3">Continuar
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+            </div>
           </div>
-        </fieldset>
 
-        <div class="armadilha"><label for="site">Não preencha</label><input id="site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+          <!-- ======= etapa 3 ======= -->
+          <div class="etapa-form" data-etapa="3">
+            <div class="titulo-etapa">
+              <h3>Participação e confirmação</h3>
+              <p>Falta pouco. Confirme a sua participação e autorize o uso dos dados para concluir.</p>
+            </div>
 
-        <label class="aceite" for="aceite">
-          <input type="checkbox" id="aceite" required>
-          <span>Li e concordo com o tratamento dos meus dados pessoais e de saúde pela Secretaria Municipal de Saúde de Itacarambi, para participar do Grupo de Tabagismo, conforme explicado acima (Lei nº 13.709/2018 — LGPD). <span class="ob">*</span></span>
-        </label>
+            <div class="bloco">
+              <p class="rotulo-bloco"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg> Participação no grupo</p>
+              <div class="campo" style="margin-bottom:16px">
+                <label>Quer participar de um grupo de tabagismo para parar de fumar?</label>
+                <div class="escolhas">
+                  <input type="radio" id="gr_s" name="quer_grupo" value="sim" checked><label for="gr_s">Sim, quero participar</label>
+                  <input type="radio" id="gr_n" name="quer_grupo" value="nao"><label for="gr_n">Só quero informações</label>
+                </div>
+              </div>
+              <div class="campo largo" style="margin-bottom:16px">
+                <label for="obs">Observações</label>
+                <textarea id="obs" name="observacoes" maxlength="1000" placeholder="Melhor horário para procurar você, alguma doença, ponto de referência do endereço…"></textarea>
+              </div>
+            </div>
 
-        <button class="btn enviar" id="btnEnviar" type="submit">Enviar minha inscrição</button>
-        <div class="erro" id="erro"></div>
-        <p style="text-align:center;font-size:13.5px;color:var(--cinza);margin:16px 0 0">
-          Conexão protegida. Seus dados vão direto para a Coordenação da Atenção Primária.</p>
-      </form>
+            <div class="privacidade" id="privacidade">
+              <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Tratamento dos seus dados pessoais — LGPD</h4>
+              <p>A Secretaria Municipal de Saúde de Itacarambi/MG, CNPJ 18.283.101/0001-82, é a <b>controladora</b> dos dados informados nesta ficha, nos termos da <b>Lei nº 13.709/2018 (Lei Geral de Proteção de Dados)</b>.</p>
+              <ul>
+                <li><b>Para que servem:</b> organizar a lista de espera do programa, localizar a sua equipe de Saúde da Família e o seu Agente Comunitário de Saúde, convocar você para os encontros e acompanhar o seu tratamento.</li>
+                <li><b>Base legal:</b> execução de política pública de saúde e tutela da saúde, por profissionais de saúde (art. 7º, III e art. 11, II, “b” e “f” da LGPD), somada ao seu consentimento.</li>
+                <li><b>Quem acessa:</b> apenas a Coordenação da Atenção Primária e os profissionais de saúde envolvidos no seu cuidado. Os dados <b>não são vendidos, cedidos nem divulgados</b> a terceiros.</li>
+                <li><b>Por quanto tempo:</b> enquanto durar o acompanhamento e pelos prazos exigidos à documentação em saúde.</li>
+              </ul>
+              <details>
+                <summary>Seus direitos como titular dos dados</summary>
+                <p style="margin-top:10px">Você pode, a qualquer momento e sem custo, pedir <b>confirmação</b> do tratamento, <b>acesso</b>, <b>correção</b>, <b>anonimização</b>, <b>eliminação</b> dos seus dados e <b>revogar este consentimento</b> (arts. 9º, 17 e 18 da LGPD). Basta procurar a Secretaria Municipal de Saúde, na Rua Alferes Propécio, 39 — Centro, Itacarambi/MG, ou escrever para <a href="mailto:programassaude.itacarambi@gmail.com">programassaude.itacarambi@gmail.com</a>. A revogação do consentimento interrompe a sua participação no grupo, mas não anula o que já foi feito antes legalmente.</p>
+              </details>
+            </div>
+
+            <label class="aceite" for="aceite" id="caixaAceite">
+              <input type="checkbox" id="aceite" required>
+              <span>Li e concordo com o tratamento dos meus dados pessoais e de saúde pela Secretaria Municipal de Saúde de Itacarambi, para participar do Programa Municipal de Controle do Tabagismo, conforme explicado acima (Lei nº 13.709/2018 — LGPD). <span class="ob">*</span></span>
+            </label>
+
+            <div class="armadilha"><label for="site">Não preencha</label><input id="site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+
+            <div class="navega">
+              <button type="button" class="btn btn-sec" data-ir="2">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Voltar</button>
+              <div class="dir"><button class="btn btn-pri btn-g" id="btnEnviar" type="submit">Enviar minha inscrição
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/></svg></button></div>
+            </div>
+          </div>
+
+          <div class="alerta" id="erro" role="alert">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" style="flex:0 0 auto"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            <span id="erroTxt"></span>
+          </div>
+          <p class="rodape-form">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Conexão protegida. Os dados vão direto para a Coordenação da Atenção Primária.
+          </p>
+        </form>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ====== lembrete ====== -->
-<section class="sec" style="background:#fff;border-top:1px solid var(--linha)">
-  <div class="wrap duo rev">
-    <figure class="foto" style="margin:0">
-      <img loading="lazy" src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=900&q=72" alt="Profissional de saúde conversando com paciente em consultório">
-    </figure>
-    <div>
-      <span class="olho">Importante</span>
-      <h2>Inscrever-se não é a mesma coisa que já estar no grupo</h2>
-      <p class="lead">Esta ficha coloca o seu nome na <b>lista de espera</b>. As turmas são formadas por ordem de inscrição e pela organização das equipes de Saúde da Família. Quando a sua turma abrir, a equipe entra em contato.</p>
-      <p class="lead">Enquanto isso, você pode procurar a sua Unidade Básica de Saúde e conversar com o seu Agente Comunitário de Saúde — ele já pode te orientar e reforçar o seu nome na lista.</p>
-    </div>
-  </div>
-</section>
-
+<!-- ============ rodapé institucional ============ -->
 <footer>
   <div class="wrap">
-    <div class="frodape">
+    <div class="colunas">
       <div>
-        <h4>Secretaria Municipal de Saúde</h4>
+        <div class="rod-marca">
+          <img src="img/brasao.png" alt="Brasão do Município de Itacarambi">
+          <span><b>Prefeitura Municipal de Itacarambi</b><small>Secretaria Municipal de Saúde</small></span>
+        </div>
         <p>Rua Alferes Propécio, 39 — Centro<br>Itacarambi/MG — CEP 39.470-000<br>CNPJ 18.283.101/0001-82<br>(38) 3613-1148</p>
-        <div class="marcas"><img src="img/sus.png" alt="SUS"><img src="img/saude-familia.png" alt="Saúde da Família" style="height:40px"></div>
+        <div class="selos">
+          <img src="img/sus.png" alt="SUS — Sistema Único de Saúde">
+          <img src="img/saude-familia.png" alt="Saúde da Família" style="height:40px">
+        </div>
       </div>
       <div>
-        <h4>Programa de Tabagismo</h4>
-        <p>Enfermeira Karem Diedra da Silva<br>
-        <a href="mailto:programassaude.itacarambi@gmail.com">programassaude.itacarambi@gmail.com</a></p>
-        <p>Coordenação da Atenção Primária à Saúde<br><a href="https://wa.me/5538991610117" target="_blank" rel="noopener">(38) 99161-0117</a></p>
+        <h4>Coordenação da Atenção Primária à Saúde</h4>
+        <p>Programa Municipal de Controle do Tabagismo<br>Responsável: Enfª Karem Diedra da Silva</p>
+        <p><a href="mailto:programassaude.itacarambi@gmail.com">programassaude.itacarambi@gmail.com</a></p>
+        <p><a href="https://wa.me/5538991610117" target="_blank" rel="noopener">(38) 99161-0117</a></p>
       </div>
       <div>
-        <h4>Proteção de dados</h4>
-        <p>Os dados desta ficha são tratados conforme a Lei nº 13.709/2018 (LGPD) e usados somente para o cuidado em saúde.</p>
-        <p>Para acessar, corrigir ou excluir seus dados, procure a Secretaria ou escreva para o e-mail do programa.</p>
+        <h4>Navegação e privacidade</h4>
+        <p><a href="#programa">O programa</a><br>
+           <a href="#tratamento">Tratamento e benefícios</a><br>
+           <a href="#como">Como funciona</a><br>
+           <a href="#inscricao">Fazer inscrição</a><br>
+           <a href="#privacidade">Política de privacidade (LGPD)</a></p>
+        <p style="font-size:13px;opacity:.85">Os dados desta ficha são tratados conforme a Lei nº 13.709/2018 e usados somente para o cuidado em saúde.</p>
       </div>
     </div>
-    <div class="creditos">
+    <div class="fim">
       <span>© 2026 Prefeitura Municipal de Itacarambi — Secretaria Municipal de Saúde</span>
-      <span>Atenção Primária à Saúde · Programa de Tabagismo</span>
+      <span>Atenção Primária à Saúde · Programa Municipal de Controle do Tabagismo</span>
     </div>
   </div>
 </footer>
@@ -500,17 +782,32 @@ footer .marcas img{height:34px;filter:brightness(0) invert(1);opacity:.82}
   "use strict";
   var API = "https://bgvwaamwgcathojxtjqf.supabase.co/functions/v1/tabagismo";
 
-  /* revelar ao rolar */
+  /* ---------- cabeçalho ---------- */
+  var topo = document.getElementById("topo"),
+      menu = document.getElementById("menu"),
+      hamb = document.getElementById("hamb");
+  function sombra(){ topo.classList.toggle("rolou", window.scrollY > 8); }
+  sombra(); window.addEventListener("scroll", sombra, {passive:true});
+  hamb.addEventListener("click", function(){
+    var ab = menu.classList.toggle("aberto");
+    hamb.setAttribute("aria-expanded", ab ? "true" : "false");
+    hamb.setAttribute("aria-label", ab ? "Fechar o menu" : "Abrir o menu");
+  });
+  menu.addEventListener("click", function(e){
+    if (e.target.tagName === "A"){ menu.classList.remove("aberto"); hamb.setAttribute("aria-expanded","false"); }
+  });
+
+  /* ---------- revelar ao rolar ---------- */
   if ("IntersectionObserver" in window){
     var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("vis"); io.unobserve(e.target); } });
-    },{threshold:.12});
+      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("vis"); io.unobserve(e.target); } });
+    },{threshold:.1});
     document.querySelectorAll(".rev").forEach(function(el){ io.observe(el); });
   } else {
     document.querySelectorAll(".rev").forEach(function(el){ el.classList.add("vis"); });
   }
 
-  /* máscara de telefone */
+  /* ---------- máscaras ---------- */
   var tel = document.getElementById("telefone");
   tel.addEventListener("input", function(){
     var d = tel.value.replace(/\D/g,"").slice(0,11), v = d;
@@ -525,15 +822,99 @@ footer .marcas img{height:34px;filter:brightness(0) invert(1);opacity:.82}
       return a + (b?" "+b:"") + (c?" "+c:"") + (e?" "+e:"");
     }).trim();
   });
+  var hoje = new Date().toISOString().slice(0,10);
+  document.getElementById("nascimento").max = hoje;
 
-  /* limite de data de nascimento = hoje */
-  document.getElementById("nascimento").max = new Date().toISOString().slice(0,10);
+  /* ---------- elementos ---------- */
+  var form   = document.getElementById("form"),
+      erro   = document.getElementById("erro"),
+      erroTx = document.getElementById("erroTxt"),
+      btn    = document.getElementById("btnEnviar"),
+      ok     = document.getElementById("ok"),
+      caixaAceite = document.getElementById("caixaAceite"),
+      etapas = [].slice.call(document.querySelectorAll(".etapa-form")),
+      pboxes = [].slice.call(document.querySelectorAll(".pbox")),
+      atual  = 1;
 
-  var form = document.getElementById("form"),
-      erro = document.getElementById("erro"),
-      btn  = document.getElementById("btnEnviar"),
-      ok   = document.getElementById("ok");
+  function campoDe(el){ return el.closest(".campo"); }
+  function marcaRuim(el, ruim){
+    var c = campoDe(el); if (!c) return;
+    c.classList.toggle("ruim", !!ruim);
+    c.classList.toggle("bom", !ruim && String(el.value).trim() !== "");
+    el.setAttribute("aria-invalid", ruim ? "true" : "false");
+  }
+  function limpaErro(){ erro.classList.remove("on"); }
+  function mostraErro(msg, el){
+    erroTx.textContent = msg;
+    erro.classList.add("on");
+    if (el){ marcaRuim(el, true); try{ el.focus({preventScroll:true}); }catch(_e){ el.focus(); } }
+    erro.scrollIntoView({block:"center", behavior:"smooth"});
+  }
 
+  /* validação por etapa — as mesmas regras de antes */
+  function valida(n){
+    limpaErro();
+    if (n === 1){
+      var nome = document.getElementById("nome"),
+          nasc = document.getElementById("nascimento"),
+          end  = document.getElementById("endereco");
+      var vNome = nome.value.trim().replace(/\s+/g," ");
+      if (vNome.length < 5 || vNome.indexOf(" ") < 0){ mostraErro("Informe o seu nome completo (nome e sobrenome).", nome); return false; }
+      marcaRuim(nome, false);
+      if (!nasc.value){ mostraErro("Informe a sua data de nascimento.", nasc); return false; }
+      if (nasc.value > hoje){ mostraErro("A data de nascimento não pode ser no futuro.", nasc); return false; }
+      marcaRuim(nasc, false);
+      if (tel.value.replace(/\D/g,"").length < 10){ mostraErro("Informe o telefone com DDD — ex.: (38) 99999-9999.", tel); return false; }
+      marcaRuim(tel, false);
+      if (!end.value.trim()){ mostraErro("Informe o seu endereço.", end); return false; }
+      marcaRuim(end, false);
+      return true;
+    }
+    if (n === 3){
+      var ac = document.getElementById("aceite");
+      if (!ac.checked){
+        caixaAceite.classList.add("ruim");
+        mostraErro("Para concluir a inscrição é preciso concordar com o tratamento dos seus dados (LGPD).");
+        try{ ac.focus({preventScroll:true}); }catch(_e){}
+        return false;
+      }
+      caixaAceite.classList.remove("ruim");
+      return true;
+    }
+    return true; /* etapa 2 não tem campo obrigatório */
+  }
+
+  function vai(n){
+    /* para avançar, valida as etapas anteriores; para voltar, livre */
+    if (n > atual){ for (var k = atual; k < n; k++){ if (!valida(k)){ return; } } }
+    atual = n;
+    etapas.forEach(function(e){ e.classList.toggle("on", Number(e.dataset.etapa) === n); });
+    pboxes.forEach(function(p){
+      var i = Number(p.dataset.p);
+      p.classList.toggle("ativo", i === n);
+      p.classList.toggle("feito", i < n);
+    });
+    limpaErro();
+    var caixa = document.querySelector(".caixa");
+    var y = caixa.getBoundingClientRect().top + window.scrollY - 96;
+    window.scrollTo({top: y, behavior:"smooth"});
+  }
+  document.querySelectorAll("[data-ir]").forEach(function(b){
+    b.addEventListener("click", function(){ vai(Number(b.dataset.ir)); });
+  });
+  pboxes.forEach(function(p){
+    p.addEventListener("click", function(){ vai(Number(p.dataset.p)); });
+    p.style.cursor = "pointer";
+  });
+  document.getElementById("aceite").addEventListener("change", function(){
+    if (this.checked){ caixaAceite.classList.remove("ruim"); limpaErro(); }
+  });
+  ["nome","nascimento","telefone","endereco"].forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener("input", function(){ if (campoDe(el).classList.contains("ruim")){ campoDe(el).classList.remove("ruim"); limpaErro(); } });
+  });
+
+  /* ---------- envio (inalterado) ---------- */
   function marcado(nome){
     var el = form.querySelector('input[name="'+nome+'"]:checked');
     return el ? el.value : "";
@@ -546,27 +927,16 @@ footer .marcas img{height:34px;filter:brightness(0) invert(1);opacity:.82}
     var v = document.getElementById(id).value.trim();
     return v === "" ? null : Number(v);
   }
-  function mostrarErro(msg){
-    erro.textContent = msg;
-    erro.classList.add("on");
-    erro.scrollIntoView({block:"center", behavior:"smooth"});
-  }
 
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
-    erro.classList.remove("on");
+    if (!valida(1)){ vai(1); return; }
+    if (!valida(3)){ return; }
 
     var nome = document.getElementById("nome").value.trim().replace(/\s+/g," ");
     var nascimento = document.getElementById("nascimento").value;
-    var fone = document.getElementById("telefone").value.replace(/\D/g,"");
+    var fone = tel.value.replace(/\D/g,"");
     var endereco = document.getElementById("endereco").value.trim();
-
-    if (nome.length < 5 || nome.indexOf(" ") < 0) return mostrarErro("Informe o seu nome completo (nome e sobrenome).");
-    if (!nascimento) return mostrarErro("Informe a sua data de nascimento.");
-    if (nascimento > new Date().toISOString().slice(0,10)) return mostrarErro("A data de nascimento não pode ser no futuro.");
-    if (fone.length < 10) return mostrarErro("Informe o telefone com DDD — ex.: (38) 99999-9999.");
-    if (!endereco) return mostrarErro("Informe o seu endereço.");
-    if (!document.getElementById("aceite").checked) return mostrarErro("Para concluir a inscrição é preciso concordar com o tratamento dos seus dados (LGPD).");
 
     var corpo = {
       acao: "inscrever",
@@ -592,6 +962,7 @@ footer .marcas img{height:34px;filter:brightness(0) invert(1);opacity:.82}
     };
 
     btn.disabled = true;
+    var rotulo = btn.innerHTML;
     btn.textContent = "Enviando…";
 
     fetch(API, {
@@ -602,18 +973,21 @@ footer .marcas img{height:34px;filter:brightness(0) invert(1);opacity:.82}
       return r.json().then(function(j){ return {status:r.status, body:j}; });
     }).then(function(res){
       btn.disabled = false;
-      btn.textContent = "Enviar minha inscrição";
+      btn.innerHTML = rotulo;
       if (!res.body || !res.body.ok) {
-        return mostrarErro((res.body && res.body.erro) || "Não foi possível enviar agora. Tente novamente em alguns instantes.");
+        mostraErro((res.body && res.body.erro) || "Não foi possível enviar agora. Tente novamente em alguns instantes.");
+        return;
       }
       document.getElementById("protocolo").textContent = res.body.protocolo || "—";
       form.style.display = "none";
+      document.getElementById("passos").style.display = "none";
       ok.classList.add("on");
-      ok.scrollIntoView({block:"center", behavior:"smooth"});
+      var caixa = document.querySelector(".caixa");
+      window.scrollTo({top: caixa.getBoundingClientRect().top + window.scrollY - 96, behavior:"smooth"});
     }).catch(function(){
       btn.disabled = false;
-      btn.textContent = "Enviar minha inscrição";
-      mostrarErro("Sem conexão com a internet. Verifique a rede e tente de novo.");
+      btn.innerHTML = rotulo;
+      mostraErro("Sem conexão com a internet. Verifique a rede e tente de novo.");
     });
   });
 
@@ -621,8 +995,11 @@ footer .marcas img{height:34px;filter:brightness(0) invert(1);opacity:.82}
     ev.preventDefault();
     form.reset();
     form.style.display = "";
+    document.getElementById("passos").style.display = "";
     ok.classList.remove("on");
-    document.getElementById("inscricao").scrollIntoView({behavior:"smooth"});
+    document.querySelectorAll(".campo").forEach(function(c){ c.classList.remove("ruim","bom"); });
+    caixaAceite.classList.remove("ruim");
+    vai(1);
   });
 })();
 </script>

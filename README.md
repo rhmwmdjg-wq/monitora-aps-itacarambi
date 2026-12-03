@@ -16,6 +16,9 @@ Três tipos de acesso, todos pelo mesmo link, cada um com o próprio e-mail:
 | `equipe` | Indicadores, relatórios e monitoramento **da própria equipe**. |
 | `tabagismo` | **Apenas a aba Grupo de Tabagismo** — lista de espera, turmas e resumo. |
 
+> O papel `tabagismo` exige o script `supabase/sql/2026-12-03-acesso-tabagismo.sql`, que amplia o
+> CHECK de `usuarios_autorizados.papel` (já aplicado em 03/12/2026).
+
 O acesso `tabagismo` não baixa a base da Coordenação: o perfil nem tenta, e as policies de
 `storage.objects` (`is_admin()` / `equipe_do_usuario()`) recusariam de qualquer forma. Dentro do
 módulo, `pode_editar` decide entre **somente consulta** e **acompanhar e organizar** (situação,

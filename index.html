@@ -415,7 +415,7 @@ function aplicarMarcacao(r){const v=(r.valor==null)?'':String(r.valor);
   if(nv)Object.assign(nv,ch);else{S.pEdit=S.pEdit||{};S.pEdit[cod]={...(S.pEdit[cod]||{}),...ch}}
   return true}
  return false}
-function limparCaches(){_aeM=new Map();_aeK='';_aeRS=null;_aeRSk='';_dumA=null;_dumAk='';_gstC=null;_gstK='';_taC=null;_taK='';_apc=null;_apk=-1;_ppl=null;_pplk=-1;_vitaC=null;_ntC=null;_ntK=''}
+function limparCaches(){_aeM=new Map();_aeRS=null;_dumA=null;_dumAk='';_gstC=null;_gstK='';_taC=null;_taK='';_apc=null;_apk=-1;_ppl=null;_pplk=-1;_vitaC=null;_ntC=null;_ntK=''}
 async function eqFilaGet(){return (await KV.get('__eqFila'))||[]}
 async function eqMarcar(tipo,chave,valor,descricao){
  if(!podeEditarEq())return;_eqOk=true;
@@ -832,7 +832,7 @@ function modalPlanilhaACS(){
 
 /* ===================== Base de dados em memória ===================== */
 const DB={eq:[],eqById:{},fam:new Map(),pes:new Map(),byCPF:new Map(),byCNS:new Map(),byDOB:new Map(),members:new Map(),ma:{}};
-function buildDB(){
+function buildDB(){_aeM=new Map();_aeRS=null;
   DB.eq=BASE.eq.map(e=>{const c=S.eqCfg[e.id]||{};return{...e,ine:c.ine??e.ine,cnes:c.cnes??e.cnes,prof:c.prof||null}});
   DB.eqById=Object.fromEntries(DB.eq.map(e=>[e.id,e]));
   DB.ma={};for(const e of DB.eq)for(const[c,ac,an]of e.mas)DB.ma[e.id+'-'+c]={eq:e.id,ma:c,acsCod:ac,acs:an};
@@ -950,23 +950,20 @@ function guessINE(imp){ // sugere a equipe pela maioria dos CPFs encontrados
    item como realizado e corrige a pontuação, marcando com "eSUS" para deixar
    claro que o visto NAO veio da lista oficial do ministério. */
 const AUTO_ESUS=()=>S.autoEsus!==false;
-let _aeM=new Map(),_aeK='';
-function _aeKey(){const cfg=S.dumCfg||{};
- return todosAtends().length+'|'+(S.procedimentos||[]).length+'|'+(S.visits||[]).length+'|'+(S.pNew||[]).length
-  +'|'+JSON.stringify(S.pEdit||{}).length+'|'+JSON.stringify(cfg).length+'|'+(AUTO_ESUS()?1:0)+'|'+DB.pes.size}
+let _aeM=new Map(),_aeOn=null;
 /* So a competencia mais recente de cada indicador recebe a confirmacao
    automatica: as competencias antigas continuam mostrando exatamente o que o
    ministerio enviou, para a serie historica nao mudar sozinha. */
-let _aeRS=null,_aeRSk='';
-function _aeRowSet(){const k=S.imports.length+'|'+S.imports.map(i=>i.cod+i.comp).join(',');
- if(_aeRS&&_aeRSk===k)return _aeRS;
+let _aeRS=null;
+function _aeRowSet(){if(_aeRS)return _aeRS;
  const best={};for(const i of S.imports){if(!best[i.cod]||String(i.comp)>String(best[i.cod]))best[i.cod]=i.comp}
  const st=new Set();for(const i of S.imports){if(i.comp===best[i.cod])for(const r of (i.rows||[]))st.add(r)}
- _aeRSk=k;_aeRS=st;return st}
+ _aeRS=st;return st}
 function esusAuto(cod,r,k){
- if(!AUTO_ESUS())return false;
+ const on=AUTO_ESUS();
+ if(_aeOn!==on){_aeOn=on;_aeM=new Map()}
+ if(!on)return false;
  if(!_aeRowSet().has(r))return false;
- const kk=_aeKey();if(_aeK!==kk){_aeK=kk;_aeM=new Map()}
  const id=rowKey(r)+'|'+cod+'|'+k;
  if(_aeM.has(id))return _aeM.get(id);
  let v=false;

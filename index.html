@@ -916,7 +916,7 @@ const IND={
  C1:{cod:'C1',nome:'Mais Acesso à APS',curto:'Mais Acesso',rx:/mais acesso/i,tipo:'acesso',
    desc:'% de atendimentos por demanda programada em relação ao total de atendimentos (programada + espontânea).',
    bp:{NM:[0,'Teve atendimento por demanda programada (consulta agendada, cuidado continuado)']},
-   nota:'O SIAPS conta atendimentos; a lista nominal mostra pessoas. O valor ao lado é uma estimativa por pessoa (pessoas com demanda programada ÷ pessoas atendidas); o cálculo por atendimento, igual ao da nota metodológica, aparece no painel \u201cC1 por atendimento\u201d.'},
+   nota:'O resultado exibido é o cálculo oficial da nota metodológica, por atendimento, no quadrimestre atual (demanda programada ÷ total de atendimentos). A lista nominal do SIAPS mostra pessoas e serve para a busca ativa.'},
  C2:{cod:'C2',nome:'Cuidado no desenvolvimento infantil',curto:'Desenv. Infantil',rx:/desenvolvimento infantil/i,tipo:'bp',
    bp:{A:[20,'1ª consulta presencial (médico/enfermeiro) até o 30º dia de vida'],B:[20,'≥ 9 consultas (médico/enfermeiro) até 2 anos'],C:[20,'≥ 9 registros simultâneos de peso e altura até 2 anos'],D:[20,'2 visitas do ACS: 1ª até 30 dias e 2ª até 6 meses de vida'],E:[20,'Vacinas (penta, pólio, tríplice viral, pneumo) com todas as doses']},
    extra:['COM 2 ANOS','ATE 2 ANOS']},
@@ -1052,8 +1052,7 @@ function c1PorAtendimento(comp,eqId){const r=quadriRange(comp);let ine=null;
 function c1AtendHTML(comp,eqId){const r=c1PorAtendimento(comp,eqId);
  const br=d=>d.split('-').reverse().join('/');
  return `<div class="card" style="box-shadow:none;margin-top:12px"><h3>C1 por atendimento &middot; produ&ccedil;&atilde;o e-SUS</h3>
-  <div class="grid g3">
-   <div class="card kpi" style="box-shadow:none"><span class="l">Resultado por atendimento</span><span class="v">${r.valor==null?'—':f1(r.valor)+'%'}</span><span>${clsHTML(r.valor,'C1')}</span></div>
+  <div class="grid g2">
    <div class="card kpi" style="box-shadow:none"><span class="l">Demanda programada</span><span class="v">${fmt(r.num)}</span><span class="s">agendada programada / cuidado continuado / agendada</span></div>
    <div class="card kpi" style="box-shadow:none"><span class="l">Total de atendimentos</span><span class="v">${fmt(r.den)}</span><span class="s">programada + espont&acirc;nea</span></div></div>
   <div class="mini" style="margin-top:8px">C&aacute;lculo da nota metodol&oacute;gica C1: atendimentos de demanda programada &divide; total de atendimentos, nas fichas de atendimento individual importadas. Quadrimestre ${br(r.ini)} a ${br(r.fim)}.${r.den?'':' Importe os lotes de atendimento individual do per&iacute;odo para ver este c&aacute;lculo.'}</div></div>`}
@@ -1531,13 +1530,13 @@ function sobreHTML(cod){const d=IND[cod];const f=cod==='C1'?FAIXAS.C1:FAIXAS.def
    <div class="mini" style="margin-bottom:4px"><b>Boas práticas avaliadas:</b></div>
    <div class="small">${Object.entries(d.bp).map(([k,[pt,t]])=>`<div style="padding:3px 0">• ${esc(t)}${pt?` — <b>${pt} pts</b>`:''}</div>`).join('')}</div>
    <div class="mini" style="margin-top:8px"><b>Classificação:</b> ${f}</div></div>`}
-function tResumo(b,rows){const s=UI.ind,d=IND[s.cod];const R=computeInd(s.cod,rows);const E=enrich(rows);const loc=E.filter(x=>x.p).length;
+function tResumo(b,rows){const s=UI.ind,d=IND[s.cod];const R=computeInd(s.cod,rows);const C1A=s.cod==='C1'?c1PorAtendimento(s.comp,s.eq):null;const E=enrich(rows);const loc=E.filter(x=>x.p).length;
   const bpk=Object.keys(d.bp);
   const byMa={};for(const x of E){if(!x.e.dn)continue;const k=x.p?(x.eq+'-'+x.ma):'__';(byMa[k]=byMa[k]||[]).push(x)}
   const maRows=Object.entries(byMa).sort().map(([k,xs])=>{const v=d.tipo==='c7'?computeInd(s.cod,xs.map(x=>x.r)).valor:(d.tipo==='acesso'?pct(xs.filter(x=>x.e.ok.includes('NM')).length,xs.length):xs.reduce((a,x)=>a+x.e.score,0)/xs.length);const pend=xs.filter(x=>x.e.pend.length).length;const info=DB.ma[k];return{k,info,n:xs.length,v,pend}});
   const hist=[0,0,0,0,0];for(const x of E)if(x.e.dn&&d.tipo!=='acesso'){const sc=x.e.max?x.e.score/x.e.max*100:0;hist[sc===100?4:sc>75?3:sc>50?2:sc>25?1:0]++}
   b.innerHTML=`<div class="grid g4">
-    <div class="card kpi" style="box-shadow:none"><span class="l">Resultado do indicador</span><span class="v">${R.valor==null?'—':f1(R.valor)}${d.tipo==='acesso'?'%':''}</span><span>${clsHTML(R.valor,s.cod)}</span></div>
+    <div class="card kpi" style="box-shadow:none"><span class="l">Resultado do indicador</span><span class="v">${C1A?(C1A.valor==null?'—':f1(C1A.valor)+'%'):(R.valor==null?'—':f1(R.valor)+(d.tipo==='acesso'?'%':''))}</span><span>${clsHTML(C1A?C1A.valor:R.valor,s.cod)}</span>${C1A?`<span class="s">quadrimestre ${C1A.ini.split('-').reverse().join('/')} a ${C1A.fim.split('-').reverse().join('/')}</span>`:''}</div>
     <div class="card kpi" style="box-shadow:none"><span class="l">Pessoas no denominador</span><span class="v">${fmt(R.den)}</span><span class="s">${fmt(R.total)} linhas na lista nominal</span></div>
     <div class="card kpi" style="box-shadow:none"><span class="l">Localizadas no cadastro</span><span class="v">${f1(pct(loc,R.total))}%</span><span class="s">${fmt(loc)} de ${fmt(R.total)} · ${fmt(R.total-loc)} não localizadas</span></div>
     <div class="card kpi" style="box-shadow:none"><span class="l">Com alguma pendência</span><span class="v">${fmt(E.filter(x=>x.e.dn&&x.e.pend.length).length)}</span><span class="s">para busca ativa</span></div></div>

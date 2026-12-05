@@ -1033,11 +1033,11 @@ function doneInfo(cod,r,k){const d=IND[cod];const sk=(d.tipo==='c7'&&k!=='NM')?'
 /* C1 pela nota metodologica: atendimentos de demanda programada / total de atendimentos.
    O calculo por pessoa (lista nominal do SIAPS) segue sendo exibido ao lado. */
 const TP_ATEND_C1=['1','2','4','5','6'];
-function quadriRange(comp){let y,m;
- if(/^\d{4}-\d{2}$/.test(comp||'')){const t=String(comp).split('-');y=+t[0];m=+t[1]}
- else{y=TODAY.getFullYear();m=TODAY.getMonth()+1}
+/* Quadrimestre oficial corrente (jan-abr, mai-ago, set-dez) pela data de hoje. */
+function quadriRange(){const y=TODAY.getFullYear(),m=TODAY.getMonth()+1;
+ const ini=Math.floor((m-1)/4)*4+1;
  const iso=d=>d.toISOString().slice(0,10);
- return{ini:iso(new Date(Date.UTC(y,m-4,1))),fim:iso(new Date(Date.UTC(y,m,0)))}}
+ return{ini:iso(new Date(Date.UTC(y,ini-1,1))),fim:iso(new Date(Date.UTC(y,ini+3,0)))}}
 function c1PorAtendimento(comp,eqId){const r=quadriRange(comp);let ine=null;
  if(eqId&&eqId!=='ALL'){const e=DB.eqById[eqId];
   if(e&&e.ine)ine=onlyDig(e.ine);

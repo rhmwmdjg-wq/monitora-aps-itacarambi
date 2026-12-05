@@ -387,7 +387,7 @@ const KV={db:null,
  set(k,v){return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ok()}catch(e){ok()}})},
  clear(){return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').clear();t.oncomplete=()=>ok()}catch(e){ok()}})}};
 /* Estado persistido */
-const S={dumCfg:{soMedicoEquipe:true,ignorarProf:['705102306009540','702608274362042','700202485963722'],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true},pEdit:{},pNew:[],fEdit:{},fNew:[],eqCfg:{},links:{},imports:[],log:[],seq:1,lastBackup:'',visits:[],visitsLog:[],eSusLog:[],mkEdit:{},atends:[],atendsOdonto:[],atendsLog:[],profNomes:{},coletivas:[],coletivasLog:[],consumo:[],consumoLog:[],procedimentos:[],procedimentosLog:[],vitaMk:{},vitaDoses:[],vitaLog:[],cadLog:[],notifFeito:{},notifAviso:{},autoEsus:true};
+const S={dumCfg:{soMedicoEquipe:true,ignorarProf:['705102306009540','702608274362042','700202485963722'],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true},pEdit:{},pNew:[],fEdit:{},fNew:[],eqCfg:{},links:{},unif:{},unifIgn:{},imports:[],log:[],seq:1,lastBackup:'',visits:[],visitsLog:[],eSusLog:[],mkEdit:{},atends:[],atendsOdonto:[],atendsLog:[],profNomes:{},coletivas:[],coletivasLog:[],consumo:[],consumoLog:[],procedimentos:[],procedimentosLog:[],vitaMk:{},vitaDoses:[],vitaLog:[],cadLog:[],notifFeito:{},notifAviso:{},autoEsus:true};
 const SKEYS=Object.keys(S);
 /* ===================== Acesso por equipe (painel somente consulta) ===================== */
 const PERFIL={papel:'admin',equipe:'',edita:false};
@@ -891,6 +891,17 @@ function buildDB(){_aeM=new Map();_aeRS=null;_tabIdx=null;
   for(const r of BASE.p){const[cod,nome,nasc,cns,cpf,chefe,fam,trunc]=r;DB.pes.set(cod,{cod,nome,nasc,cns,cpf,chefe:!!chefe,fam,trunc:!!trunc,sexo:'',tel:'',situacao:'Ativo',obs:'',orig:true})}
   for(const p of S.pNew)DB.pes.set(p.cod,{...p});
   for(const[cod,ed]of Object.entries(S.pEdit)){const p=DB.pes.get(cod);if(p)Object.assign(p,ed,{editado:true})}
+  /* Cadastros unificados: o registro absorvido sai do DB e seus
+     identificadores passam a apontar para o principal (ver reindex). */
+  DB.unifDe={};
+  for(const[sec,pri]of Object.entries(S.unif||{})){
+    if(sec===pri)continue;const ps=DB.pes.get(sec),pp=DB.pes.get(unifAlvo(pri));
+    if(!ps||!pp||ps===pp)continue;
+    if(!pp.cpf&&ps.cpf)pp.cpf=ps.cpf;
+    if(!pp.cns&&ps.cns)pp.cns=ps.cns;
+    (pp.alias=pp.alias||[]).push({cod:ps.cod,nome:ps.nome,cpf:ps.cpf,cns:ps.cns});
+    (DB.unifDe[pp.cod]=DB.unifDe[pp.cod]||[]).push(ps);
+    DB.pes.delete(sec)}
   reindex();
   aplicarDumAuto();
 }
@@ -901,6 +912,9 @@ function reindex(){
     if(p.nasc){if(!DB.byDOB.has(p.nasc))DB.byDOB.set(p.nasc,[]);DB.byDOB.get(p.nasc).push(p)}
     if(!DB.members.has(p.fam))DB.members.set(p.fam,[]);DB.members.get(p.fam).push(p);
   }
+  for(const p of DB.pes.values()){for(const a of (p.alias||[])){
+    if(a.cpf&&!DB.byCPF.has(a.cpf))DB.byCPF.set(a.cpf,p);
+    if(a.cns&&!DB.byCNS.has(a.cns))DB.byCNS.set(a.cns,p)}}
   for(const f of DB.fam.values()){const m=DB.members.get(f.cod)||[];f.qtd=m.filter(p=>p.situacao==='Ativo').length}
 }
 const famOf=p=>{const f=DB.fam.get(p&&p.fam)||{};
@@ -1068,7 +1082,26 @@ function computeInd(cod,rows){
 function rowsFor(cod,comp,eqId){
   const out=[];for(const imp of S.imports){if(imp.cod!==cod||imp.comp!==comp)continue;
     for(const r of imp.rows){const e=eqByINE(r.ine);const eid=e?e.id:'__INE_'+r.ine;if(!eqId||eqId==='ALL'||eqId===eid)out.push(r)}}
-  return out}
+  return dedupRows(out,cod)}
+/* O SIAPS as vezes manda duas linhas da mesma pessoa, uma pelo CPF e outra
+   pelo CNS. Vira uma linha so, somando as boas praticas das duas. */
+function dedupRows(rows,cod){
+  const g=new Map(),ord=[];
+  for(const r of rows){const m=matchRow(r);const k=m.p?'P'+m.p.cod:'R'+rowKey(r)+'|'+r.ine;
+    if(!g.has(k)){g.set(k,[]);ord.push(k)}g.get(k).push(r)}
+  return ord.map(k=>{const xs=g.get(k);if(xs.length<2)return xs[0];
+    const cpfs=new Set(xs.map(x=>x.cpf).filter(Boolean)),cnss=new Set(xs.map(x=>x.cns).filter(Boolean));
+    if(cpfs.size>1&&cnss.size>1)return xs[0];
+    const pri=xs.find(x=>x.cpf)||xs[0];
+    const keys=new Set(['DN','NM']);
+    for(const x of xs)for(const kk in (x.mk||{}))keys.add(kk);
+    if(IND[cod])for(const kk of Object.keys(IND[cod].bp)){keys.add(kk);keys.add('NM.'+kk);keys.add('DN.'+kk)}
+    const mk={};
+    for(const x of xs){const rk=rowKey(x);
+      for(const kk of keys){if(mk[kk])continue;
+        const o=S.mkEdit&&S.mkEdit[rk+'|'+cod+'|'+kk];
+        if(o===1||(o===undefined&&x.mk&&x.mk[kk]))mk[kk]=true}}
+    return{...pri,mk,_unif:xs.length}})}
 function compsOf(cod){return[...new Set(S.imports.filter(i=>i.cod===cod).map(i=>i.comp))].sort()}
 function allComps(){return[...new Set(S.imports.map(i=>i.comp))].sort()}
 
@@ -1076,14 +1109,14 @@ function allComps(){return[...new Set(S.imports.map(i=>i.comp))].sort()}
 /* ===================== Navegação ===================== */
 const NAV=[
  {t:'Acompanhar',items:[['home','O que fazer agora','todo'],['ind','Indicadores','target'],['rel','Relatórios','doc'],['notif','Notificação compulsória','alert'],['tabag','Grupo de Tabagismo','tabag'],['ia','Assistente IA','spark']]},
- {t:'Dados',items:[['imp','Importar dados','upload'],['acs','Visitas dos ACS','house'],['atend','Atendimentos e-SUS / Procedimentos','steth'],['vita','Vitamina A','vita'],['coletiva','Atividade Coletiva','group'],['consumo','Consumo Alimentar','apple'],['esus','Cadastros e-SUS','clip'],['cadastro','Famílias e pessoas','family'],['equipes','Equipes e profissionais','team']]},
+ {t:'Dados',items:[['imp','Importar dados','upload'],['acs','Visitas dos ACS','house'],['atend','Atendimentos e-SUS / Procedimentos','steth'],['vita','Vitamina A','vita'],['coletiva','Atividade Coletiva','group'],['consumo','Consumo Alimentar','apple'],['esus','Cadastros e-SUS','clip'],['cadastro','Famílias e pessoas','family'],['unif','Unificar cadastros','users'],['equipes','Equipes e profissionais','team']]},
  {t:'Sistema',items:[['acessos','Acessos das equipes','key'],['config','Dados e backup','db']]}
 ];
 const UI={view:'home',comp:'',notif:{de:'',ate:'',sit:'PEND',prazo:'ALL',ag:'ALL',eq:'ALL',prof:'ALL',q:'',rep:'lista'},imp:{tab:'siaps'},cad:{eq:'',ma:'',q:'',faixa:'',flag:'',page:0,modo:'pessoas',hq:''},ind:{cod:'C5',comp:'',eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''},rel:{tipo:'gestao',cod:'C5',comp:'',eq:'ALL',pq:'',quadri:'',vdias:''},acs:{de:'',ate:'',ine:'ALL',prof:'ALL',ma:'ALL',desfecho:'ALL',q:'',rep:'resumo',mes:'ALL',cat:'ALL'},atend:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',q:'',rep:'resumo',pont:'ALL',cod:'',raca:'ALL'},coletiva:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',tema:'ALL',q:'',rep:'resumo'},consumo:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',q:'',rep:'resumo'},tabag:{tab:'lista',sit:'ALL',eq:'ALL',gr:'ALL',q:''},vita:{rep:'busca',ref:'',eq:'ALL',ma:'ALL',faixa:'ALL',sit:'DEVE',atraso:'',q:'',tel:'ALL',bk:'ALL',vis:'ALL',page:0,crianca:'',gr:'acs',rano:'',foco:'',gano:'',projIni:'',margem:'10',aeq:'',ama:''}};
 function nav(){$('#nav').innerHTML=NAV.map(g=>`<div class="navgroup">${g.t}</div>`+g.items.filter(([k])=>!(isEquipe()&&k==='tabag')).map(([k,t,i])=>`<button class="nav ${UI.view===k?'on':''}" data-v="${k}">${ico(i)}<span>${t}</span></button>`).join('')).join('');
   $$('#nav .nav').forEach(b=>b.onclick=()=>{UI.view=b.dataset.v;render();closeSide()})}
 function closeSide(){$('#side').classList.remove('open');$('#ovl').classList.remove('on')}
-function render(){if(isTabag())UI.view='tabag';if(isEquipe()&&!['home','ind','rel','acs','atend','vita','notif'].includes(UI.view))UI.view='home';nav();const m=$('main');m.innerHTML='';({home:vHome,ia:vIA,notif:vNotif,tabag:vTabag,ind:vInd,rel:vRel,imp:vImp,acs:vACS,atend:vATEND,vita:vVita,coletiva:vColetiva,consumo:vConsumo,esus:vESUS,cadastro:vCadastro,equipes:vEquipes,config:vConfig,acessos:vAcessos})[UI.view](m);window.scrollTo(0,0);compBar();stkQueue()}
+function render(){if(isTabag())UI.view='tabag';if(isEquipe()&&!['home','ind','rel','acs','atend','vita','notif'].includes(UI.view))UI.view='home';nav();const m=$('main');m.innerHTML='';({home:vHome,ia:vIA,notif:vNotif,tabag:vTabag,ind:vInd,rel:vRel,imp:vImp,acs:vACS,atend:vATEND,vita:vVita,coletiva:vColetiva,consumo:vConsumo,esus:vESUS,cadastro:vCadastro,unif:vUnif,equipes:vEquipes,config:vConfig,acessos:vAcessos})[UI.view](m);window.scrollTo(0,0);compBar();stkQueue()}
 function head(t,sub,actions=''){return `<div class="top"><div><h1>${t}</h1><p>${sub}</p></div><div class="bar noprint">${actions}</div></div>`}
 function ativos(){return[...DB.pes.values()].filter(p=>p.situacao==='Ativo')}
 const eqName=id=>DB.eqById[id]?DB.eqById[id].nome:('INE '+id);
@@ -1346,6 +1379,83 @@ async function aplicarCondicoes(){const cont={hiper:0,dia:0,gest:0};const alvo={
  if(!confirm(`Nas listas do SIAPS identifiquei:\n\n• ${cont.hiper} hipertenso(s)\n• ${cont.dia} diabético(s)\n• ${cont.gest} gestante(s)\n\nGravar essas marcações no cadastro individual de cada pessoa?`))return;
  let n=0;for(const x of uniq.values()){const p=x.p;if(p[x.campo])continue;if(p.orig)S.pEdit[p.cod]={...(S.pEdit[p.cod]||{}),[x.campo]:true};else{const np=S.pNew.find(z=>z.cod===p.cod);if(np)np[x.campo]=true}n++}
  await save('pEdit','pNew');logAction('Condições de saúde aplicadas ao cadastro',`hipertensos=${cont.hiper} diabéticos=${cont.dia} gestantes=${cont.gest}`);buildDB();toast(`${n} cadastro(s) atualizado(s) ✓`);refreshSoft()}
+/* ---------- Unificar cadastros ----------
+   A mesma pessoa registrada duas vezes: no cadastro das familias (dois
+   registros) ou na lista nominal do SIAPS (uma linha pelo CPF e outra pelo
+   CNS, vindas de prontuarios duplicados no PEC). Sem unificar, ela conta em
+   dobro no denominador e as boas praticas ficam divididas entre os dois. */
+function unifNorm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim()}
+function unifAlvo(cod){let c=cod,g=0;while(S.unif&&S.unif[c]&&g++<6)c=S.unif[c];return c}
+function unifParesCadastro(){
+ const g={},out=[];
+ for(const p of DB.pes.values()){if(!p.nome||!p.nasc)continue;const t=unifNorm(p.nome).split(' ');if(t.length<2)continue;
+  const k=t[0]+'|'+t[t.length-1]+'|'+p.nasc;(g[k]=g[k]||[]).push(p)}
+ for(const v of Object.values(g)){if(v.length<2)continue;
+  for(let i=1;i<v.length;i++){const a=v[0],b=v[i];
+   if(a.cpf&&b.cpf&&a.cpf!==b.cpf&&a.cns&&b.cns&&a.cns!==b.cns)continue;
+   const ch=[a.cod,b.cod].sort().join('>');
+   if(S.unifIgn&&S.unifIgn[ch])continue;
+   out.push({ch,a,b,exato:unifNorm(a.nome)===unifNorm(b.nome)})}}
+ return out.sort((x,y)=>(y.exato?1:0)-(x.exato?1:0))}
+function unifLinhasDup(){
+ const out=[];
+ for(const imp of S.imports){const g=new Map();
+  for(const r of imp.rows){const m=matchRow(r);if(!m.p)continue;const k=m.p.cod;
+   if(!g.has(k))g.set(k,[]);g.get(k).push(r)}
+  for(const[k,xs]of g){if(xs.length<2)continue;
+   out.push({cod:imp.cod,comp:imp.comp,pessoa:DB.pes.get(k),
+    ids:xs.map(x=>x.cpf?('CPF '+x.cpf):(x.cns?('CNS '+x.cns):'sem identificador'))})}}
+ return out.sort((a,b)=>(a.comp<b.comp?1:-1))}
+function unifCard(p,outro){const f=famOf(p);
+ return `<div class="card" style="box-shadow:none;background:#fafbfa">
+  <div><b>${esc(p.nome)}</b></div>
+  <div class="mini">C&oacute;digo ${esc(p.cod)}${String(p.cod).indexOf('N')===0?' &middot; criado no sistema':' &middot; do relat&oacute;rio'} &middot; ${brDate(p.nasc)}</div>
+  <div class="mini">CPF ${p.cpf?esc(p.cpf):'<i>sem</i>'} &middot; CNS ${p.cns?esc(p.cns):'<i>sem</i>'}</div>
+  <div class="mini">${f.eq?eqChip(f.eq)+' MA '+esc(f.ma||''):'<i>sem equipe</i>'} &middot; ${esc(endereco(f)||'sem endere&ccedil;o')}</div>
+  <div class="mini">Situa&ccedil;&atilde;o: ${esc(p.situacao||'')}</div>
+  <button class="btn sm pri" style="margin-top:8px" data-uni="${esc(outro)}|${esc(p.cod)}">Manter este e unificar</button></div>`}
+function vUnif(m){
+ const pares=unifParesCadastro(),lin=unifLinhasDup();
+ const feitos=Object.entries(S.unif||{}).filter(([s,p])=>DB.pes.has(p));
+ m.innerHTML=`<h1>Unificar cadastros</h1>
+ <p class="small" style="margin:0 0 14px">A mesma pessoa registrada duas vezes conta em dobro no denominador dos indicadores, e as boas pr&aacute;ticas dela ficam divididas entre os dois registros. Aqui voc&ecirc; junta os dois num s&oacute;.</p>
+ <div class="grid g3">
+  <div class="card kpi" style="box-shadow:none"><span class="l">Poss&iacute;veis duplicidades no cadastro</span><span class="v">${pares.length}</span><span class="s">aguardando sua decis&atilde;o</span></div>
+  <div class="card kpi" style="box-shadow:none"><span class="l">Linhas repetidas nas listas</span><span class="v">${lin.length}</span><span class="s">j&aacute; somadas automaticamente</span></div>
+  <div class="card kpi" style="box-shadow:none"><span class="l">Unificados por voc&ecirc;</span><span class="v">${feitos.length}</span><span class="s">no cadastro</span></div></div>
+
+ <div class="card" style="margin-top:16px"><h3>Cadastro das fam&iacute;lias</h3>
+  <div class="mini" style="margin-bottom:10px">Mesmo primeiro e &uacute;ltimo nome e mesma data de nascimento. Escolha qual registro fica como principal &mdash; o outro deixa de aparecer, e o CPF/CNS dele passa a apontar para o principal.</div>
+  ${pares.length?pares.map(x=>`<div style="border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px">
+    <div class="split"><span class="small"><b>${esc(x.a.nome)}</b> &middot; ${brDate(x.a.nasc)} ${x.exato?'':'<span class="mini">(nome grafado diferente)</span>'}</span>
+     <button class="btn sm" data-ign="${esc(x.ch)}">N&atilde;o &eacute; a mesma pessoa</button></div>
+    <div class="grid g2" style="margin-top:8px">${unifCard(x.a,x.b.cod)}${unifCard(x.b,x.a.cod)}</div></div>`).join('')
+   :'<div class="mini">Nenhuma duplicidade pendente no cadastro.</div>'}</div>
+
+ <div class="card" style="margin-top:16px"><h3>Listas nominais do SIAPS</h3>
+  <div class="mini" style="margin-bottom:10px">O SIAPS as vezes manda duas linhas da mesma pessoa &mdash; uma identificada pelo CPF e outra pelo CNS. O sistema j&aacute; junta as duas numa s&oacute; e soma as boas pr&aacute;ticas das duas. Resolver o prontu&aacute;rio duplicado no PEC faz a duplicata sumir na pr&oacute;xima lista.</div>
+  ${lin.length?`<div class="tw"><table><thead><tr><th>Pessoa</th><th>Equipe</th><th>Indicador</th><th>Compet&ecirc;ncia</th><th>Linhas na lista</th></tr></thead><tbody>
+   ${lin.map(x=>{const f=x.pessoa?famOf(x.pessoa):{};return `<tr${x.pessoa?' class="click" data-up="'+esc(x.pessoa.cod)+'"':''}><td>${x.pessoa?esc(x.pessoa.nome):'<i>fora do cadastro</i>'}</td><td>${f.eq?eqChip(f.eq):''}</td><td>${esc(IND[x.cod]?IND[x.cod].curto:x.cod)}</td><td>${esc(x.comp)}</td><td class="small">${x.ids.map(esc).join('<br>')}</td></tr>`}).join('')}
+   </tbody></table></div>`:'<div class="mini">Nenhuma linha repetida nas listas importadas.</div>'}</div>
+
+ ${feitos.length?`<div class="card" style="margin-top:16px"><h3>J&aacute; unificados</h3>
+  <div class="tw"><table><thead><tr><th>Registro absorvido</th><th>Passou a ser</th><th></th></tr></thead><tbody>
+  ${feitos.map(([s,p])=>`<tr><td class="small">${esc(s)}</td><td class="small">${esc((DB.pes.get(p)||{}).nome||p)}</td><td><button class="btn sm" data-und="${esc(s)}">Desfazer</button></td></tr>`).join('')}
+  </tbody></table></div></div>`:''}`;
+
+ $$('[data-uni]',m).forEach(b=>b.onclick=async()=>{const[sec,pri]=b.dataset.uni.split('|');
+  if(sec===pri)return;
+  const ns=(DB.pes.get(sec)||{}).nome||sec,np=(DB.pes.get(pri)||{}).nome||pri;
+  if(!confirm('Unificar "'+ns+'" dentro de "'+np+'"?\n\nO registro absorvido deixa de aparecer e o CPF/CNS dele passa a apontar para o principal.'))return;
+  S.unif=S.unif||{};S.unif[sec]=pri;await save('unif');
+  logAction('Cadastros unificados',ns+' ('+sec+') → '+np+' ('+pri+')');
+  buildDB();toast('Cadastros unificados ✓');render()});
+ $$('[data-ign]',m).forEach(b=>b.onclick=async()=>{S.unifIgn=S.unifIgn||{};S.unifIgn[b.dataset.ign]=1;await save('unifIgn');render()});
+ $$('[data-und]',m).forEach(b=>b.onclick=async()=>{delete S.unif[b.dataset.und];await save('unif');
+  logAction('Unificação desfeita',b.dataset.und);buildDB();render()});
+ $$('[data-up]',m).forEach(r=>r.onclick=()=>modalPessoa(r.dataset.up));
+}
+
 function vCadastro(m){const c=UI.cad;  const eqOpts=`<option value="">Todas as equipes</option>${DB.eq.map(e=>`<option value="${e.id}" ${c.eq===e.id?'selected':''}>${e.nome}</option>`).join('')}`;
   const maOpts=c.eq?`<option value="">Todas as microáreas</option>${DB.eqById[c.eq].mas.map(x=>`<option value="${x[0]}" ${c.ma===x[0]?'selected':''}>MA ${x[0]} · ${esc(x[2])}</option>`).join('')}`:'<option value="">Microárea</option>';
   m.innerHTML=head('Famílias e pessoas','Busque por nome, CPF, CNS ou endereço. Clique numa pessoa para ver e atualizar os dados.',`<button class="btn pri" id="novaP">＋ Nova pessoa</button><button class="btn" id="novaF">＋ Nova família</button>${ddMenu('cadMais','⋯ Mais',[['condBtn','Aplicar condições do SIAPS'],['dupBtn','Ver duplicidades'],['cadAcsXls','Planilha por ACS'],['expCad','Exportar Excel']])}`)+

@@ -1411,7 +1411,7 @@ function unifCard(p,outro){const f=famOf(p);
   <div><b>${esc(p.nome)}</b></div>
   <div class="mini">C&oacute;digo ${esc(p.cod)}${String(p.cod).indexOf('N')===0?' &middot; criado no sistema':' &middot; do relat&oacute;rio'} &middot; ${brDate(p.nasc)}</div>
   <div class="mini">CPF ${p.cpf?esc(p.cpf):'<i>sem</i>'} &middot; CNS ${p.cns?esc(p.cns):'<i>sem</i>'}</div>
-  <div class="mini">${f.eq?eqChip(f.eq)+' MA '+esc(f.ma||''):'<i>sem equipe</i>'} &middot; ${esc(endereco(f)||'sem endere&ccedil;o')}</div>
+  <div class="mini">${f.eq?eqChip(f.eq)+' MA '+esc(f.ma||''):'<i>sem equipe</i>'} &middot; ${esc(endereco(f))||'<i>sem endere&ccedil;o</i>'}</div>
   <div class="mini">Situa&ccedil;&atilde;o: ${esc(p.situacao||'')}</div>
   <button class="btn sm pri" style="margin-top:8px" data-uni="${esc(outro)}|${esc(p.cod)}">Manter este e unificar</button></div>`}
 function vUnif(m){

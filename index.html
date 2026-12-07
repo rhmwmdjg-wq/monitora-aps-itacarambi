@@ -2235,7 +2235,7 @@ const AUD_COR={baixa:'red',cob:'red',pico:'amber',conc:'amber',poucos:'amber',ge
 function tAcsConsist(F){const A=audCalc(F),g=A.gl;
  if(!A.linhas.length)return '<div class="empty">Nenhuma visita no filtro atual.</div>';
  const trs=A.linhas.map(l=>`<tr>
-  <td style="min-width:250px"><b>${esc(l.nome)}</b><div class="mini">${DB.eqById[l.eqId]?esc(DB.eqById[l.eqId].nome):'INE '+esc(String(l.eqId).replace('__',''))} · MA ${esc(l.ma||'—')}</div><div style="margin-top:5px;line-height:2">${l.fl.length?l.fl.map(f=>`<span class="tag ${AUD_COR[f[0]]||'gray'}">${f[1]}</span>`).join(' '):'<span class="tag green">sem indício</span>'}</div></td>
+  <td style="min-width:250px"><b>${esc(l.nome)}</b><div class="mini">${DB.eqById[l.eqId]?esc(DB.eqById[l.eqId].nome):'INE '+esc(String(l.eqId).replace('__',''))} · MA ${esc(l.ma||'—')}</div><div style="margin-top:5px;line-height:2">${l.fl.length?l.fl.map(f=>`<span class="tag ${AUD_COR[f[0]]||'gray'}" style="display:inline-block;white-space:nowrap">${f[1]}</span>`).join(' '):'<span class="tag green">sem indício</span>'}</div></td>
   <td class="num">${fmt(l.tot)}</td><td class="num">${fmt(l.real)}</td>
   <td class="num">${f1(pct(l.aus,l.tot))}%</td>
   <td class="num">${l.dias}<div class="mini">de ${g.du} úteis</div></td>

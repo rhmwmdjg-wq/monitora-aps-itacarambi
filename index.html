@@ -2182,7 +2182,7 @@ function audCalc(F){const a=UI.acs;const ds=F.map(v=>v.data).filter(Boolean).sor
   v2:tv2.length,semGeo:tv2.filter(v=>!v.lat||!v.lon).length,semMot:tv2.filter(v=>!v.motivos||!v.motivos.length).length,
   fds:F.filter(v=>v.data&&audFds(v.data)).length,
   nEq:new Set(F.map(v=>v.ine).filter(Boolean)).size,
-  comInd:linhas.filter(l=>l.fl.length).length,
+  comInd:linhas.filter(l=>l.fl.some(f=>f[0]!=='geo'&&f[0]!=='mot')).length,
   lote:linhas.filter(l=>l.fl.some(f=>['pico','conc','poucos'].includes(f[0]))).length,
   baixa:linhas.filter(l=>l.fl.some(f=>['baixa','cob'].includes(f[0]))).length,
   semGeoAcs:linhas.filter(l=>l.fl.some(f=>f[0]==='geo')).length};
@@ -2225,12 +2225,17 @@ ${piores.length?piores.map((l,i)=>`${i+1}. ${l.nome} — MA ${l.ma||'—'}${DB.e
 
 Relatório extraído do sistema Monitora APS · Itacarambi/MG em ${new Date().toLocaleString('pt-BR')}. Parâmetros adotados: limite operacional de ${AUD.teto} visitas/dia; concentração crítica de ${AUD.conc}% da produção em 3 dias; ${AUD.rep} ou mais visitas à mesma pessoa consideradas repetição; ${AUD.aus}% de ausentes considerado excessivo. Dias úteis calculados de segunda a sexta-feira, sem exclusão de feriados.`}
 function audCopiar(){const t=$('#audTx');if(!t)return;navigator.clipboard.writeText(t.value).then(()=>toast('Justificativa copiada ✓'),()=>toast('Selecione o texto e copie manualmente'))}
+function audPer(x){const a=UI.acs;const hoje=new Date();
+ if(!x){a.de='';a.ate=''}
+ else if(x==='mes'){const f=new Date(hoje.getFullYear(),hoje.getMonth(),0),i=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);a.de=i.toISOString().slice(0,10);a.ate=f.toISOString().slice(0,10)}
+ else{const i=new Date(hoje.getTime()-x*MS_DAY);a.de=i.toISOString().slice(0,10);a.ate=hoje.toISOString().slice(0,10)}
+ a.mes='ALL';render()}
 function audSet(k,v){const n=parseFloat(String(v).replace(',','.'));if(!isNaN(n)&&n>0)AUD[k]=n;renderAcs()}
 const AUD_COR={baixa:'red',cob:'red',pico:'amber',conc:'amber',poucos:'amber',geo:'blue',mot:'gray',aus:'amber',rep:'gray',fds:'gray'};
 function tAcsConsist(F){const A=audCalc(F),g=A.gl;
  if(!A.linhas.length)return '<div class="empty">Nenhuma visita no filtro atual.</div>';
  const trs=A.linhas.map(l=>`<tr>
-  <td><b>${esc(l.nome)}</b><div class="mini">${DB.eqById[l.eqId]?esc(DB.eqById[l.eqId].nome):'INE '+esc(String(l.eqId).replace('__',''))} · MA ${esc(l.ma||'—')}</div></td>
+  <td style="min-width:250px"><b>${esc(l.nome)}</b><div class="mini">${DB.eqById[l.eqId]?esc(DB.eqById[l.eqId].nome):'INE '+esc(String(l.eqId).replace('__',''))} · MA ${esc(l.ma||'—')}</div><div style="margin-top:5px;line-height:2">${l.fl.length?l.fl.map(f=>`<span class="tag ${AUD_COR[f[0]]||'gray'}">${f[1]}</span>`).join(' '):'<span class="tag green">sem indício</span>'}</div></td>
   <td class="num">${fmt(l.tot)}</td><td class="num">${fmt(l.real)}</td>
   <td class="num">${f1(pct(l.aus,l.tot))}%</td>
   <td class="num">${l.dias}<div class="mini">de ${g.du} úteis</div></td>
@@ -2240,7 +2245,7 @@ function tAcsConsist(F){const A=audCalc(F),g=A.gl;
   <td class="num">${l.v2?f1(pct(l.semGeo,l.v2))+'%':'—'}</td>
   <td class="num">${l.v2?f1(pct(l.semMot,l.v2))+'%':'—'}</td>
   <td class="num">${l.cob!==null?`<b>${f1(l.cob)}%</b><div class="mini">${fmt(l.famVis)}/${fmt(l.totalF)} fam.</div>`:'—'}</td>
-  <td>${l.fl.length?l.fl.map(f=>`<span class="tag ${AUD_COR[f[0]]||'gray'}">${f[1]}</span>`).join(' '):'<span class="tag green">sem indício</span>'}</td></tr>`).join('');
+  </tr>`).join('');
  return `<h3>Consistência do registro das visitas <small>${g.nAcs} ACS · ${fmt(g.tot)} visita(s)</small></h3>
  <div class="mini" style="margin-bottom:10px">Período analisado: ${g.de?brDate(g.de)+' a '+brDate(g.ate):'todo o acumulado'} · ${g.du} dia(s) útil(eis). Este relatório não acusa ninguém: ele mostra onde o registro no sistema não permite comprovar a visita, e é a base técnica para exigir a produção assinada.</div>
  <div class="grid g4">
@@ -2251,9 +2256,10 @@ function tAcsConsist(F){const A=audCalc(F),g=A.gl;
  <div class="bar noprint" style="margin-top:12px">
   <span class="mini">Limite de visitas/dia <input type="number" min="1" style="width:70px" value="${AUD.teto}" onchange="audSet('teto',this.value)"></span>
   <span class="mini">Concentração crítica em 3 dias (%) <input type="number" min="1" max="100" style="width:70px" value="${AUD.conc}" onchange="audSet('conc',this.value)"></span>
-  <span class="mini">% de ausentes crítico <input type="number" min="1" max="100" style="width:70px" value="${AUD.aus}" onchange="audSet('aus',this.value)"></span></div>
+  <span class="mini">% de ausentes crítico <input type="number" min="1" max="100" style="width:70px" value="${AUD.aus}" onchange="audSet('aus',this.value)"></span>
+  <div class="spacer"></div><span class="mini">Período:</span><button class="btn" onclick="audPer(30)">Últimos 30 dias</button><button class="btn" onclick="audPer('mes')">Mês anterior</button><button class="btn" onclick="audPer(0)">Tudo</button></div>
  <div class="tw" style="margin-top:12px"><table><thead><tr>
-  <th>ACS</th><th class="num">Visitas</th><th class="num">Realiz.</th><th class="num">% aus.</th><th class="num">Dias lançados</th><th class="num">Vis./dia útil</th><th class="num">Pico/dia</th><th class="num">% em 3 dias</th><th class="num">Sem GPS</th><th class="num">Sem motivo</th><th class="num">Cobertura fam.</th><th>Indícios</th>
+  <th>ACS / indícios</th><th class="num">Visitas</th><th class="num">Realiz.</th><th class="num">% aus.</th><th class="num">Dias lançados</th><th class="num">Vis./dia útil</th><th class="num">Pico/dia</th><th class="num">% em 3 dias</th><th class="num">Sem GPS</th><th class="num">Sem motivo</th><th class="num">Cobertura fam.</th>
  </tr></thead><tbody>${trs}</tbody></table></div>
  <div class="info" style="margin-top:12px"><b>Como ler cada indício</b>
   <div class="small" style="margin-top:6px">

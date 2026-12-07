@@ -2037,10 +2037,10 @@ function vACS(m){const a=UI.acs,all=visitas();
  const profsAll=[...new Set(all.map(v=>v.prof))].sort(),masAll=[...new Set(all.map(v=>v.ma))].sort();
  const profsSel=[...(a.ine!=='ALL'&&profsPorIne[a.ine]?profsPorIne[a.ine]:profsAll)].sort();
  const masSel=[...(a.ine!=='ALL'&&masPorIne[a.ine]?masPorIne[a.ine]:masAll)].sort();
- m.innerHTML=head('Visitas dos ACS','Fichas de Visita Domiciliar do e-SUS APS · importação acumulativa (.zip) e relatórios.',`<button class="btn" id="acsIden">Identificar ACS</button><button class="btn" id="acsPr">🖨 Imprimir / PDF</button>`)+
+ m.innerHTML=head('Visitas dos ACS','Fichas de Visita Domiciliar do e-SUS APS · importação acumulativa (.zip) e relatórios.',`<button class="btn" id="acsIden">Identificar ACS</button><button class="btn" id="acsCon">⚠ Consistência / justificativa</button><button class="btn" id="acsPr">🖨 Imprimir / PDF</button>`)+
   `<div class="card noprint"><div class="drop" id="acsDrop"><div style="font-size:28px">📥</div><b>Arraste aqui o arquivo .zip (ou os .xml) das Visitas Domiciliares do e-SUS</b><div class="muted">Pode importar quantas vezes quiser — as visitas são somadas, nunca apagadas.</div><input type="file" id="acsFi" accept=".zip,.xml" multiple hidden></div><div class="mini" style="margin-top:10px" id="acsMsg">${a.lastMsg||''}</div></div>`+
   (all.length?`<div class="card noprint" style="margin-top:14px"><div class="bar">
-   <select id="fRep" aria-label="Relatório">${[['resumo','Resumo da produção'],['acs','Por ACS'],['equipe','Por equipe'],['ma','Por microárea'],['dia','Por dia'],['pessoas','Pessoas visitadas'],['familias','Famílias visitadas'],['cobertura','Cobertura por ACS (famílias)'],['lista','Lista detalhada']].map(([v,t])=>`<option value="${v}" ${a.rep===v?'selected':''}>${t}</option>`).join('')}</select>
+   <select id="fRep" aria-label="Relatório">${[['resumo','Resumo da produção'],['acs','Por ACS'],['equipe','Por equipe'],['ma','Por microárea'],['dia','Por dia'],['pessoas','Pessoas visitadas'],['familias','Famílias visitadas'],['cobertura','Cobertura por ACS (famílias)'],['consist','⚠ Consistência do registro / indícios'],['lista','Lista detalhada']].map(([v,t])=>`<option value="${v}" ${a.rep===v?'selected':''}>${t}</option>`).join('')}</select>
    <span class="mini">De <input type="date" id="fDe" value="${a.de||''}"></span>
    <span class="mini">Até <input type="date" id="fAte" value="${a.ate||''}"></span>
    <select id="fIne"><option value="ALL">Todas as equipes</option>${ines.map(i=>{const e=eqByINE(i);return `<option value="${i}" ${a.ine===i?'selected':''}>${e?esc(e.nome):'INE '+i}</option>`}).join('')}</select>
@@ -2066,6 +2066,7 @@ function vACS(m){const a=UI.acs,all=visitas();
  fi.onchange=()=>importarVisitas(fi.files);
  $('#acsPr').onclick=()=>imprimir();
  $('#acsIden').onclick=identificarACS;
+ $('#acsCon').onclick=()=>{if(!visitas().length){toast('Importe as visitas primeiro');return}UI.acs.rep='consist';render()};
  if(all.length){
   $('#fDe').onchange=e=>{a.de=e.target.value;renderAcs()};$('#fAte').onchange=e=>{a.ate=e.target.value;renderAcs()};
   $('#fIne').onchange=e=>{a.ine=e.target.value;if(a.prof!=='ALL'&&a.ine!=='ALL'&&profsPorIne[a.ine]&&!profsPorIne[a.ine].has(a.prof))a.prof='ALL';if(a.ma!=='ALL'&&a.ine!=='ALL'&&masPorIne[a.ine]&&!masPorIne[a.ine].has(a.ma))a.ma='ALL';
@@ -2091,12 +2092,12 @@ function acsChips(){const a=UI.acs,box=$('#acsChips');if(!box)return;
  const cl=$('#fClear',box);if(cl)cl.onclick=()=>{Object.assign(a,ACS_DEF);render()}}
 function renderAcs(){acsChips();const F=visitsFiltered(),o=$('#acsOut');if(!o)return;const a=UI.acs;
  const tot=F.length,real=F.filter(v=>v.desfecho==='1').length,aus=F.filter(v=>v.desfecho==='3').length,loc=F.filter(v=>personOfVisit(v)).length;
- o.innerHTML=`<div class="printonly">${prCab('Relatório de visitas domiciliares',({resumo:'Resumo',acs:'Por ACS',equipe:'Por equipe',ma:'Por microárea',dia:'Por dia',pessoas:'Pessoas visitadas',familias:'Famílias visitadas',cobertura:'Cobertura por ACS (famílias)',lista:'Lista detalhada'}[a.rep]||'')+(a.de||a.ate?' · '+brDate(a.de)+' a '+brDate(a.ate):''))}</div><div class="grid g4">
+ o.innerHTML=`<div class="printonly">${prCab('Relatório de visitas domiciliares',({resumo:'Resumo',acs:'Por ACS',equipe:'Por equipe',ma:'Por microárea',dia:'Por dia',pessoas:'Pessoas visitadas',familias:'Famílias visitadas',cobertura:'Cobertura por ACS (famílias)',consist:'Consistência do registro e indícios',lista:'Lista detalhada'}[a.rep]||'')+(a.de||a.ate?' · '+brDate(a.de)+' a '+brDate(a.ate):''))}</div><div class="grid g4">
    <div class="card kpi" style="box-shadow:none"><span class="l">Visitas (filtro atual)</span><span class="v">${fmt(tot)}</span><span class="s">de ${fmt(visitas().length)} acumuladas</span></div>
    <div class="card kpi" style="box-shadow:none"><span class="l">Realizadas</span><span class="v">${fmt(real)}</span><span class="s">${f1(pct(real,tot))}% do total</span></div>
    <div class="card kpi" style="box-shadow:none"><span class="l">Ausentes</span><span class="v">${fmt(aus)}</span><span class="s">${f1(pct(aus,tot))}%</span></div>
    <div class="card kpi" style="box-shadow:none"><span class="l">Pessoas localizadas no cadastro</span><span class="v">${f1(pct(loc,tot))}%</span><span class="s">${fmt(loc)} de ${fmt(tot)}</span></div></div>
-   <div style="margin-top:16px">${({resumo:tAcsResumo,acs:tAcsPorACS,equipe:tAcsPorEquipe,ma:tAcsPorMA,dia:tAcsPorDia,pessoas:tAcsPessoas,familias:tAcsFamilias,cobertura:tAcsCobertura,lista:tAcsLista})[a.rep](F)}</div>${prAss()}`}
+   <div style="margin-top:16px">${({resumo:tAcsResumo,acs:tAcsPorACS,equipe:tAcsPorEquipe,ma:tAcsPorMA,dia:tAcsPorDia,pessoas:tAcsPessoas,familias:tAcsFamilias,cobertura:tAcsCobertura,consist:tAcsConsist,lista:tAcsLista})[a.rep](F)}</div>${prAss()}`}
 function tAcsResumo(F){const by={};for(const v of F)by[v.desfecho]=(by[v.desfecho]||0)+1;const turnos={};for(const v of F)turnos[v.turno]=(turnos[v.turno]||0)+1;
  const dts=F.map(v=>v.data).filter(Boolean).sort();const per=dts.length?brDate(dts[0])+' a '+brDate(dts[dts.length-1]):'—';
  return `<div class="split"><h3 style="margin:0">Resumo da produção</h3><span class="mini">Período: ${per}</span></div><div class="grid g2" style="margin-top:10px">
@@ -2123,7 +2124,7 @@ function tAcsLista(F){const L=[...F].sort((a,b)=>String(a.data).localeCompare(St
  return `<h3>Lista detalhada <small>${L.length} visita(s)${L.length>600?' — mostrando 600; exporte para ver todas':''}</small></h3><div class="tw" style="max-height:640px"><table><thead><tr><th>Data</th><th>Turno</th><th>Desfecho</th><th>ACS</th><th>Equipe</th><th>Microárea</th><th>Pessoa visitada</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="muted">—</td></tr>'}</tbody></table></div>`}
 function tAcsCobertura(F){const porMa={};let semFam=0;
  for(const v of F){const e=eqByINE(v.ine);const k=(e?e.id:'__'+v.ine)+'|'+(v.ma||'—');const o=porMa[k]=porMa[k]||{fam:new Set(),vis:0,real:0};o.vis++;if(v.desfecho==='1')o.real++;const p=personOfVisit(v);if(p&&p.fam)o.fam.add(p.fam);else semFam++}
- const rows=Object.keys(porMa).map(k=>{const sp=k.split('|'),eqId=sp[0],ma=sp[1],o=porMa[k],e=DB.eqById[eqId],m=DB.ma[k];const totalF=eqId.startsWith('__')?0:[...DB.fam.values()].filter(f=>f.eq===eqId&&f.ma===ma).length;return{k,eqId,ma,o,e,acs:m?m.acs:'',totalF}});
+ const rows=Object.keys(porMa).map(k=>{const sp=k.split('|'),eqId=sp[0],ma=sp[1],o=porMa[k],e=DB.eqById[eqId],m=DB.ma[eqId+'-'+ma]||((S.eqCfg[eqId]||{}).maAcs||{})[ma]&&{acs:((S.eqCfg[eqId]||{}).maAcs||{})[ma].nome};const totalF=eqId.startsWith('__')?0:[...DB.fam.values()].filter(f=>f.eq===eqId&&f.ma===ma).length;return{k,eqId,ma,o,e,acs:m?m.acs:'',totalF}});
  rows.sort((a,b)=>(b.totalF?b.o.fam.size/b.totalF:0)-(a.totalF?a.o.fam.size/a.totalF:0));
  const trs=rows.map(r=>{const pctv=r.totalF?r.o.fam.size/r.totalF*100:0;return `<tr><td>${r.e?eqChip(r.eqId):'INE '+esc(r.eqId.slice(2))}</td><td>MA ${esc(r.ma||'—')}</td><td class="small">${esc(r.acs||'—')}</td><td class="num">${fmt(r.totalF)}</td><td class="num">${fmt(r.o.fam.size)}</td><td class="num"><b>${f1(pctv)}%</b></td><td class="num">${fmt(r.o.real)}</td><td class="num">${fmt(r.o.vis)}</td></tr>`}).join('');
  return `<h3>Cobertura de visitas por ACS (famílias)</h3>
@@ -2137,6 +2138,136 @@ function tAcsCobertura(F){const porMa={};let semFam=0;
  return `<h3>Famílias visitadas <small>${rows.length} família(s)</small></h3>
   ${semFam?`<div class="info" style="margin-bottom:10px">${semFam} visita(s) de pessoas sem família localizada no cadastro não aparecem aqui.</div>`:''}
   <div class="tw" style="max-height:640px"><table><thead><tr><th>Equipe</th><th>MA</th><th>ACS</th><th>Família / endereço</th><th class="num">Membros</th><th class="num">Pessoas visitadas</th><th class="num">Visitas</th><th>Datas</th></tr></thead><tbody>${trs||'<tr><td colspan="8" class="muted">—</td></tr>'}</tbody></table></div>`}
+/* ===== Consistencia / indicios de registro das visitas (justificativa p/ producao assinada) ===== */
+const AUD={teto:18,conc:50,rep:4,aus:40,fator:0.5};
+const audFds=iso=>{const d=new Date(iso+'T00:00:00');const w=d.getDay();return w===0||w===6};
+function audDiasUteis(de,ate){if(!de||!ate)return 0;let n=0;const a=new Date(de+'T00:00:00'),b=new Date(ate+'T00:00:00');if(isNaN(a)||isNaN(b)||b<a)return 0;for(let d=new Date(a);d<=b;d=new Date(d.getTime()+MS_DAY)){const w=d.getDay();if(w!==0&&w!==6)n++}return n}
+function audCalc(F){const a=UI.acs;const ds=F.map(v=>v.data).filter(Boolean).sort();
+ const de=a.de||ds[0]||'',ate=a.ate||ds[ds.length-1]||'';const du=audDiasUteis(de,ate);
+ const g={};for(const v of F){if(!v.prof)continue;(g[v.prof]=g[v.prof]||[]).push(v)}
+ const linhas=Object.keys(g).map(cns=>{const arr=g[cns];
+  const tot=arr.length,real=arr.filter(v=>v.desfecho==='1').length,aus=arr.filter(v=>v.desfecho==='3').length;
+  const porDia={};for(const v of arr)if(v.data)porDia[v.data]=(porDia[v.data]||0)+1;
+  const dias=Object.keys(porDia),cnt=Object.values(porDia).sort((x,y)=>y-x);
+  const pico=cnt[0]||0,top3=cnt.slice(0,3).reduce((s,x)=>s+x,0),acima=cnt.filter(x=>x>AUD.teto).length;
+  const diasUteisComVisita=dias.filter(d=>!audFds(d)).length,fds=dias.filter(audFds).reduce((s,d)=>s+porDia[d],0);
+  const v2=arr.filter(v=>v.v2),semGeo=v2.filter(v=>!v.lat||!v.lon).length,semMot=v2.filter(v=>!v.motivos||!v.motivos.length).length;
+  const semHora=arr.filter(v=>!v.hora).length;
+  const pes={};for(const v of arr){const k=v.cns||v.id;pes[k]=(pes[k]||0)+1}
+  const nPes=Object.keys(pes).length,repN=Object.values(pes).filter(x=>x>=AUD.rep).length;
+  const pares={};for(const v of arr){const e=eqByINE(v.ine);const k=(e?e.id:'__'+v.ine)+'|'+(v.ma||'—');pares[k]=(pares[k]||0)+1}
+  const dom=Object.keys(pares).sort((x,y)=>pares[y]-pares[x])[0]||'|';
+  const eqId=dom.split('|')[0],ma=dom.split('|')[1];
+  const info=DB.ma[eqId+'-'+ma];const cfg=S.eqCfg[eqId]||{};const ac=cfg.maAcs&&cfg.maAcs[ma];
+  const nome=acsNameMap()[cns]||(info&&info.acs)||(ac&&ac.nome)||('ACS (CNS '+cns+')');
+  const totalF=eqId.startsWith('__')?0:[...DB.fam.values()].filter(f=>f.eq===eqId&&f.ma===ma).length;
+  const fam=new Set();for(const v of arr){if(v.desfecho!=='1')continue;const p=personOfVisit(v);if(p&&p.fam)fam.add(p.fam)}
+  const cob=totalF?fam.size/totalF*100:null;
+  const espDia=totalF&&du?totalF/du:0,vdu=du?real/du:0;
+  const fl=[];
+  if(du&&espDia&&vdu<espDia*AUD.fator)fl.push(['baixa','Produção abaixo da meta']);
+  if(cob!==null&&cob<60)fl.push(['cob','Cobertura familiar baixa']);
+  if(pico>AUD.teto*1.5)fl.push(['pico','Pico em um único dia']);
+  if(dias.length>=3&&tot>=20&&pct(top3,tot)>=AUD.conc)fl.push(['conc','Concentrada em 3 dias']);
+  if(du&&dias.length&&diasUteisComVisita<=Math.max(2,du*0.25)&&tot>=20)fl.push(['poucos','Poucos dias com lançamento']);
+  if(v2.length>=10&&pct(semGeo,v2.length)>=80)fl.push(['geo','Fichas sem GPS']);
+  if(v2.length>=10&&pct(semMot,v2.length)>=50)fl.push(['mot','Fichas sem motivo']);
+  if(tot>=20&&pct(aus,tot)>=AUD.aus)fl.push(['aus','Excesso de ausentes']);
+  if(nPes>=10&&pct(repN,nPes)>=25)fl.push(['rep','Repetição das mesmas pessoas']);
+  if(fds>=10&&pct(fds,tot)>=10)fl.push(['fds','Lançamento em fim de semana']);
+  return{cns,nome,eqId,ma,tot,real,aus,dias:dias.length,diasUteisComVisita,pico,top3,acima,fds,v2:v2.length,semGeo,semMot,semHora,nPes,repN,totalF,famVis:fam.size,cob,espDia,vdu,fl}});
+ linhas.sort((x,y)=>y.fl.length-x.fl.length||y.tot-x.tot);
+ const tv2=F.filter(v=>v.v2),gl={de,ate,du,nAcs:linhas.length,tot:F.length,
+  real:F.filter(v=>v.desfecho==='1').length,aus:F.filter(v=>v.desfecho==='3').length,
+  v2:tv2.length,semGeo:tv2.filter(v=>!v.lat||!v.lon).length,semMot:tv2.filter(v=>!v.motivos||!v.motivos.length).length,
+  fds:F.filter(v=>v.data&&audFds(v.data)).length,
+  nEq:new Set(F.map(v=>v.ine).filter(Boolean)).size,
+  comInd:linhas.filter(l=>l.fl.length).length,
+  lote:linhas.filter(l=>l.fl.some(f=>['pico','conc','poucos'].includes(f[0]))).length,
+  baixa:linhas.filter(l=>l.fl.some(f=>['baixa','cob'].includes(f[0]))).length,
+  semGeoAcs:linhas.filter(l=>l.fl.some(f=>f[0]==='geo')).length};
+ return{linhas,gl}}
+function audJustif(A){const g=A.gl,L=A.linhas,per=g.de?brDate(g.de)+' a '+brDate(g.ate):'todo o período importado';
+ const p1=(n,d)=>d?f1(pct(n,d))+'%':'—';
+ const piores=L.filter(l=>l.fl.length).slice(0,10);
+ return `JUSTIFICATIVA TÉCNICA
+EXIGÊNCIA DE REGISTRO ASSINADO DA VISITA DOMICILIAR DOS AGENTES COMUNITÁRIOS DE SAÚDE
+
+1. OBJETO
+Fundamentar a necessidade de instituir, na Atenção Primária à Saúde do Município de Itacarambi/MG, a obrigatoriedade do registro da visita domiciliar em impresso próprio, assinado pelo usuário visitado ou pelo responsável familiar e pelo Agente Comunitário de Saúde (ACS), como documento de comprovação da produção lançada no e-SUS APS.
+
+2. BASE DE DADOS ANALISADA
+Foram analisadas ${fmt(g.tot)} Fichas de Visita Domiciliar e Territorial (FVDT) importadas diretamente dos lotes de exportação do e-SUS APS, referentes ao período de ${per}, correspondentes a ${g.nAcs} ACS e ${g.nEq} equipe${g.nEq===1?'':'s'} de Saúde da Família. Do total, ${fmt(g.real)} visitas (${p1(g.real,g.tot)}) estão registradas como realizadas e ${fmt(g.aus)} (${p1(g.aus,g.tot)}) como usuário ausente. O período compreende ${g.du} ${g.du===1?'dia útil':'dias úteis'}.
+
+3. ACHADOS
+3.1. Produção incompatível com a meta territorial — ${g.baixa} ACS (${p1(g.baixa,g.nAcs)} do total) ${g.baixa===1?'apresenta':'apresentam'} produção de visitas realizadas por dia útil inferior à metade da meta estimada para sua microárea, considerando como parâmetro a cobertura de pelo menos uma visita por família cadastrada no período, conforme atribuição prevista na Política Nacional de Atenção Básica.
+
+3.2. Indícios de lançamento em lote — ${g.lote} ACS (${p1(g.lote,g.nAcs)}) ${g.lote===1?'apresenta':'apresentam'} padrão de registro incompatível com a execução diária do trabalho no território, caracterizado por um ou mais dos seguintes achados: volume de fichas em um único dia superior ao limite operacional de ${AUD.teto} visitas/dia; concentração de ${AUD.conc}% ou mais de toda a produção do período em apenas 3 dias; ou produção lançada em número de dias muito inferior ao de dias úteis do período. Tal padrão indica digitação acumulada de fichas em bloco, e não registro da visita no dia de sua efetiva realização.
+
+3.3. Ausência de comprovação de presença no território — ${fmt(g.semGeo)} fichas (${p1(g.semGeo,g.v2)} das ${fmt(g.v2)} fichas com dados completos de exportação) não possuem coordenadas de georreferenciamento (latitude/longitude). A coordenada é gravada automaticamente quando a visita é coletada no aplicativo e-SUS Território, no momento e no local do atendimento. Sua ausência indica que a ficha foi digitada posteriormente, em computador, não havendo no sistema qualquer elemento que comprove o comparecimento do agente ao domicílio.
+
+3.4. Qualidade do preenchimento — ${fmt(g.semMot)} fichas (${p1(g.semMot,g.v2)}) foram lançadas sem informação do motivo da visita, campo essencial para vinculação da visita ao acompanhamento de gestantes, crianças, hipertensos, diabéticos e demais condições de saúde.${g.fds?` Registra-se, ainda, o lançamento de ${fmt(g.fds)} visita(s) com data em sábado ou domingo, fora da jornada ordinária de trabalho.`:''}
+
+4. CONCLUSÃO
+O registro no e-SUS APS comprova o lançamento da informação, não a realização material da visita domiciliar. Os achados acima demonstram a coexistência de dois problemas distintos e igualmente graves: a baixa produção efetiva de parte dos agentes e o lançamento de produção no sistema sem elementos que comprovem a execução do trabalho no território. Em ambos os casos, a Administração não dispõe hoje de documento hábil para atestar a prestação do serviço, do que resultam prejuízo ao acompanhamento das famílias, risco de pagamento de produção não realizada e exposição do Município na apuração dos indicadores que condicionam o cofinanciamento federal da Atenção Primária, calculados a partir da produção registrada.
+Diante disso, propõe-se a instituição do impresso de registro de visita domiciliar com assinatura do usuário visitado ou do responsável familiar, de preenchimento obrigatório pelo ACS, com entrega mensal à enfermeira gerente da unidade e arquivamento na Coordenação da Atenção Primária, passando o impresso assinado a constituir condição de validação da produção lançada no e-SUS APS e documento de instrução de eventual apuração funcional.
+
+5. FUNDAMENTAÇÃO
+a) Constituição Federal, art. 37 — princípios da legalidade, impessoalidade, moralidade, publicidade e eficiência, e dever de autotutela administrativa, que impõe à Administração fiscalizar a execução das atividades de seus servidores;
+b) Lei Federal nº 11.350/2006 — dispõe sobre as atividades de Agente Comunitário de Saúde, que têm na visita domiciliar o seu instrumento central de trabalho;
+c) Portaria GM/MS nº 2.436/2017 — Política Nacional de Atenção Básica, que atribui ao ACS o cadastramento e o acompanhamento das famílias de sua microárea por meio de visita domiciliar;
+d) normas vigentes de cofinanciamento federal da Atenção Primária à Saúde, que vinculam o repasse de recursos ao desempenho apurado a partir da produção registrada no e-SUS APS;
+e) Decreto-Lei nº 2.848/1940 (Código Penal), art. 313-A — inserção de dados falsos em sistema de informações da Administração Pública, e Lei Federal nº 8.429/1992, quanto à responsabilização por ato que importe enriquecimento ilícito ou prejuízo ao erário;
+f) Lei Federal nº 13.709/2018 (LGPD) — o impresso e os relatórios de que trata esta justificativa destinam-se exclusivamente ao controle interno da produção dos servidores e ao acompanhamento das famílias, vedada finalidade diversa.
+
+6. ACS COM MAIOR NÚMERO DE INDÍCIOS NO PERÍODO
+${piores.length?piores.map((l,i)=>`${i+1}. ${l.nome} — MA ${l.ma||'—'}${DB.eqById[l.eqId]?' · '+DB.eqById[l.eqId].nome:''}: ${fmt(l.tot)} visita(s) em ${l.dias} dia(s); pico de ${l.pico} visita(s) em um único dia; ${l.cob!==null?'cobertura de '+f1(l.cob)+'% das '+fmt(l.totalF)+' famílias da microárea; ':''}${p1(l.semGeo,l.v2)} sem GPS. Indícios: ${l.fl.map(f=>f[1]).join('; ')}.`).join('\n'):'Nenhum ACS apresentou indícios nos parâmetros adotados.'}
+
+Relatório extraído do sistema Monitora APS · Itacarambi/MG em ${new Date().toLocaleString('pt-BR')}. Parâmetros adotados: limite operacional de ${AUD.teto} visitas/dia; concentração crítica de ${AUD.conc}% da produção em 3 dias; ${AUD.rep} ou mais visitas à mesma pessoa consideradas repetição; ${AUD.aus}% de ausentes considerado excessivo. Dias úteis calculados de segunda a sexta-feira, sem exclusão de feriados.`}
+function audCopiar(){const t=$('#audTx');if(!t)return;navigator.clipboard.writeText(t.value).then(()=>toast('Justificativa copiada ✓'),()=>toast('Selecione o texto e copie manualmente'))}
+function audSet(k,v){const n=parseFloat(String(v).replace(',','.'));if(!isNaN(n)&&n>0)AUD[k]=n;renderAcs()}
+const AUD_COR={baixa:'red',cob:'red',pico:'amber',conc:'amber',poucos:'amber',geo:'blue',mot:'gray',aus:'amber',rep:'gray',fds:'gray'};
+function tAcsConsist(F){const A=audCalc(F),g=A.gl;
+ if(!A.linhas.length)return '<div class="empty">Nenhuma visita no filtro atual.</div>';
+ const trs=A.linhas.map(l=>`<tr>
+  <td><b>${esc(l.nome)}</b><div class="mini">${DB.eqById[l.eqId]?esc(DB.eqById[l.eqId].nome):'INE '+esc(String(l.eqId).replace('__',''))} · MA ${esc(l.ma||'—')}</div></td>
+  <td class="num">${fmt(l.tot)}</td><td class="num">${fmt(l.real)}</td>
+  <td class="num">${f1(pct(l.aus,l.tot))}%</td>
+  <td class="num">${l.dias}<div class="mini">de ${g.du} úteis</div></td>
+  <td class="num">${f1(l.vdu)}${l.espDia?`<div class="mini">meta ${f1(l.espDia)}</div>`:''}</td>
+  <td class="num">${l.pico>AUD.teto?`<b style="color:#b2352c">${l.pico}</b>`:l.pico}</td>
+  <td class="num">${f1(pct(l.top3,l.tot))}%</td>
+  <td class="num">${l.v2?f1(pct(l.semGeo,l.v2))+'%':'—'}</td>
+  <td class="num">${l.v2?f1(pct(l.semMot,l.v2))+'%':'—'}</td>
+  <td class="num">${l.cob!==null?`<b>${f1(l.cob)}%</b><div class="mini">${fmt(l.famVis)}/${fmt(l.totalF)} fam.</div>`:'—'}</td>
+  <td>${l.fl.length?l.fl.map(f=>`<span class="tag ${AUD_COR[f[0]]||'gray'}">${f[1]}</span>`).join(' '):'<span class="tag green">sem indício</span>'}</td></tr>`).join('');
+ return `<h3>Consistência do registro das visitas <small>${g.nAcs} ACS · ${fmt(g.tot)} visita(s)</small></h3>
+ <div class="mini" style="margin-bottom:10px">Período analisado: ${g.de?brDate(g.de)+' a '+brDate(g.ate):'todo o acumulado'} · ${g.du} dia(s) útil(eis). Este relatório não acusa ninguém: ele mostra onde o registro no sistema não permite comprovar a visita, e é a base técnica para exigir a produção assinada.</div>
+ <div class="grid g4">
+  <div class="card kpi" style="box-shadow:none"><span class="l">ACS com algum indício</span><span class="v">${g.comInd}</span><span class="s">de ${g.nAcs} analisados</span></div>
+  <div class="card kpi" style="box-shadow:none"><span class="l">Indício de lançamento em lote</span><span class="v">${g.lote}</span><span class="s">pico, concentração ou poucos dias</span></div>
+  <div class="card kpi" style="box-shadow:none"><span class="l">Produção abaixo da meta</span><span class="v">${g.baixa}</span><span class="s">visitas/dia útil ou cobertura</span></div>
+  <div class="card kpi" style="box-shadow:none"><span class="l">Fichas sem GPS</span><span class="v">${g.v2?f1(pct(g.semGeo,g.v2))+'%':'—'}</span><span class="s">${fmt(g.semGeo)} de ${fmt(g.v2)} fichas completas</span></div></div>
+ <div class="bar noprint" style="margin-top:12px">
+  <span class="mini">Limite de visitas/dia <input type="number" min="1" style="width:70px" value="${AUD.teto}" onchange="audSet('teto',this.value)"></span>
+  <span class="mini">Concentração crítica em 3 dias (%) <input type="number" min="1" max="100" style="width:70px" value="${AUD.conc}" onchange="audSet('conc',this.value)"></span>
+  <span class="mini">% de ausentes crítico <input type="number" min="1" max="100" style="width:70px" value="${AUD.aus}" onchange="audSet('aus',this.value)"></span></div>
+ <div class="tw" style="margin-top:12px"><table><thead><tr>
+  <th>ACS</th><th class="num">Visitas</th><th class="num">Realiz.</th><th class="num">% aus.</th><th class="num">Dias lançados</th><th class="num">Vis./dia útil</th><th class="num">Pico/dia</th><th class="num">% em 3 dias</th><th class="num">Sem GPS</th><th class="num">Sem motivo</th><th class="num">Cobertura fam.</th><th>Indícios</th>
+ </tr></thead><tbody>${trs}</tbody></table></div>
+ <div class="info" style="margin-top:12px"><b>Como ler cada indício</b>
+  <div class="small" style="margin-top:6px">
+  <b>Pico em um único dia</b> — mais de ${AUD.teto} visitas lançadas no mesmo dia: acima do que caberia na jornada.<br>
+  <b>Concentrada em 3 dias</b> / <b>Poucos dias com lançamento</b> — a produção do mês inteiro aparece em poucas datas, sinal de digitação em bloco.<br>
+  <b>Fichas sem GPS</b> — a visita não foi coletada no aplicativo no território; foi digitada no computador. Sem assinatura do usuário, não há como comprovar que ocorreu.<br>
+  <b>Produção abaixo da meta</b> / <b>Cobertura familiar baixa</b> — o agente não alcançou as famílias da sua microárea no período.<br>
+  <b>Excesso de ausentes</b> — muitas visitas registradas sem contato com o usuário, o que não gera acompanhamento nem conta nos indicadores.<br>
+  <b>Repetição das mesmas pessoas</b> — poucas pessoas visitadas muitas vezes enquanto outras famílias ficam sem visita.
+  </div></div>
+ <div class="card noprint" style="margin-top:14px"><div class="split"><h3 style="margin:0">Justificativa técnica para o ofício</h3><button class="btn pri" onclick="audCopiar()">Copiar justificativa</button></div>
+  <div class="mini" style="margin:6px 0 8px">Texto já preenchido com os números do filtro atual — pronto para colar no ofício que institui a produção assinada.</div>
+  <textarea id="audTx" rows="18" style="width:100%;font-family:inherit;font-size:12.5px;line-height:1.5">${esc(audJustif(A))}</textarea></div>`}
+
 function exportVisitas(F){const out=F.map(v=>{const p=personOfVisit(v),e=eqByINE(v.ine);return{Data:brDate(v.data),Turno:TURNO[v.turno]||v.turno,Desfecho:DESFECHO[v.desfecho]||v.desfecho,ACS:acsName(v.prof),'CNS ACS':v.prof,CBO:v.cbo,Equipe:e?e.nome:('INE '+v.ine),'INE':v.ine,CNES:v.cnes,Microárea:v.ma,'Fora da área':v.fora?'Sim':'Não',Pessoa:p?p.nome:'(não localizado)','Nascimento':brDate(p?p.nasc:v.nasc),Sexo:SEXO[v.sexo]||v.sexo,'CNS cidadão':v.cns,Arquivo:v.arquivo}});
  const ws=XLSX.utils.json_to_sheet(out);ws['!cols']=[{wch:11},{wch:8},{wch:11},{wch:26},{wch:16},{wch:8},{wch:22},{wch:12},{wch:10},{wch:9},{wch:11},{wch:30},{wch:11},{wch:10},{wch:16},{wch:28}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Visitas');XLSX.writeFile(wb,`visitas_acs_${(UI.acs.de||'')}_${(UI.acs.ate||'')}.xlsx`)}
 

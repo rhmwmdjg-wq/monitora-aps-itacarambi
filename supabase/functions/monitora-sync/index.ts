@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
       if (b.inicio) await tx.unsafe(`truncate monitora.${t}`);
       if (linhas.length) {
         await tx.unsafe(
-          `insert into monitora.${t} select * from json_populate_recordset(null::monitora.${t}, $1::json) on conflict do nothing`,
+          `insert into monitora.${t} select * from json_populate_recordset(null::monitora.${t}, ($1::jsonb #>> '{}')::json) on conflict do nothing`,
           [JSON.stringify(linhas)],
         );
       }

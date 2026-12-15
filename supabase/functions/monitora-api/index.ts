@@ -1,5 +1,5 @@
 // monitora-api: servidor MCP (conector) + REST simples com os dados do Monitora APS de Itacarambi.
-// Autenticacao: ?chave=<chave da API> na URL ou Authorization: Bearer <chave> (hash em monitora.chaves, tipo 'api').
+// Autenticacao: ?chave=<chave da API> na URL ou Authorization: Bearer <chave> (hash em monitora.chaves, tipo 'api' ou 'api_<nome>').
 import postgres from "npm:postgres@3.4.5";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 4 });
@@ -20,7 +20,7 @@ async function autorizado(req: Request) {
   const u = new URL(req.url);
   const k = (u.searchParams.get("chave") || (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "")).trim();
   if (!k) return false;
-  return (await sql`select 1 from monitora.chaves where tipo = 'api' and hash = ${await sha256(k)}`).length > 0;
+  return (await sql`select 1 from monitora.chaves where tipo like 'api%' and hash = ${await sha256(k)}`).length > 0;
 }
 
 // Toda leitura roda numa transacao somente leitura, com o papel monitora_leitor.
@@ -100,7 +100,7 @@ async function resumo(a: Record<string, string>) {
       count(*) filter (where exists (select 1 from unnest(procs) x where x like '021401%' and x <> '0214010015')) testes_rapidos
     from monitora.procedimentos p left join monitora.equipes e on ltrim(e.ine,'0') = ltrim(p.ine,'0')
     where data between $1 and $2 and ($3::text is null or e.id = $3)`, [de, ate, eq]);
-  const [od] = await ro(`select count(*) atendimentos, count(distinct coalesce(nullif(cns,''), id)) pessoas,
+  const [od] = await ro(`select count(*) atendimentos, count(distinct coalesce(nullif(o.cns,''), o.id)) pessoas,
       count(*) filter (where tipo_consulta = '1') primeiras_consultas, count(distinct cns) filter (where gestante) gestantes,
       coalesce(sum(cardinality(procs)),0) procedimentos
     from monitora.odonto o left join monitora.equipes e on ltrim(e.ine,'0') = ltrim(o.ine,'0')
@@ -241,8 +241,15 @@ Deno.serve(async (req) => {
   try {
     if (!(await autorizado(req))) return out({ erro: "chave da API invalida ou ausente" }, 401);
     const u = new URL(req.url);
+    // Rota por caminho (para Acoes do GPT): /monitora-api/<ferramenta>
+    const seg = u.pathname.split("/").filter(Boolean).pop() || "";
+    const fPath = FERRAMENTAS[seg] ? seg : "";
+    if (fPath && req.method === "POST") {
+      const args = await req.json().catch(() => ({}));
+      return out(await chamar(fPath, args || {}));
+    }
     if (req.method === "GET") {
-      const f = u.searchParams.get("ferramenta");
+      const f = u.searchParams.get("ferramenta") || fPath;
       if (!f) return out({ servidor: "Monitora APS Itacarambi", ferramentas: Object.keys(FERRAMENTAS),
         uso: "MCP: POST JSON-RPC neste endereco. REST: GET ?chave=...&ferramenta=resumo_producao&de=2026-01-01&ate=2026-12-31" });
       const args: Record<string, string> = {};

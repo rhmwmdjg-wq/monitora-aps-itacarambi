@@ -53,3 +53,15 @@ A aba **Grupo de Tabagismo** recebe as inscrições feitas pelo próprio pacient
 ## Novidades
 
 A cada atualização do sistema, a janela **✨ Novidades** abre sozinha mostrando o que mudou. A versão e a lista de mudanças ficam em `APP_VER` / `MUDANCAS`, no início do script de `index.html`.
+
+## API para o Duet
+
+Na tela **Dados e backup** (perfil `admin`) existe o cartão **API para o Duet**: ele envia uma cópia da base
+(cadastro, fichas do e-SUS, indicadores C1–C7 e listas de busca ativa) para o projeto Supabase da API
+(`jkxqkaibmpbsfehobesk`, esquema `monitora`). A chave de sincronização fica só no navegador de quem sincroniza.
+
+- `supabase/sql/2026-12-15-api-duet.sql` — tabelas, papel somente leitura e dicionário.
+- `supabase/functions/monitora-sync` — recebe a sincronização (chave `sync`).
+- `supabase/functions/monitora-api` — conector MCP + REST somente leitura (chave `api`).
+
+Nenhuma chave fica neste repositório; só os hashes ficam na tabela `monitora.chaves`.

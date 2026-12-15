@@ -1924,12 +1924,79 @@ function preview(){const box=$('#prev');if(!box)return;
 
 /* ===================== CONFIGURAÇÕES / BACKUP ===================== */
 async function baixarBackup(){const blob=new Blob([JSON.stringify({sistema:'aps-itacarambi',versao:1,salvoEm:new Date().toISOString(),dados:S,base:BASE})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`backup_aps_itacarambi_${new Date().toISOString().slice(0,10)}.json`;a.click();S.lastBackup=new Date().toISOString();await save('lastBackup');logAction('Backup baixado','');render()}
+/* ===================== API do Duet: envia a base para o servidor da API ===================== */
+const API_SYNC_URL='https://jkxqkaibmpbsfehobesk.supabase.co/functions/v1/monitora-sync';
+const API_KEY_LS='monitora_api_sync_key',API_LAST_LS='monitora_api_ultima_sync';
+const _dt=v=>/^\d{4}-\d\d-\d\d/.test(String(v||''))?String(v).slice(0,10):null;
+const _nu=v=>{if(v===''||v==null)return null;const n=Number(v);return isNaN(n)?null:n};
+const _nz=v=>{const n=_nu(v);return n?n:null};
+const _ar=v=>Array.isArray(v)?v.map(String):(v?String(v).split(/[,;|]/).map(s=>s.trim()).filter(Boolean):[]);
+const _tx=v=>Array.isArray(v)?v.join(','):(v==null||v===''?null:String(v));
+const _sn=v=>v===true||v==='1'||v==='true'||v===1;
+function apiTabelas(){
+ const famOfP=p=>DB.fam.get(p.fam);
+ const T={};
+ T.equipes=DB.eq.map(e=>({id:e.id,nome:e.nome,unidade:e.unidade,ine:e.ine||null,cnes:e.cnes||null,segmento:e.segmento||null,microareas:e.mas||null}));
+ T.familias=[...DB.fam.values()].map(f=>({cod:f.cod,equipe:f.eq,microarea:f.ma,logradouro:f.logr||null,numero:f.n||null,cep:f.cep||null,qtd_pessoas:_nu(f.qtd)}));
+ T.pessoas=[...DB.pes.values()].map(p=>{const f=famOfP(p);return{cod:p.cod,nome:p.nome,nasc:_dt(p.nasc),cns:p.cns||null,cpf:p.cpf||null,sexo:p.sexo||null,telefone:p.tel||null,situacao:p.situacao||null,familia:p.fam||null,chefe:!!p.chefe,equipe:f?f.eq:null,microarea:f?f.ma:null,endereco:f?[f.logr,f.n].filter(Boolean).join(', '):null}});
+ T.profissionais=Object.entries(S.profNomes||{}).map(([k,v])=>({cns:k,nome:(v&&v.nome)||null,categoria:(v&&v.cat)||null,telefone:(v&&v.tel)||null}));
+ T.atendimentos=(S.atends||[]).map(x=>({id:x.id,data:_dt(x.data),ine:x.ine||null,cnes:x.cnes||null,cbo:x.cbo||null,prof_cns:x.prof||null,cns:x.cns||null,cpf:x.cpf||null,nasc:_dt(x.nasc),sexo:x.sexo||null,turno:x.turno||null,tipo_atend:x.tipoAtend||null,local_atend:x.local||null,ciap:_tx(x.ciap),cid10:_tx(x.cid10),pas:_nz(x.pas),pad:_nz(x.pad),peso:_nz(x.peso),altura:_nz(x.altura),dum:_dt(x.dum),condutas:x.condutas??null,exames:x.exames??null,doc:null}));
+ T.visitas=(S.visits||[]).map(x=>({id:x.id,data:_dt(x.data),ine:x.ine||null,cnes:x.cnes||null,cbo:x.cbo||null,prof_cns:x.prof||null,cns:x.cns||null,cpf:x.cpf||null,nasc:_dt(x.nasc),sexo:x.sexo||null,desfecho:x.desfecho||null,microarea:x.ma||null,fora_area:!!x.fora,imovel:x.imovel||null,motivos:_ar(x.motivos),peso:_nz(x.peso),altura:_nz(x.altura),pas:_nz(x.pas),pad:_nz(x.pad),glicemia:_nz(x.glic),doc:null}));
+ T.procedimentos=(S.procedimentos||[]).map(x=>({id:x.id,data:_dt(x.data),ine:x.ine||null,cnes:x.cnes||null,cbo:x.cbo||null,prof_cns:x.prof||null,cns:x.cns||null,cpf:x.cpf||null,nasc:_dt(x.nasc),sexo:x.sexo||null,procs:_ar(x.procs),pas:_nz(x.pas),pad:_nz(x.pad),peso:_nz(x.peso),altura:_nz(x.altura),doc:null}));
+ T.odonto=(S.atendsOdonto||[]).map(x=>({id:x.id,data:_dt(x.data),ine:x.ine||null,cnes:x.cnes||null,cbo:x.cbo||null,prof_cns:x.prof||null,cns:x.cns||null,nasc:_dt(x.nasc),sexo:x.sexo||null,gestante:_sn(x.gestante),nec_especiais:_sn(x.necEsp),tipo_consulta:x.consOdonto||null,procs:_ar(x.proc),doc:null}));
+ T.coletivas=(S.coletivas||[]).map(x=>({id:x.id,data:_dt(x.data),ine:x.ine||null,cnes:x.cnes||null,cbo:x.cbo||null,prof_cns:x.prof||null,tipo_atividade:x.atividadeTipo||null,temas_saude:_ar(x.temasSaude),publico_alvo:_ar(x.publicoAlvo),praticas:_ar(x.praticas),num_participantes:_nu(x.numParticipantes),pse:!!(x.pseEducacao||x.pseSaude),doc:{hora:x.hora||null,local:x.local||null,temasReuniao:x.temasReuniao||null,profissionais:x.profissionais||null,participantes:x.participantes||null}}));
+ T.consumo=(S.consumo||[]).map(x=>({id:x.id,data:_dt(x.data),ine:x.ine||null,cnes:x.cnes||null,cns:x.cns||null,cpf:x.cpf||null,nasc:_dt(x.nasc),doc:x}));
+ return T}
+function apiIndicadores(){
+ const ind=[],pen=[],eqs=['ALL',...DB.eq.map(e=>e.id)];
+ for(const cod of IND_ORDER){const d=IND[cod];if(!d)continue;const bp=d.bp||{};const comps=compsOf(cod);
+  for(const comp of comps)for(const eq of eqs){let r=null;try{r=iaIndEquipe(cod,comp,eq)}catch(e){}if(!r)continue;
+   const cob={};for(const[k,c]of Object.entries(r.cov||{}))cob[k]={item:(bp[k]||[0,k==='NM'?'Atendimento no periodo':k])[1],...c};
+   let c1=null;if(cod==='C1'){try{c1=c1PorAtendimento(comp,eq)}catch(e){}}
+   ind.push({cod,competencia:comp,equipe:eq,nome:d.nome,valor:r.valor,classificacao:r.cls,denominador:r.den,pendentes:r.pend,cobertura:cob,c1_por_atendimento:c1})}
+  const ult=comps[comps.length-1];if(!ult)continue;
+  let E=[];try{E=enrich(rowsFor(cod,ult,'ALL'),cod)}catch(e){}
+  for(const x of E){if(!x.e||!x.e.dn)continue;const p=x.p,r=x.r,e=eqByINE(r.ine);
+   pen.push({cod,competencia:ult,chave:p?'P'+p.cod:rowKey(r)+'|'+r.ine,pessoa_cod:p?p.cod:null,nome:(p&&p.nome)||r.nome||null,cpf:r.cpf||(p&&p.cpf)||null,cns:r.cns||(p&&p.cns)||null,nasc:_dt(r.nasc||(p&&p.nasc)),equipe:x.eq||(e?e.id:null),microarea:x.ma||null,pontos:x.e.score,maximo:x.e.max,
+    pendentes:(x.e.pend||[]).map(k=>k+' - '+((bp[k]||[0,k==='NM'?'Atendimento no periodo':k])[1])),feitas:x.e.ok||[]})}}
+ return{indicadores:ind,pendencias:pen}}
+async function apiEnviar(tabela,linhas,chave,prog){
+ const LOTE=tabela==='consumo'||tabela==='pendencias'?800:2000;const total=Math.max(1,Math.ceil(linhas.length/LOTE));
+ for(let i=0;i<total;i++){const parte=linhas.slice(i*LOTE,(i+1)*LOTE);
+  let tent=0;for(;;){try{const r=await fetch(API_SYNC_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+chave},
+     body:JSON.stringify({tabela,inicio:i===0,fim:i===total-1,linhas:parte})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||('HTTP '+r.status));break}
+   catch(e){if(++tent>=3||/chave/.test(e.message))throw new Error(tabela+': '+e.message);await new Promise(ok=>setTimeout(ok,1500*tent))}}
+  prog(tabela,Math.min(linhas.length,(i+1)*LOTE),linhas.length)}}
+async function apiSincronizar(){
+ const chave=localStorage.getItem(API_KEY_LS)||'';const st=$('#apiSt');const bt=$('#apiGo');
+ if(!chave){toast('Informe a chave de sincronizacao primeiro');return}
+ bt.disabled=true;const msg=t=>{if(st)st.innerHTML=t};
+ try{msg('Preparando os dados…');await new Promise(ok=>setTimeout(ok,30));
+  const T=apiTabelas();msg('Calculando indicadores…');await new Promise(ok=>setTimeout(ok,30));
+  const I=apiIndicadores();T.indicadores=I.indicadores;T.pendencias=I.pendencias;
+  const ordem=['equipes','familias','pessoas','profissionais','indicadores','pendencias','coletivas','consumo','odonto','visitas','atendimentos','procedimentos'];
+  for(const t of ordem)await apiEnviar(t,T[t]||[],chave,(tb,n,tot)=>msg(`Enviando <b>${tb}</b>: ${n.toLocaleString('pt-BR')} de ${tot.toLocaleString('pt-BR')}…`));
+  const quando=new Date().toISOString();localStorage.setItem(API_LAST_LS,quando);
+  logAction('Base enviada para a API do Duet',ordem.map(t=>t+': '+(T[t]||[]).length).join(' · '));
+  msg('✓ Sincronizado em '+new Date(quando).toLocaleString('pt-BR'));toast('Base enviada para a API ✓')}
+ catch(e){msg('<span style="color:#c0392b">Erro: '+esc(e.message)+'</span>');toast('Falha ao sincronizar')}
+ finally{bt.disabled=false}}
+function apiCardHTML(){if(PERFIL.papel!=='admin')return'';const ult=localStorage.getItem(API_LAST_LS);const tem=!!localStorage.getItem(API_KEY_LS);
+ return`<div class="card" style="margin-bottom:14px"><h3>API para o Duet</h3>
+  <p class="small">Envia uma cópia da base (cadastro, fichas do e-SUS, indicadores e listas de busca ativa) para o servidor da API, que o Duet consulta. Sincronize sempre que importar dados novos.</p>
+  <div class="bar"><input type="password" id="apiKey" placeholder="${tem?'Chave salva neste aparelho':'Chave de sincronização'}" style="min-width:260px"><button class="btn" id="apiSave">Salvar chave</button><button class="btn pri" id="apiGo">Sincronizar com a API</button></div>
+  <p class="mini" id="apiSt" style="margin:8px 0 0">${ult?'Última sincronização: '+new Date(ult).toLocaleString('pt-BR'):'Ainda não sincronizado.'}</p></div>`}
+function apiCardWire(){const s=$('#apiSave'),g=$('#apiGo');if(!s)return;
+ s.onclick=()=>{const v=($('#apiKey').value||'').trim();if(!v){toast('Digite a chave');return}localStorage.setItem(API_KEY_LS,v);$('#apiKey').value='';toast('Chave salva neste aparelho ✓');render()};
+ g.onclick=apiSincronizar}
 function vConfig(m){const ne=Object.keys(S.pEdit).length,nf=Object.keys(S.fEdit).length;
   m.innerHTML=head('Dados e backup','Os dados ficam salvos na nuvem (acesso com login) e numa cópia neste aparelho. Mesmo assim, baixe um backup de vez em quando.')+
   `<div class="card" style="margin-bottom:14px"><h3>Contar o que as fichas do e-SUS confirmam</h3>
     <p class="small">Com esta opção ligada, quando as fichas importadas cumprem o critério do item, o sistema <b>marca o item como realizado e corrige a pontuação</b>, sem esperar a próxima lista do ministério. Esses vistos aparecem com <b>eSUS</b> em cima, para você sempre saber o que veio da lista oficial e o que veio do atendimento registrado. Desligando, o sistema volta a mostrar só o que o ministério enviou.</p>
     <label class="split small" style="padding:8px 0"><span>Contar automaticamente os itens que o e-SUS confirma</span><input type="checkbox" id="cfgAuto" ${S.autoEsus!==false?'checked':''}></label>
     <p class="mini">A pontuação do painel, dos relatórios e dos painéis das equipes segue esta opção.</p></div>
+  ${apiCardHTML()}
   <div class="grid g3">
    <div class="card"><h3>Backup</h3><p class="small">Salva alterações de cadastro, profissionais, vínculos e listas importadas em um arquivo. Inclui o cadastro base — serve como cópia de segurança completa.</p>
      <div class="bar"><button class="btn pri" id="bk">Baixar backup (.json)</button><button class="btn" id="rs">Restaurar backup</button><input type="file" id="rsf" accept=".json" hidden></div>
@@ -1940,6 +2007,7 @@ function vConfig(m){const ne=Object.keys(S.pEdit).length,nf=Object.keys(S.fEdit)
   <div class="card" style="margin-top:14px"><h3>Histórico de alterações <small>${S.log.length} registros</small></h3>
    <div class="tw" style="max-height:440px"><table><thead><tr><th>Quando</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody>${S.log.slice(0,400).map(l=>`<tr><td class="small" style="white-space:nowrap">${new Date(l.quando).toLocaleString('pt-BR')}</td><td>${esc(l.acao)}</td><td class="small">${esc(l.detalhe)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Nada ainda.</td></tr>'}</tbody></table></div></div>
   <div class="warn" style="margin-top:14px">⚠️ Este sistema contém CPF, CNS e dados de saúde de toda a população cadastrada (LGPD). Não compartilhe sua senha, clique em <b>Sair</b> (no botão ☁ do topo) ao usar computador de terceiros, não envie o backup por WhatsApp/e-mail pessoal e guarde-o em local restrito.</div>`;
+  apiCardWire();
   const _ca=$('#cfgAuto');if(_ca)_ca.onchange=async()=>{S.autoEsus=_ca.checked;await save('autoEsus');limparCaches();
    logAction('Contagem pelo e-SUS '+(S.autoEsus?'ligada':'desligada'),'Itens confirmados pelas fichas importadas '+(S.autoEsus?'passam a contar na pontuacao':'deixam de contar na pontuacao'));
    PAINEL.agendar();toast(S.autoEsus?'Ligado: o que as fichas confirmam passa a contar \u2713':'Desligado: s\u00f3 conta o que o minist\u00e9rio enviou');render()};

@@ -1318,7 +1318,7 @@ function vPendencias2(m){
  const teams=[...new Set(all.map(p=>p.eq))];
  if(pendUI2.eq!=='ALL'&&!teams.includes(pendUI2.eq))pendUI2.eq='ALL';
  const rows=all.filter(p=>(pendUI2.eq==='ALL'||p.eq===pendUI2.eq)&&(pendUI2.cod==='ALL'||p.cod===pendUI2.cod)&&(!admin||pendUI2.status==='ALL'||(pendUI2.status==='late'?p2late(p2get(p)):(p2get(p).status||'aberto')===pendUI2.status))).sort((a,b)=>pendUI2.ord==='pend'?b.pend-a.pend:b.impacto-a.impacto);
- m.innerHTML=head('Central de pendências',comp?'Busca ativa · '+compLabel(comp):'Nenhuma competência importada')+
+ m.innerHTML=head('Central de pendências',comp?'Busca ativa · '+compLabel(comp):'Nenhuma competência importada',admin?'<button class="btn" id="p2report">Relatório / PDF</button>':'')+
  `<div class="grid g3"><div class="card kpi"><span class="l">Pendências por indicador</span><span class="v">${fmt(rows.reduce((s,p)=>s+(p.pend||0),0))}</span><span class="s">Uma pessoa pode aparecer em mais de um indicador</span></div><div class="card kpi"><span class="l">Equipes com pendências</span><span class="v">${new Set(rows.map(p=>p.eq)).size}</span></div><div class="card kpi"><span class="l">Indicadores com pendências</span><span class="v">${new Set(rows.map(p=>p.cod)).size}</span></div></div>
  <section class="card" style="margin-top:14px"><h3>Fila de busca ativa</h3><div class="bar noprint" style="margin-bottom:14px">
  <label>Equipe <select id="p2eq"><option value="ALL">Todas as disponíveis</option>${teams.map(e=>`<option value="${esc(e)}" ${pendUI2.eq===e?'selected':''}>${esc(eqName(e))}</option>`).join('')}</select></label>
@@ -1327,7 +1327,7 @@ function vPendencias2(m){
  <div class="tw"><table><thead><tr><th>Equipe</th><th>Indicador</th><th class="num">Pendentes</th><th class="num">Denominador</th><th class="num">Impacto estimado</th>${admin?'<th>Acompanhamento gerencial</th>':''}<th>Ação</th></tr></thead><tbody>${rows.map((p,i)=>`<tr><td>${esc(eqName(p.eq))}</td><td>${p.cod} · ${esc(IND[p.cod].curto)}</td><td class="num"><b>${p.archived?'—':fmt(p.pend)}</b></td><td class="num">${p.archived?'—':fmt(p.den)}</td><td class="num">${p.archived?'—':f1(p.impacto)+' pts'}</td>${admin?`<td><b>${esc(p2statuses[p2get(p).status]||p2statuses.aberto)}</b>${p2late(p2get(p))?' <span class="tag red">Prazo vencido</span>':''}<div class="mini">${esc(p2get(p).responsavel||'Sem responsável')} · ${esc(p2get(p).prazo||'Sem prazo')}</div><button class="btn sm" data-p2edit="${i}">Acompanhar</button></td>`:''}<td><button class="btn sm pri" data-p2="${i}" ${p.archived?'disabled':''}>Abrir lista</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nenhuma pendência encontrada nos dados disponíveis para estes filtros.</td></tr>'}</tbody></table></div>
  <p class="mini">Impacto estimado pelo cálculo existente; não representa garantia de aumento na pontuação oficial. A fila não substitui avaliação clínica.</p></section>`;
  for(const [id,key] of [['p2eq','eq'],['p2cod','cod'],['p2ord','ord']])$('#'+id).onchange=e=>{pendUI2[key]=e.target.value;render()};
- if(admin){$('#p2statfilter').onchange=e=>{pendUI2.status=e.target.value;render()};$('[data-p2edit]',m).forEach(b=>b.onclick=()=>p2edit(rows[+b.dataset.p2edit]))}
+ if(admin){$('#p2report').onclick=()=>{Object.assign(UI.rel,{tipo:'pendgestao',eq:pendUI2.eq,quadri:''});UI.view='rel';render()};$('#p2statfilter').onchange=e=>{pendUI2.status=e.target.value;render()};$('[data-p2edit]',m).forEach(b=>b.onclick=()=>p2edit(rows[+b.dataset.p2edit]))}
  $('[data-p2]',m).forEach(b=>b.onclick=()=>{const p=rows[Number(b.dataset.p2)];if(!p)return;Object.assign(UI.ind,{cod:p.cod,comp,eq:p.eq,tab:'lista',ma:'',pend:'ALL',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
 }
 
@@ -1930,20 +1930,31 @@ function relFamilias(eqId){const fs=[...DB.fam.values()].filter(f=>eqId==='ALL'|
  const byMa={};for(const f of fs){const k=(f.eq||'—')+'|'+(f.ma||'—');(byMa[k]=byMa[k]||[]).push(f)}
  const blocks=Object.keys(byMa).sort().map(k=>{const eq=k.split('|')[0],ma=k.split('|')[1],info=DB.ma[k];return `<div class="rep-block" style="margin-bottom:16px"><h3 class="rep-title" style="font-size:14px">${eqChip(eq)} · MA ${esc(ma)} <span class="muted small">${info?esc(info.acs||''):''} · ${byMa[k].length} família(s)</span></h3><div class="tw"><table><thead><tr><th>Nº</th><th>Endereço</th><th>Complemento</th><th>Telefone</th><th class="num">Pessoas</th></tr></thead><tbody>${byMa[k].map(f=>{const mem=(DB.members.get(f.cod)||[]).filter(p=>p.situacao==='Ativo');return `<tr><td>${esc(f.num||'—')}</td><td>${esc(endereco(f))||'—'}</td><td class="small">${esc(f.compl||'')}</td><td class="small">${esc(f.tel||'')}</td><td class="num">${mem.length}</td></tr>`}).join('')}</tbody></table></div></div>`}).join('');
  return relHead('Famílias por microárea',`${eqId==='ALL'?'todas as equipes':eqName(eqId)} · ${fs.length} família(s)`)+blocks}
+
+function relPendGestao2(comp,eq){
+ if(PERFIL.papel!=='admin')return '';
+ const live=prioridades().filter(p=>p.comp===comp),by=new Map(live.map(p=>[p2key(p),p]));
+ for(const k of Object.keys(S.pendGestao2||{})){try{const [co,e,cod]=JSON.parse(k);if(co===comp&&DB.eqById[e]&&IND[cod]&&!by.has(k))by.set(k,{comp:co,eq:e,cod,pend:null})}catch(e){}}
+ const rows=[...by.values()].filter(p=>eq==='ALL'||p.eq===eq).sort((a,b)=>Number(p2late(p2get(b)))-Number(p2late(p2get(a)))||String(eqName(a.eq)).localeCompare(String(eqName(b.eq)))||a.cod.localeCompare(b.cod));
+ return prCab('Acompanhamento administrativo de pendências',(comp?compLabel(comp):'Sem competência')+' · '+(eq==='ALL'?'Todas as equipes':eqName(eq)))+
+ `<div class="grid g3" style="margin-bottom:12px"><div class="card kpi"><span class="l">Ações exibidas</span><span class="v">${fmt(rows.length)}</span></div><div class="card kpi"><span class="l">Prazos vencidos</span><span class="v">${fmt(rows.filter(p=>p2late(p2get(p))).length)}</span></div><div class="card kpi"><span class="l">Ações administrativas concluídas</span><span class="v">${fmt(rows.filter(p=>p2get(p).status==='concluido').length)}</span></div></div>
+ <table><thead><tr><th>Equipe / indicador</th><th>Pendências atuais</th><th>Responsável / prazo</th><th>Status / andamento</th></tr></thead><tbody>${rows.map(p=>{const t=p2get(p);return `<tr><td>${esc(eqName(p.eq))}<br>${p.cod} · ${esc(IND[p.cod].curto)}</td><td>${p.pend==null?'—':fmt(p.pend)}</td><td>${esc(t.responsavel||'Não atribuído')}<br>${t.prazo?esc(brDate(t.prazo)):'Sem prazo'}${p2late(t)?'<br><b>Prazo vencido</b>':''}</td><td><b>${esc(p2statuses[t.status]||p2statuses.aberto)}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.nota||'')}</div></td></tr>`}).join('')||'<tr><td colspan="4">Nenhuma ação disponível.</td></tr>'}</tbody></table><p class="mini">Uso interno. Status administrativo não confirma resolução no SIAPS. Ausência de resultado atual é indicada por traço.</p>`+prAss();
+}
 function vRel(m){const s=UI.rel;const comps=allComps();s.comp=compAtual();
+  if(s.tipo==='pendgestao'&&PERFIL.papel!=='admin')s.tipo='gestao';
   if(!IND[s.cod])s.cod='C5';if(s.eq!=='ALL'&&!DB.eqById[s.eq])s.eq='ALL';
   const quads=quadriAll([]);
   const eqAll=`<select id="relEq"><option value="ALL" ${s.eq==='ALL'?'selected':''}>Todas as equipes</option>${DB.eq.map(e=>`<option value="${e.id}" ${s.eq===e.id?'selected':''}>${e.nome}</option>`).join('')}</select>`;
   let extra='';
   if(s.tipo==='equipe')extra=`<select id="relEq">${DB.eq.map(e=>`<option value="${e.id}" ${s.eq===e.id?'selected':''}>${e.nome}</option>`).join('')}</select>`;
-  if(s.tipo==='familias')extra=eqAll;
+  if(s.tipo==='familias'||s.tipo==='pendgestao')extra=eqAll;
   if(s.tipo==='atvcoletiva')extra=eqAll;
   if(s.tipo==='busca'){const vdSel=`<select id="relVd"><option value="">Visitas: todas</option>${[['30','Sem visita há 30+ dias'],['60','Sem visita há 60+ dias'],['90','Sem visita há 90+ dias'],['180','Sem visita há 180+ dias'],['nunca','Nunca visitado']].map(([v,t])=>`<option value="${v}" ${s.vdias===v?'selected':''}>${t}</option>`).join('')}</select>`;extra=`<select id="relCod">${IND_ORDER.map(c=>`<option value="${c}" ${s.cod===c?'selected':''}>${c} ${IND[c].curto}</option>`).join('')}</select>`+eqAll+vdSel;}
   if(s.tipo==='ficha')extra=`<input type="search" id="relPq" placeholder="Nome ou CPF…" value="${esc(s.pq||'')}" style="min-width:240px">`;
   const quadriSel=`<select id="relQ"><option value="">Todos os quadrimestres</option>${quads.map(q=>`<option value="${q}" ${s.quadri===q?'selected':''}>${quadriLabel(q)}</option>`).join('')}</select>`;
   m.innerHTML=head('Relatórios','Relatórios prontos para imprimir ou salvar em PDF (formato A4).',`<button class="btn" id="relAcsXls">📥 Planilha por ACS</button><button class="btn pri" id="relPrint">🖨 Imprimir / Salvar PDF</button>`)+
    `<div class="card noprint"><div class="bar">
-     <select id="relTipo">${[['gestao','Resumo para a gestão'],['consolidado','Consolidado (quadrimestre)'],['equipe','Relatório por equipe'],['busca','Busca ativa por ACS'],['familias','Famílias por microárea'],['atvcoletiva','Atividade coletiva (educação em saúde)'],['ficha','Ficha da pessoa']].map(([v,t])=>`<option value="${v}" ${s.tipo===v?'selected':''}>${t}</option>`).join('')}</select>
+     <select id="relTipo">${[['gestao','Resumo para a gestão'],['consolidado','Consolidado (quadrimestre)'],['equipe','Relatório por equipe'],['busca','Busca ativa por ACS'],['familias','Famílias por microárea'],['atvcoletiva','Atividade coletiva (educação em saúde)'],...(PERFIL.papel==='admin'?[['pendgestao','Acompanhamento das pendências']]:[]),['ficha','Ficha da pessoa']].map(([v,t])=>`<option value="${v}" ${s.tipo===v?'selected':''}>${t}</option>`).join('')}</select>
      ${s.comp?`<span class="chip" title="A competência é escolhida no topo da tela">Competência ${compLabel(s.comp)}</span>`:''}
      ${['gestao','consolidado','equipe','busca','atvcoletiva'].includes(s.tipo)?quadriSel:''}${extra}</div>
      <p class="mini" style="margin:10px 0 0">Dica: na janela de impressão escolha "Salvar como PDF" para gerar o arquivo, ou imprima direto em folha A4.</p></div>
@@ -1956,6 +1967,7 @@ function vRel(m){const s=UI.rel;const comps=allComps();s.comp=compAtual();
   if($('#relVd'))$('#relVd').onchange=e=>{s.vdias=e.target.value;render()};
   if($('#relPq'))$('#relPq').oninput=e=>{s.pq=e.target.value;renderOut()};
   function renderOut(){const o=$('#relOut');
+    if(s.tipo==='pendgestao'){o.innerHTML=PERFIL.papel==='admin'?relPendGestao2(s.comp,s.eq):'<div class="warn">Acesso restrito à coordenação.</div>';return}
     if(!comps.length&&s.tipo!=='ficha'&&s.tipo!=='familias'&&s.tipo!=='atvcoletiva'){o.innerHTML='<div class="empty">Importe listas do SIAPS para gerar relatórios.</div>';return}
     if(s.quadri&&s.tipo!=='atvcoletiva'){const mm=compsQuadri(s.quadri),disp=[...new Set(allComps())].sort(),inQ=disp.filter(c=>mm.includes(c));if(!inQ.length){o.innerHTML=prCab('Relatórios','')+`<div class="warn" style="margin-top:10px">Nenhuma lista do SIAPS foi importada no <b>${quadriLabel(s.quadri)}</b>.<br>Competências disponíveis: <b>${disp.map(compLabel).join(', ')||'nenhuma'}</b>.<br>Escolha "<b>Todos os quadrimestres</b>" ou importe as listas desse período em <b>Importar dados</b>.</div>`+prAss();return}}
     if(s.tipo==='gestao')o.innerHTML=relGestao(s.comp,s.quadri)+prAss();

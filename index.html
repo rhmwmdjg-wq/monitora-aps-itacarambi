@@ -313,7 +313,7 @@ button:focus-visible,summary:focus-visible,[role=button]:focus-visible{outline:3
 @media(max-width:900px){.topbar .searchbox{flex:1 1 48px}.topbar .spacer{display:none}.topbar{padding:8px 12px}.top h1{font-size:22px}.card{padding:14px}.topbar .btn{padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){#side,.navsection summary::after{transition:none}}
 }
-</style>
+@media screen{.aps-ind-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}.aps-ind-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;min-width:0}.aps-ind-card:hover{border-color:var(--brand);background:#f7fbfa}.aps-ind-card b{min-height:40px}.aps-ind-card strong{font-size:26px;color:var(--brand-ink);font-variant-numeric:tabular-nums}}</style>
 <script src="supabase.min.js"></script></head>
 <body><div class="overlay" id="ovl"></div>
 <div class="app"><aside id="side"><div class="logo"><div class="mk">APS</div><div><b>Monitora APS</b><small>Itacarambi · MG</small></div></div><nav id="nav"></nav>
@@ -1245,7 +1245,8 @@ function alertasHome(){const hoje=TODAY.toISOString().slice(0,10);
 }
 function vHome(m){
   const comp=compAtual();const P=ativos();const F=[...DB.fam.values()].filter(f=>f.qtd>0);
-  const noBom=IND_ORDER.filter(c=>{const rows=rowsFor(c,comp,'ALL');if(!rows.length)return false;const v=computeInd(c,rows).valor;return v!=null&&(c==='C1'?v>50:v>50)}).length;
+  const resumo=IND_ORDER.map(c=>{const rows=comp?rowsFor(c,comp,'ALL'):[];const calc=rows.length?computeInd(c,rows):null;const valor=calc&&calc.den>0?calc.valor:null;return {cod:c,valor,den:calc?calc.den:0,classe:classif(valor,c)}});
+  const noBom=resumo.filter(x=>['Bom','Ótimo'].includes(x.classe)).length;
   const semCpf=P.filter(p=>!p.cpf).length;
   let naoLoc=0;for(const imp of S.imports)if(imp.comp===comp)for(const r of imp.rows)if(!matchRow(r).p)naoLoc++;
   const prio=prioridades().slice(0,5);
@@ -1258,6 +1259,7 @@ function vHome(m){
     <div class="card kpi"><span class="l">Não localizados no SIAPS</span><span class="v">${fmt(naoLoc)}</span><span class="s">precisam de vínculo no cadastro</span></div>
     <div class="card kpi"><span class="l">Cadastros sem CPF</span><span class="v">${fmt(semCpf)}</span><span class="s">${f1(pct(semCpf,P.length))}% — dificultam o cruzamento</span></div>
   </div>
+  <section class="card" style="margin-top:14px"><h3>Indicadores C1–C7 <small>Resultados locais da competência</small></h3><div class="aps-ind-grid">${resumo.map(x=>`<button class="aps-ind-card" data-home-ind="${x.cod}"><span class="mini">${x.cod}</span><b>${esc(IND[x.cod].curto)}</b><strong>${x.valor==null?'—':f1(x.valor)}</strong>${clsHTML(x.valor,x.cod)}<span class="mini">${x.valor==null?'Sem resultado calculável':fmt(x.den)+' no denominador'}</span><span class="mini">Ver detalhes ›</span></button>`).join('')}</div><p class="mini">Resultados calculados a partir das listas importadas; conferir com o SIAPS.</p></section>
   ${(backupDias()===null||backupDias()>7)?`<div class="warn noprint" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>⚠️ ${S.lastBackup?`Faz <b>${backupDias()} dias</b> que você não baixa um backup.`:'Você ainda não baixou nenhum backup.'} Guarde uma cópia em local seguro (LGPD).</span><button class="btn sm pri" id="bkNow">Baixar backup agora</button></div>`:''}
   <div class="homegrid">
     <div class="card"><h3>Prioridades de busca ativa <small>maior impacto primeiro</small></h3>
@@ -1285,6 +1287,7 @@ function vHome(m){
          </div>`})()}
      </div>
    </div>`;
+   $('[data-home-ind]',m).forEach(b=>b.onclick=()=>{Object.assign(UI.ind,{cod:b.dataset.homeInd,comp,eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
    $('#goImp2').onclick=()=>{UI.view='imp';render()};$('#goIA').onclick=()=>{UI.ia=Object.assign(UI.ia||{},{tab:'resumo'});UI.view='ia';render()};const bkn=$('#bkNow');if(bkn)bkn.onclick=baixarBackup;
    $$('[data-al]',m).forEach(b=>b.onclick=()=>modalPessoa(b.dataset.al));
   $$('[data-go]',m).forEach(b=>b.onclick=()=>{UI.view=b.dataset.go;render()});

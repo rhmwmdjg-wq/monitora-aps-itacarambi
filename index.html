@@ -2282,15 +2282,34 @@ function tAcsPessoas(F){const g={};for(const v of F){const k=v.cns||v.id;(g[k]=g
 function tAcsLista(F){const L=[...F].sort((a,b)=>String(a.data).localeCompare(String(b.data))||String(a.prof).localeCompare(String(b.prof)));const cap=L.slice(0,600);
  const rows=cap.map(v=>{const p=personOfVisit(v),e=eqByINE(v.ine);return `<tr><td class="small">${brDate(v.data)}</td><td class="small">${TURNO[v.turno]||v.turno||'—'}</td><td>${esc(DESFECHO[v.desfecho]||('Desfecho '+v.desfecho))}</td><td class="small">${esc(acsName(v.prof))}</td><td class="small">${e?eqChip(e.id):'INE '+esc(v.ine)}</td><td class="small">MA ${esc(v.ma||'—')}${v.fora?' <span class="tag">fora da área</span>':''}</td><td>${p?`<b>${esc(p.nome)}</b>`:'<span class="tag red">não localizado</span>'} <span class="mini">${esc(v.cns)}</span> ${catOf(v).map(c=>'<span class="tag blue">'+CATS_ACS_NOME[c]+'</span>').join(' ')}</td></tr>`}).join('');
  return `<h3>Lista detalhada <small>${L.length} visita(s)${L.length>600?' — mostrando 600; exporte para ver todas':''}</small></h3><div class="tw" style="max-height:640px"><table><thead><tr><th>Data</th><th>Turno</th><th>Desfecho</th><th>ACS</th><th>Equipe</th><th>Microárea</th><th>Pessoa visitada</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="muted">—</td></tr>'}</tbody></table></div>`}
-function tAcsCobertura(F){const porMa={};let semFam=0;
- for(const v of F){const e=eqByINE(v.ine);const k=(e?e.id:'__'+v.ine)+'|'+(v.ma||'—');const o=porMa[k]=porMa[k]||{fam:new Set(),vis:0,real:0};o.vis++;if(v.desfecho==='1')o.real++;const p=personOfVisit(v);if(p&&p.fam)o.fam.add(p.fam);else semFam++}
- const rows=Object.keys(porMa).map(k=>{const sp=k.split('|'),eqId=sp[0],ma=sp[1],o=porMa[k],e=DB.eqById[eqId],m=DB.ma[eqId+'-'+ma]||((S.eqCfg[eqId]||{}).maAcs||{})[ma]&&{acs:((S.eqCfg[eqId]||{}).maAcs||{})[ma].nome};const totalF=eqId.startsWith('__')?0:[...DB.fam.values()].filter(f=>f.eq===eqId&&f.ma===ma).length;return{k,eqId,ma,o,e,acs:m?m.acs:'',totalF}});
- rows.sort((a,b)=>(b.totalF?b.o.fam.size/b.totalF:0)-(a.totalF?a.o.fam.size/a.totalF:0));
- const trs=rows.map(r=>{const pctv=r.totalF?r.o.fam.size/r.totalF*100:0;return `<tr><td>${r.e?eqChip(r.eqId):'INE '+esc(r.eqId.slice(2))}</td><td>MA ${esc(r.ma||'—')}</td><td class="small">${esc(r.acs||'—')}</td><td class="num">${fmt(r.totalF)}</td><td class="num">${fmt(r.o.fam.size)}</td><td class="num"><b>${f1(pctv)}%</b></td><td class="num">${fmt(r.o.real)}</td><td class="num">${fmt(r.o.vis)}</td></tr>`}).join('');
- return `<h3>Cobertura de visitas por ACS (famílias)</h3>
-  <div class="mini" style="margin-bottom:8px">Famílias visitadas = famílias com pelo menos 1 visita realizada no período · % = famílias visitadas ÷ famílias cadastradas na microárea</div>
-  ${semFam?`<div class="info" style="margin-bottom:10px">${semFam} visita(s) de pessoas não localizadas no cadastro não entram na contagem de famílias.</div>`:''}
-  <div class="tw"><table><thead><tr><th>Equipe</th><th>MA</th><th>ACS</th><th class="num">Famílias na área</th><th class="num">Famílias visitadas</th><th class="num">% cobertura</th><th class="num">Visitas realizadas</th><th class="num">Visitas (filtro)</th></tr></thead><tbody>${trs||'<tr><td colspan="8" class="muted">—</td></tr>'}</tbody></table></div>`}function tAcsFamilias(F){const g={};let semFam=0;
+
+function tAcsCobertura(F){
+ const state=UI.acs, groups=new Map();let semFam=0,fora=0;
+ const key=(eq,ma)=>JSON.stringify([String(eq),String(ma)]);
+ for(const e of DB.eq){
+  if(isEquipe()&&String(e.id)!==String(PERFIL.equipe))continue;
+  if(state.ine!=='ALL'&&onlyDig(e.ine||'')!==onlyDig(state.ine))continue;
+  for(const [ma] of e.mas){
+   if(state.ma!=='ALL'&&String(ma)!==String(state.ma))continue;
+   const info=DB.ma[e.id+'-'+ma],cfg=((S.eqCfg[e.id]||{}).maAcs||{})[ma]||{};
+   if(state.prof!=='ALL'&&cfg.cns&&String(cfg.cns)!==String(state.prof))continue;
+   groups.set(key(e.id,ma),{e,ma,acs:info?.acs||cfg.nome||'',total:new Set(),visited:new Set(),vis:0,real:0});
+  }
+ }
+ for(const f of DB.fam.values()){const g=groups.get(key(f.eq,f.ma));if(g)g.total.add(f.cod)}
+ for(const v of F){
+  const e=eqByINE(v.ine);const g=e&&groups.get(key(e.id,v.ma));
+  if(!g){fora++;continue}g.vis++;if(String(v.desfecho)!=='1')continue;g.real++;
+  const p=personOfVisit(v);if(!p||!p.fam||!g.total.has(p.fam)){semFam++;continue}g.visited.add(p.fam);
+ }
+ const rows=[...groups.values()].filter(g=>state.prof==='ALL'||g.vis>0).sort((a,b)=>(a.total.size?a.visited.size/a.total.size:2)-(b.total.size?b.visited.size/b.total.size:2));
+ const total=rows.reduce((s,g)=>s+g.total.size,0),visited=rows.reduce((s,g)=>s+g.visited.size,0);
+ return `<h3>Cobertura de visitas por ACS (famílias)</h3><div class="grid g3" style="margin-bottom:14px"><div class="card kpi"><span class="l">Famílias cadastradas nas áreas exibidas</span><span class="v">${fmt(total)}</span></div><div class="card kpi"><span class="l">Famílias com visita realizada</span><span class="v">${fmt(visited)}</span></div><div class="card kpi"><span class="l">Cobertura no período filtrado</span><span class="v">${total?f1(100*visited/total)+'%':'—'}</span></div></div>
+ <p class="mini">Conta uma família uma única vez, somente com visita de desfecho realizado e vínculo à microárea correspondente. O denominador é o cadastro atual; áreas sem visita registrada são exibidas quando não há filtro de profissional. Não é uma medida oficial do SIAPS.</p>
+ ${semFam||fora?`<div class="info" style="margin-bottom:10px">${fmt(semFam)} visitas realizadas sem família vinculada à área; ${fmt(fora)} registros fora das microáreas exibidas. Não entram na cobertura.</div>`:''}
+ <div class="tw"><table><thead><tr><th>Equipe</th><th>Microárea</th><th>ACS responsável</th><th class="num">Famílias</th><th class="num">Visitadas</th><th class="num">Sem visita registrada</th><th class="num">Cobertura</th><th class="num">Visitas realizadas</th><th class="num">Registros</th></tr></thead><tbody>${rows.map(g=>`<tr><td>${eqChip(g.e.id)}</td><td>MA ${esc(g.ma)}</td><td>${esc(g.acs||'—')}</td><td class="num">${fmt(g.total.size)}</td><td class="num">${fmt(g.visited.size)}</td><td class="num">${fmt(g.total.size-g.visited.size)}</td><td class="num"><b>${g.total.size?f1(100*g.visited.size/g.total.size)+'%':'—'}</b></td><td class="num">${fmt(g.real)}</td><td class="num">${fmt(g.vis)}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">Nenhuma microárea disponível neste filtro.</td></tr>'}</tbody></table></div>`;
+}
+function tAcsFamilias(F){const g={};let semFam=0;
  for(const v of F){const p=personOfVisit(v);if(!p||!p.fam){semFam++;continue}(g[p.fam]=g[p.fam]||{f:famOf(p),pes:new Set(),vis:[]}).pes.add(p.cod);g[p.fam].vis.push(v)}
  const rows=Object.values(g).map(x=>{const f=x.f,m=DB.ma[f.eq+'-'+f.ma],mem=(DB.members.get(f.cod)||[]).filter(p=>p.situacao==='Ativo').length,datas=[...new Set(x.vis.map(v=>brDate(v.data)))].join(', ');return{f,x,mem,datas,m}});
  rows.sort((a,b)=>String(a.f.eq||'').localeCompare(String(b.f.eq||''))||String(a.f.ma||'').localeCompare(String(b.f.ma||''))||String(a.f.num||'').localeCompare(String(b.f.num||'')));

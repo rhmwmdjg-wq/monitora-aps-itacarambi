@@ -1288,6 +1288,7 @@ function vHome(m){
      </div>
    </div>`;
    $('[data-home-ind]',m).forEach(b=>b.onclick=()=>{Object.assign(UI.ind,{cod:b.dataset.homeInd,comp,eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
+   $$('[data-home-ind]',m).forEach(b=>b.onclick=()=>{Object.assign(UI.ind,{cod:b.dataset.homeInd,comp,eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
    $('#goImp2').onclick=()=>{UI.view='imp';render()};$('#goIA').onclick=()=>{UI.ia=Object.assign(UI.ia||{},{tab:'resumo'});UI.view='ia';render()};const bkn=$('#bkNow');if(bkn)bkn.onclick=baixarBackup;
    $$('[data-al]',m).forEach(b=>b.onclick=()=>modalPessoa(b.dataset.al));
   $$('[data-go]',m).forEach(b=>b.onclick=()=>{UI.view=b.dataset.go;render()});

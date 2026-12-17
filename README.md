@@ -1,5 +1,7 @@
 # Monitora APS · Itacarambi
 
+> **Versão de desenvolvimento.** [Homologação, testes e reversão](docs/VALIDACAO-2.0.md) • [Roteiro de conferência de permissões](tests/rls-leitura.sql). A página oficial continua separada.
+
 Sistema de monitoramento da Atenção Primária à Saúde de Itacarambi (MG).
 
 - Página: publicada via GitHub Pages (`index.html`).
@@ -58,10 +60,10 @@ A cada atualização do sistema, a janela **✨ Novidades** abre sozinha mostran
 
 Na tela **Dados e backup** (perfil `admin`) existe o cartão **API para o Duet**: ele envia uma cópia da base
 (cadastro, fichas do e-SUS, indicadores C1–C7 e listas de busca ativa) para o projeto Supabase da API
-(`jkxqkaibmpbsfehobesk`, esquema `monitora`). A chave de sincronização fica só no navegador de quem sincroniza.
+(`jkxqkaibmpbsfehobesk`, esquema `monitora`). Na versão de desenvolvimento, o envio exige a chave a cada operação. O aplicativo não reutiliza a chave que versões anteriores possam ter armazenado. A integração fica desabilitada fora da origem oficial.
 
 - `supabase/sql/2026-12-15-api-duet.sql` — tabelas, papel somente leitura e dicionário.
 - `supabase/functions/monitora-sync` — recebe a sincronização (chave `sync`).
 - `supabase/functions/monitora-api` — conector MCP + REST somente leitura (chave `api`).
 
-Nenhuma chave fica neste repositório; só os hashes ficam na tabela `monitora.chaves`.
+Use somente chaves publicáveis no front-end. Guarde segredos fora do repositório. As chaves do conector são verificadas por hash na tabela `monitora.chaves`.

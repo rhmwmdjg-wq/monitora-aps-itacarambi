@@ -1131,7 +1131,7 @@ function allComps(){return[...new Set(S.imports.map(i=>i.comp))].sort()}
 
 /* ===================== Navegação ===================== */
 const NAV=[
- {t:'Gestão e monitoramento',items:[['home','Visão geral e pendências','todo'],['ind','Indicadores C1–C7','target'],['equipes','Equipes e profissionais','team']]},
+ {t:'Gestão e monitoramento',items:[['home','Visão geral','todo'],['pendencias','Central de pendências','todo'],['ind','Indicadores C1–C7','target'],['equipes','Equipes e profissionais','team']]},
  {t:'Produção e assistência',items:[['acs','Visitas domiciliares','house'],['atend','Atendimentos e procedimentos','steth'],['coletiva','Atividade coletiva','group'],['vita','Vitamina A','vita'],['consumo','Consumo alimentar','apple'],['notif','Notificação compulsória','alert'],['tabag','Grupo de tabagismo','tabag']]},
  {t:'Cadastros',items:[['esus','Cadastros e-SUS','clip'],['cadastro','Famílias e pessoas','family'],['unif','Unificar cadastros','users']]},
  {t:'Inteligência e relatórios',items:[['rel','Relatórios gerenciais','doc'],['ia','Assistente IA','spark']]},
@@ -1140,7 +1140,7 @@ const NAV=[
 const UI={view:'home',comp:'',notif:{de:'',ate:'',sit:'PEND',prazo:'ALL',ag:'ALL',eq:'ALL',prof:'ALL',q:'',rep:'lista'},imp:{tab:'siaps'},cad:{eq:'',ma:'',q:'',faixa:'',flag:'',page:0,modo:'pessoas',hq:''},ind:{cod:'C5',comp:'',eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''},rel:{tipo:'gestao',cod:'C5',comp:'',eq:'ALL',pq:'',quadri:'',vdias:''},acs:{de:'',ate:'',ine:'ALL',prof:'ALL',ma:'ALL',desfecho:'ALL',q:'',rep:'resumo',mes:'ALL',cat:'ALL'},atend:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',q:'',rep:'resumo',pont:'ALL',cod:'',raca:'ALL'},coletiva:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',tema:'ALL',q:'',rep:'resumo'},consumo:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',q:'',rep:'resumo'},tabag:{tab:'lista',sit:'ALL',eq:'ALL',gr:'ALL',q:''},vita:{rep:'busca',ref:'',eq:'ALL',ma:'ALL',faixa:'ALL',sit:'DEVE',atraso:'',q:'',tel:'ALL',bk:'ALL',vis:'ALL',page:0,crianca:'',gr:'acs',rano:'',foco:'',gano:'',projIni:'',margem:'10',aeq:'',ama:''}};
 const navOpen=new Map();
 function nav(){
- const allowed=k=>isTabag()?k==='tabag':!isEquipe()||['home','ind','rel','acs','atend','vita','notif'].includes(k);
+ const allowed=k=>isTabag()?k==='tabag':!isEquipe()||['home','pendencias','ind','rel','acs','atend','vita','notif'].includes(k);
  const root=$('#nav');
  root.innerHTML=NAV.map((g,i)=>{const items=g.items.filter(([k])=>allowed(k));if(!items.length)return '';
  const active=items.some(([k])=>UI.view===k);const open=active||(navOpen.has(i)?navOpen.get(i):i===0);
@@ -1149,7 +1149,7 @@ function nav(){
  $$('#nav .nav').forEach(b=>b.onclick=()=>{UI.view=b.dataset.v;render();closeSide()});
 }
 function closeSide(){$('#side').classList.remove('open');$('#ovl').classList.remove('on')}
-function render(){if(isTabag())UI.view='tabag';if(isEquipe()&&!['home','ind','rel','acs','atend','vita','notif'].includes(UI.view))UI.view='home';nav();const m=$('main');m.innerHTML='';({home:vHome,ia:vIA,notif:vNotif,tabag:vTabag,ind:vInd,rel:vRel,imp:vImp,acs:vACS,atend:vATEND,vita:vVita,coletiva:vColetiva,consumo:vConsumo,esus:vESUS,cadastro:vCadastro,unif:vUnif,equipes:vEquipes,config:vConfig,acessos:vAcessos})[UI.view](m);window.scrollTo(0,0);compBar();stkQueue()}
+function render(){if(isTabag())UI.view='tabag';if(isEquipe()&&!['home','pendencias','ind','rel','acs','atend','vita','notif'].includes(UI.view))UI.view='home';nav();const m=$('main');m.innerHTML='';({home:vHome,pendencias:vPendencias2,ia:vIA,notif:vNotif,tabag:vTabag,ind:vInd,rel:vRel,imp:vImp,acs:vACS,atend:vATEND,vita:vVita,coletiva:vColetiva,consumo:vConsumo,esus:vESUS,cadastro:vCadastro,unif:vUnif,equipes:vEquipes,config:vConfig,acessos:vAcessos})[UI.view](m);window.scrollTo(0,0);compBar();stkQueue()}
 function head(t,sub,actions=''){return `<div class="top"><div><h1>${t}</h1><p>${sub}</p></div><div class="bar noprint">${actions}</div></div>`}
 function ativos(){return[...DB.pes.values()].filter(p=>p.situacao==='Ativo')}
 const eqName=id=>DB.eqById[id]?DB.eqById[id].nome:('INE '+id);
@@ -1262,7 +1262,7 @@ function vHome(m){
   <section class="card" style="margin-top:14px"><h3>Indicadores C1–C7 <small>Resultados locais da competência</small></h3><div class="aps-ind-grid">${resumo.map(x=>`<button class="aps-ind-card" data-home-ind="${x.cod}"><span class="mini">${x.cod}</span><b>${esc(IND[x.cod].curto)}</b><strong>${x.valor==null?'—':f1(x.valor)}</strong>${clsHTML(x.valor,x.cod)}<span class="mini">${x.valor==null?'Sem resultado calculável':fmt(x.den)+' no denominador'}</span><span class="mini">Ver detalhes ›</span></button>`).join('')}</div><p class="mini">Resultados calculados a partir das listas importadas; conferir com o SIAPS.</p></section>
   ${(backupDias()===null||backupDias()>7)?`<div class="warn noprint" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>⚠️ ${S.lastBackup?`Faz <b>${backupDias()} dias</b> que você não baixa um backup.`:'Você ainda não baixou nenhum backup.'} Guarde uma cópia em local seguro (LGPD).</span><button class="btn sm pri" id="bkNow">Baixar backup agora</button></div>`:''}
   <div class="homegrid">
-    <div class="card"><h3>Prioridades de busca ativa <small>maior impacto primeiro</small></h3>
+    <div class="card"><div class="split"><h3>Prioridades de busca ativa <small>maior impacto primeiro</small></h3><button class="btn sm" data-go="pendencias">Ver todas</button></div>
       ${prio.length?`<div class="quick">${prio.map((p,i)=>`<div class="action"><div class="rank">${i+1}</div><div class="g"><b title="${esc(p.cod+' · '+IND[p.cod].nome+' — '+eqName(p.eq))}">${p.cod} · ${IND[p.cod].curto} — ${eqName(p.eq)}</b><div class="meta"><span title="${fmt(p.pend)} de ${fmt(p.den)} pessoas do indicador têm alguma pendência · pontos que o indicador pode ganhar">${fmt(p.pend)} pendentes · <strong>+${f1(p.impacto)} pts</strong></span><button class="btn sm pri" data-act="${p.cod}|${p.eq}">Abrir lista</button></div></div></div>`).join('')}</div>`:'<div class="empty">Importe as listas do SIAPS para o sistema priorizar a busca ativa.</div>'}
     </div>
     <div>
@@ -1287,12 +1287,29 @@ function vHome(m){
          </div>`})()}
      </div>
    </div>`;
-   $('[data-home-ind]',m).forEach(b=>b.onclick=()=>{Object.assign(UI.ind,{cod:b.dataset.homeInd,comp,eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
    $$('[data-home-ind]',m).forEach(b=>b.onclick=()=>{Object.assign(UI.ind,{cod:b.dataset.homeInd,comp,eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
    $('#goImp2').onclick=()=>{UI.view='imp';render()};$('#goIA').onclick=()=>{UI.ia=Object.assign(UI.ia||{},{tab:'resumo'});UI.view='ia';render()};const bkn=$('#bkNow');if(bkn)bkn.onclick=baixarBackup;
    $$('[data-al]',m).forEach(b=>b.onclick=()=>modalPessoa(b.dataset.al));
   $$('[data-go]',m).forEach(b=>b.onclick=()=>{UI.view=b.dataset.go;render()});
   $$('[data-act]',m).forEach(b=>b.onclick=()=>{const[cod,eq]=b.dataset.act.split('|');Object.assign(UI.ind,{cod,comp,eq,tab:'lista',pend:'ALL',page:0});UI.view='ind';render()});
+}
+
+const pendUI2={eq:'ALL',cod:'ALL',ord:'impacto'};
+function vPendencias2(m){
+ const comp=compAtual(), all=prioridades().filter(p=>!isEquipe()||String(p.eq)===String(PERFIL.equipe));
+ const teams=[...new Set(all.map(p=>p.eq))];
+ if(pendUI2.eq!=='ALL'&&!teams.includes(pendUI2.eq))pendUI2.eq='ALL';
+ const rows=all.filter(p=>(pendUI2.eq==='ALL'||p.eq===pendUI2.eq)&&(pendUI2.cod==='ALL'||p.cod===pendUI2.cod)).sort((a,b)=>pendUI2.ord==='pend'?b.pend-a.pend:b.impacto-a.impacto);
+ m.innerHTML=head('Central de pendências',comp?'Busca ativa · '+compLabel(comp):'Nenhuma competência importada')+
+ `<div class="grid g3"><div class="card kpi"><span class="l">Pendências por indicador</span><span class="v">${fmt(rows.reduce((s,p)=>s+p.pend,0))}</span><span class="s">Uma pessoa pode aparecer em mais de um indicador</span></div><div class="card kpi"><span class="l">Equipes com pendências</span><span class="v">${new Set(rows.map(p=>p.eq)).size}</span></div><div class="card kpi"><span class="l">Indicadores com pendências</span><span class="v">${new Set(rows.map(p=>p.cod)).size}</span></div></div>
+ <section class="card" style="margin-top:14px"><h3>Fila de busca ativa</h3><div class="bar noprint" style="margin-bottom:14px">
+ <label>Equipe <select id="p2eq"><option value="ALL">Todas as disponíveis</option>${teams.map(e=>`<option value="${esc(e)}" ${pendUI2.eq===e?'selected':''}>${esc(eqName(e))}</option>`).join('')}</select></label>
+ <label>Indicador <select id="p2cod"><option value="ALL">Todos</option>${IND_ORDER.map(k=>`<option value="${k}" ${pendUI2.cod===k?'selected':''}>${k} · ${esc(IND[k].curto)}</option>`).join('')}</select></label>
+ <label>Ordenar por <select id="p2ord"><option value="impacto" ${pendUI2.ord==='impacto'?'selected':''}>Impacto estimado</option><option value="pend" ${pendUI2.ord==='pend'?'selected':''}>Quantidade de pendências</option></select></label></div>
+ <div class="tw"><table><thead><tr><th>Equipe</th><th>Indicador</th><th class="num">Pendentes</th><th class="num">Denominador</th><th class="num">Impacto estimado</th><th>Ação</th></tr></thead><tbody>${rows.map((p,i)=>`<tr><td>${esc(eqName(p.eq))}</td><td>${p.cod} · ${esc(IND[p.cod].curto)}</td><td class="num"><b>${fmt(p.pend)}</b></td><td class="num">${fmt(p.den)}</td><td class="num">${f1(p.impacto)} pts</td><td><button class="btn sm pri" data-p2="${i}">Abrir lista</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nenhuma pendência encontrada nos dados disponíveis para estes filtros.</td></tr>'}</tbody></table></div>
+ <p class="mini">Impacto estimado pelo cálculo existente; não representa garantia de aumento na pontuação oficial. A fila não substitui avaliação clínica.</p></section>`;
+ for(const [id,key] of [['p2eq','eq'],['p2cod','cod'],['p2ord','ord']])$('#'+id).onchange=e=>{pendUI2[key]=e.target.value;render()};
+ $$('[data-p2]',m).forEach(b=>b.onclick=()=>{const p=rows[Number(b.dataset.p2)];if(!p)return;Object.assign(UI.ind,{cod:p.cod,comp,eq:p.eq,tab:'lista',ma:'',pend:'ALL',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
 }
 function unmappedINEs(){return[...new Set(S.imports.flatMap(i=>i.ines))].filter(i=>!eqByINE(i))}
 function svgBars(data,color){const W=520,H=190,mx=Math.max(1,...data.map(d=>d[1])),bw=W/data.length;

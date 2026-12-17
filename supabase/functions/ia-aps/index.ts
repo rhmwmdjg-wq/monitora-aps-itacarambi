@@ -5,7 +5,7 @@
 // - As chaves ficam guardadas aqui, nunca no site.
 // - Restrito à coordenação. Verifica identificadores comuns, sem garantir anonimização.
 function dadosPessoaisIA(textos: unknown[]){
- return textos.some(t=>/(?:^|\D)(?:\d[.\s-]?){10}\d(?:\D|$)|[^\s@]+@[^\s@]+\.[^\s@]+|\b(?:paciente|nome|CPF|CNS|telefone|endere[cç]o)\s*[:=]\s*[\p{L}\d]/iu.test(String(t)))
+ return textos.some(t=>/(?:^|\D)(?:\d[.\s-]?){10,14}\d(?:\D|$)|[^\s@]+@[^\s@]+\.[^\s@]+|\b(?:paciente|nome|CPF|CNS|telefone|endere[cç]o)\s*[:=]\s*[\p{L}\d]/iu.test(String(t)))
 }
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";

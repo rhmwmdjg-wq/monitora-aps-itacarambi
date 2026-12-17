@@ -314,7 +314,7 @@ button:focus-visible,summary:focus-visible,[role=button]:focus-visible{outline:3
 @media(prefers-reduced-motion:reduce){#side,.navsection summary::after{transition:none}}
 }
 @media screen{.aps-ind-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}.aps-ind-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;min-width:0}.aps-ind-card:hover{border-color:var(--brand);background:#f7fbfa}.aps-ind-card b{min-height:40px}.aps-ind-card strong{font-size:26px;color:var(--brand-ink);font-variant-numeric:tabular-nums}}</style>
-<script src="supabase.min.js"></script></head>
+<script src="ambiente.js"></script><script src="supabase.min.js"></script></head>
 <body><div class="overlay" id="ovl"></div>
 <div class="app"><aside id="side"><div class="logo"><div class="mk">APS</div><div><b>Monitora APS</b><small>Itacarambi · MG</small></div></div><nav id="nav"></nav>
 <div class="foot">Cadastro: relatórios de famílias por microárea (10/10/2026)<br>Indicadores: Listas Nominais SIAPS · Notas Metodológicas C1–C7<br>Coordenação da Atenção Primária<br><span style="color:var(--brand-deep)">☁ Dados sincronizados na nuvem</span></div></aside>
@@ -405,15 +405,20 @@ function toggleOrient(){PRINT_LANDSCAPE=!PRINT_LANDSCAPE;setPrintOrient(PRINT_LA
 
 /* ===================== Armazenamento: aparelho (IndexedDB) + nuvem (Supabase) ===================== */
 const KV={db:null,
- open(){return new Promise((ok,err)=>{const r=indexedDB.open('aps_itacarambi',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>err(r.error)})},
+ open(scope){return new Promise((ok,err)=>{const r=indexedDB.open('aps_itacarambi_v2:'+scope,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>err(r.error)})},
  get(k){return new Promise(ok=>{try{const r=this.db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(undefined)}catch(e){ok(undefined)}})},
- set(k,v){return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ok()}catch(e){ok()}})},
+ set(k,v){return this.write([[k,v]])},
+ write(entries){return new Promise((ok,fail)=>{
+   const t=this.db.transaction('kv','readwrite');
+   t.oncomplete=()=>ok();t.onabort=()=>fail(t.error||new Error('Gravação local cancelada'));
+   try{for(const [k,v] of entries)t.objectStore('kv').put(v,k)}catch(e){t.abort();fail(e)}
+ })},
  clear(){return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').clear();t.oncomplete=()=>ok()}catch(e){ok()}})}};
 /* Estado persistido */
 const S={dumCfg:{soMedicoEquipe:true,ignorarProf:['705102306009540','702608274362042','700202485963722'],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true},pEdit:{},pNew:[],fEdit:{},fNew:[],eqCfg:{},links:{},unif:{},unifIgn:{},imports:[],log:[],seq:1,lastBackup:'',visits:[],visitsLog:[],eSusLog:[],mkEdit:{},atends:[],atendsOdonto:[],atendsLog:[],profNomes:{},coletivas:[],coletivasLog:[],consumo:[],consumoLog:[],procedimentos:[],procedimentosLog:[],vitaMk:{},vitaDoses:[],vitaLog:[],cadLog:[],notifFeito:{},notifAviso:{},pendGestao2:{},autoEsus:true};
 const SKEYS=Object.keys(S);
 /* ===================== Acesso por equipe (painel somente consulta) ===================== */
-const PERFIL={papel:'admin',equipe:'',edita:false};
+const PERFIL={papel:'',equipe:'',edita:false};
 const isEquipe=()=>PERFIL.papel==='equipe';
 const isTabag=()=>PERFIL.papel==='tabagismo';
 const podeEditarEq=()=>isEquipe()&&!!PERFIL.edita;
@@ -541,26 +546,30 @@ function snapshotEquipe(eqId){
  const pes=new Set();for(const p of DB.pes.values())if(famOf(p).eq===eqId)pes.add(p.cod);
  const imports=[],rk=new Set();
  for(const imp of S.imports){const rows=imp.rows.filter(r=>sameIne(r.ine));if(!rows.length)continue;
-  imports.push({...imp,ines:[e.ine],rows});for(const r of rows){rk.add(rowKey(r));const mm=matchRow(r);if(mm.p)pes.add(mm.p.cod)}}
+  imports.push({cod:imp.cod,comp:imp.comp,quando:imp.quando,ines:[e.ine],rows});for(const r of rows){rk.add(rowKey(r));const mm=matchRow(r);if(mm.p)pes.add(mm.p.cod)}}
  const cns=new Set();for(const c of pes){const p=DB.pes.get(c);if(p&&p.cns)cns.add(p.cns)}
- const keep=x=>sameIne(x.ine)||(!!x.cns&&cns.has(x.cns));
+ const keep=x=>sameIne(x.ine)||(!onlyDig(x.ine||'')&&!!x.cns&&cns.has(x.cns));
+ const atends=(S.atends||[]).filter(keep),ids=new Set(atends.map(a=>a.id).filter(Boolean).map(String));
+ const avisos=o=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>ids.has(k.slice(0,k.lastIndexOf('|')))));
+ const profs=new Set([...atends,...S.atendsOdonto.filter(keep),...S.visits.filter(keep)].map(x=>x.prof));
  const fams=new Set();for(const c of pes){const p=DB.pes.get(c);if(p)fams.add(p.fam)}
  const pick=(o,set)=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>set.has(k)));
- const dados={...S,
+ const dados={autoEsus:S.autoEsus,profNomes:pick(S.profNomes,profs),
+  notifFeito:avisos(S.notifFeito),notifAviso:avisos(S.notifAviso),
   pEdit:pick(S.pEdit,pes),fEdit:pick(S.fEdit,fams),pNew:S.pNew.filter(p=>pes.has(p.cod)),fNew:S.fNew.filter(f=>fams.has(f.cod)),
   eqCfg:{[eqId]:S.eqCfg[eqId]||{}},links:Object.fromEntries(Object.entries(S.links||{}).filter(([,v])=>pes.has(v))),
   imports,log:[],lastBackup:new Date().toISOString(),
-  visits:(S.visits||[]).filter(keep),atends:(S.atends||[]).filter(keep),atendsOdonto:(S.atendsOdonto||[]).filter(keep),
+  visits:(S.visits||[]).filter(keep),atends,atendsOdonto:(S.atendsOdonto||[]).filter(keep),
   coletivas:(S.coletivas||[]).filter(x=>sameIne(x.ine)),consumo:(S.consumo||[]).filter(keep),procedimentos:(S.procedimentos||[]).filter(keep),
   vitaDoses:(S.vitaDoses||[]).filter(d=>pes.has(d.cod)),vitaMk:Object.fromEntries(Object.entries(S.vitaMk||{}).filter(([k])=>pes.has(k.split('|')[0]))),vitaLog:[],
   mkEdit:Object.fromEntries(Object.entries(S.mkEdit||{}).filter(([k])=>rk.has(k.split('|')[0]))),
   visitsLog:[],eSusLog:[],atendsLog:[],coletivasLog:[],consumoLog:[],procedimentosLog:[]};
  return{sistema:'aps-itacarambi',tipo:'painel-equipe',equipe:eqId,geradoEm:new Date().toISOString(),
-  base:{...BASE,eq:BASE.eq.filter(x=>x.id===eqId),f:BASE.f.filter(r=>fams.has(r[0])),p:BASE.p.filter(r=>pes.has(r[0]))},dados};
+  base:{eq:BASE.eq.filter(x=>x.id===eqId),f:BASE.f.filter(r=>fams.has(r[0])),p:BASE.p.filter(r=>pes.has(r[0]))},dados};
 }
 const PAINEL={timer:null,busy:false,last:'',
- agendar(){if(isEquipe())return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.publicar(),20000)},
- async publicar(manual){if(isEquipe())return;if(this.busy){if(manual)toast('Os painéis já estão sendo atualizados…');return}this.busy=true;
+ agendar(){if(PERFIL.papel!=='admin')return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.publicar(),20000)},
+ async publicar(manual){if(PERFIL.papel!=='admin')return;if(this.busy){if(manual)toast('Os painéis já estão sendo atualizados…');return}this.busy=true;
   try{let i=0;for(const e of DB.eq){i++;if(manual)toast(`Atualizando painel ${i}/${DB.eq.length}: ${esc(e.nome)}…`,2500);
     const blob=await CLOUD.gz(snapshotEquipe(e.id));
     const{error}=await CLOUD.sb.storage.from(CLOUD.bucket).upload(`equipes/${e.id}/painel.json.gz`,blob,{upsert:true,contentType:'application/octet-stream',cacheControl:'0'});if(error)throw error}
@@ -573,7 +582,13 @@ async function carregarPainelEquipe(){
  gateProgress('Carregando painel da equipe…',0,0);
  const r=await fetch(`${CLOUD.url}/storage/v1/object/authenticated/${CLOUD.bucket}/equipes/${encodeURIComponent(PERFIL.equipe)}/painel.json.gz?t=${Date.now()}`,{headers:{Authorization:'Bearer '+await CLOUD.token(),apikey:CLOUD.key},cache:'no-store'});
  if(r.status===400||r.status===404)return false;if(!r.ok)throw new Error('Falha ao carregar o painel ('+r.status+')');
- const j=await CLOUD.ungz(await r.blob());BASE=j.base;Object.assign(S,j.dados);PERFIL.geradoEm=j.geradoEm;return true;
+ const j=await CLOUD.ungz(await r.blob());
+ if(j.tipo!=='painel-equipe'||j.equipe!==PERFIL.equipe||j.base?.eq?.length!==1||j.base.eq[0].id!==PERFIL.equipe)throw new Error('Painel incompatível');
+ BASE=j.base;
+ for(const k of ['autoEsus','profNomes','notifFeito','notifAviso','pEdit','fEdit','pNew','fNew','eqCfg','links','imports','lastBackup','visits','atends','atendsOdonto','coletivas','consumo','procedimentos','vitaDoses','vitaMk','mkEdit']){
+  if(Object.hasOwn(j.dados,k))S[k]=j.dados[k]
+ }
+ PERFIL.geradoEm=j.geradoEm;return true;
 }
 function prepararModoEquipe(){
  document.body.classList.add('modo-equipe');
@@ -665,19 +680,27 @@ async function listarAcessos(){const box=$('#acList');if(!box)return;
 }
 
 async function loadState(){for(const k of SKEYS){const v=await KV.get(k);if(v!==undefined)S[k]=v}}
-async function save(...keys){if(isTabag())return;const ks=keys.length?keys:SKEYS;
+async function save(...keys){if(!['admin','equipe'].includes(PERFIL.papel))return;const ks=keys.length?keys:SKEYS;
  if(isEquipe()){if(!podeEditarEq()||!_eqOk){avisoConsulta();return}_eqOk=false;
   for(const k of ks)if(EQ_KEYS.indexOf(k)>=0)await KV.set(k,S[k]);return}
- for(const k of ks){await KV.set(k,S[k]);CLOUD.mark(k)}}
+ await KV.write([...ks.map(k=>[k,S[k]]),['__dirty',[...new Set([...CLOUD.dirty,...ks])]]]);
+ for(const k of ks)CLOUD.mark(k)}
 function logAction(acao,detalhe){if(isEquipe()||isTabag())return;S.log.unshift({quando:new Date().toISOString(),acao,detalhe,por:CLOUD.email||''});if(S.log.length>3000)S.log.length=3000;save('log')}
 
+const origemOficial=location.origin==='https://rhmwmdjg-wq.github.io'&&/^\/monitora-aps-itacarambi\/(?:index\.html)?$/.test(location.pathname);
+const ambiente=globalThis.APS_HOMOLOGACAO||{};
 const CLOUD={
- url:'https://bgvwaamwgcathojxtjqf.supabase.co',
- key:'sb_publishable_bVEo_g6vmNig5qCzpe8ATg_yB-yIvAF',
+ url:origemOficial?'https://bgvwaamwgcathojxtjqf.supabase.co':(ambiente.url&&ambiente.url!=='https://bgvwaamwgcathojxtjqf.supabase.co'?ambiente.url:''),
+ key:origemOficial?'sb_publishable_bVEo_g6vmNig5qCzpe8ATg_yB-yIvAF':(ambiente.publicKey||''),
  bucket:'aps-dados',
  sb:null,session:null,email:'',meta:{},dirty:new Set(),timer:null,busy:false,state:'ok',online:true,
- init(){this.sb=supabase.createClient(this.url,this.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'aps-itacarambi-auth'}});
-  this.sb.auth.onAuthStateChange((ev,s)=>{this.session=s;this.email=s?.user?.email||''});},
+ init(){this.sb=supabase.createClient(this.url,this.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'aps-itacarambi-auth-v2:'+this.url}});
+  this.sb.auth.onAuthStateChange((ev,s)=>{
+   if(!this.saindo&&this.activeUser&&this.activeUser!==s?.user?.id){
+    clearTimeout(this.timer);document.body.replaceChildren();location.reload();return
+   }
+   this.session=s;this.email=s?.user?.email||''
+  });},
  file:k=>k+'.json.gz',
  val:k=>k==='base'?BASE:S[k],
  async gz(obj){return await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip'))).blob()},
@@ -686,20 +709,27 @@ const CLOUD={
  async list(){const{data,error}=await this.sb.storage.from(this.bucket).list('',{limit:1000});if(error)throw error;const o={};for(const f of data||[])if(f.id)o[f.name]=f.updated_at||f.created_at||'';return o},
  async download(k){const r=await fetch(`${this.url}/storage/v1/object/authenticated/${this.bucket}/${this.file(k)}?t=${Date.now()}`,{headers:{Authorization:'Bearer '+await this.token(),apikey:this.key},cache:'no-store'});if(!r.ok)throw new Error('Falha ao baixar '+k+' ('+r.status+')');return this.ungz(await r.blob())},
  async upload(k){const blob=await this.gz(this.val(k));const{error}=await this.sb.storage.from(this.bucket).upload(this.file(k),blob,{upsert:true,contentType:'application/octet-stream',cacheControl:'0'});if(error)throw error},
- async persistMeta(){await KV.set('__meta',this.meta);await KV.set('__dirty',[...this.dirty])},
- mark(k){this.dirty.add(k);KV.set('__dirty',[...this.dirty]);this.setState('pend');clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500)},
+ async persistMeta(){await KV.write([['__meta',this.meta],['__dirty',[...this.dirty]]])},
+ mark(k){this.dirty.add(k);this.setState('pend');clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500)},
  async push(){
   if(this.busy){clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500);return}
+  if(PERFIL.papel!=='admin')return;
   if(!this.dirty.size){this.setState('ok');return}
   this.busy=true;this.setState('up');
   try{
-   const remote=await this.list();let conflito=false;
+   const remote=await this.list();let conflito=false;const enviados=[];
+   if(this.dirty.has('pendGestao2')){
+    const f=this.file('pendGestao2');
+    if((remote[f]||'')!==(this.meta[f]||'')){
+     this.setState('err');toast('Acompanhamento alterado em outro dispositivo. Cópia local preservada. Compare as versões antes de enviar.',9000);return
+    }
+   }
    for(const k of[...this.dirty]){
     const f=this.file(k);if(remote[f]&&this.meta[f]&&remote[f]!==this.meta[f])conflito=true;
     this.dirty.delete(k);
-    try{await this.upload(k)}catch(e){this.dirty.add(k);throw e}
+    try{await this.upload(k);enviados.push(f)}catch(e){this.dirty.add(k);throw e}
    }
-   const after=await this.list();for(const f in after)if(!this.meta[f]||!this.dirty.has(f.replace('.json.gz','')))this.meta[f]=after[f];
+   const after=await this.list();for(const f of enviados)if(after[f])this.meta[f]=after[f];
    await this.persistMeta();this.online=true;
    PAINEL.agendar();
    if(conflito)toast('⚠️ Outro aparelho também alterou dados ao mesmo tempo. Ficou valendo a versão mais recente (a sua).',7000);
@@ -712,12 +742,12 @@ const CLOUD={
  async pull(progress){
   const remote=await this.list();const keys=['base',...SKEYS].filter(k=>remote[this.file(k)]&&remote[this.file(k)]!==this.meta[this.file(k)]&&!this.dirty.has(k));
   let i=0;const changed=[];
-  for(const k of keys){progress&&progress(++i,keys.length,k);const v=await this.download(k);
+  for(const k of keys){progress&&progress(++i,keys.length,k);const v=await this.download(k);if(this.dirty.has(k))continue;
    if(k==='base'){BASE=v;await KV.set('__base',v)}else{S[k]=v;await KV.set(k,v)}
    this.meta[this.file(k)]=remote[this.file(k)];changed.push(k)}
   await this.persistMeta();this.online=true;return{changed,remote};
  },
- async check(){if(!this.session||this.busy||this.dirty.size||document.hidden)return;
+ async check(){if(PERFIL.papel!=='admin'||!this.session||this.busy||this.dirty.size||document.hidden)return;
   try{const{changed}=await this.pull();if(changed.length){buildDB();render();toast('☁ Dados atualizados com alterações feitas em outro aparelho')}this.setState('ok')}catch(e){this.online=navigator.onLine;this.setState(this.online?'err':'off')}},
  async pushAll(progress){const ks=['base',...SKEYS];let i=0;for(const k of ks){progress&&progress(++i,ks.length,k);this.dirty.delete(k);await this.upload(k)}
   const after=await this.list();Object.assign(this.meta,after);await this.persistMeta();this.setState('ok')},
@@ -766,15 +796,20 @@ function telaPacoteInicial(){return new Promise(ok=>{
 async function sairTodos(){
  if(CLOUD.dirty.size&&!confirm('Ainda há alterações não enviadas para a nuvem. Sair de todos os aparelhos mesmo assim? (elas continuam salvas neste aparelho)'))return;
  if(!confirm('Encerrar a sessão do e-mail '+CLOUD.email+' em TODOS os aparelhos (computadores e celulares), inclusive este?\n\nQuem estiver com o sistema aberto em outra máquina será desconectado e terá de entrar novamente com e-mail e senha.'))return;
- try{const{error}=await CLOUD.sb.auth.signOut({scope:'global'});if(error)throw error}
- catch(e){alert('Não foi possível encerrar as sessões agora: '+(e.message||e)+'\nVerifique a internet e tente de novo.');return}
- await KV.clear();location.reload()
+ try{CLOUD.saindo=true;const{error}=await CLOUD.sb.auth.signOut({scope:'global'});if(error)throw error}
+ catch(e){CLOUD.saindo=false;alert('Não foi possível encerrar as sessões agora: '+(e.message||e)+'\nVerifique a internet e tente de novo.');return}
+ if(!CLOUD.dirty.size&&!(await eqFilaGet()).length)await KV.clear();location.reload()
 }
-async function sair(){if(CLOUD.dirty.size&&!confirm('Ainda há alterações não enviadas para a nuvem. Sair mesmo assim? (elas continuam salvas neste aparelho)'))return;await CLOUD.sb.auth.signOut();if(!CLOUD.dirty.size)await KV.clear();location.reload()}
+async function sair(){if(CLOUD.dirty.size&&!confirm('Ainda há alterações não enviadas para a nuvem. Sair mesmo assim? (elas continuam salvas neste aparelho)'))return;CLOUD.saindo=true;const {error}=await CLOUD.sb.auth.signOut({scope:'local'});if(error){CLOUD.saindo=false;toast('Falha ao encerrar sessão.');return}if(!CLOUD.dirty.size&&!(await eqFilaGet()).length)await KV.clear();location.reload()}
 
+function papelValido(rows,email){
+ if(!email||rows?.length!==1)return false;
+ const r=rows[0];
+ return r.email?.toLowerCase()===email.toLowerCase()&&
+  (r.papel==='admin'||r.papel==='tabagismo'||(r.papel==='equipe'&&!!String(r.equipe??'').trim()))
+}
 async function iniciar(){
- try{await KV.open()}catch(e){toast('Atenção: o navegador bloqueou o armazenamento local.',8000)}
- CLOUD.meta=(await KV.get('__meta'))||{};CLOUD.dirty=new Set((await KV.get('__dirty'))||[]);
+ if(!CLOUD.url||!CLOUD.key){gate('<h2>Ambiente não configurado</h2><p>Configure um projeto de homologação para iniciar.</p>');return}
  CLOUD.init();
  const recuperacao=/type=recovery/.test(location.hash);
  let{data}=await CLOUD.sb.auth.getSession();CLOUD.session=data.session;
@@ -782,19 +817,15 @@ async function iniciar(){
  if(recuperacao){await telaNovaSenha();history.replaceState(null,'',location.pathname)}
  CLOUD.email=CLOUD.session?.user?.email||'';
  gateProgress('Carregando…',0,0);
- await loadState();BASE=(await KV.get('__base'))||null;
- /* migracao: passa a ignorar as fichas do medico externo em todos os calculos */
- if(!S.dumCfg)S.dumCfg={soMedicoEquipe:true,ignorarProf:[],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true};
- if(!S.dumCfg.v3){S.dumCfg.v3=true;S.dumCfg.ignorarGeral=true;
-  S.dumCfg.ignorarProf=[...new Set([...(S.dumCfg.ignorarProf||[]),'705102306009540','702608274362042','700202485963722'])];
-  S.dumCfg.ignorarNomes=[...new Set([...(S.dumCfg.ignorarNomes||[]),'arquimedes'])];
-  try{await save('dumCfg')}catch(e){}}
  let offline=false;
  try{
-  let{data:aut,error:ea}=await CLOUD.sb.from('usuarios_autorizados').select('email,papel,equipe,pode_editar').ilike('email',CLOUD.email).limit(1);
-  if(ea&&/pode_editar|column/i.test(ea.message||'')){({data:aut,error:ea}=await CLOUD.sb.from('usuarios_autorizados').select('email,papel,equipe').ilike('email',CLOUD.email).limit(1))}
-  if(ea&&/papel|equipe|column/i.test(ea.message||'')){({data:aut,error:ea}=await CLOUD.sb.from('usuarios_autorizados').select('email').ilike('email',CLOUD.email).limit(1))}
-  if(ea)throw ea;
+  const {data:verified,error:authError}=await CLOUD.sb.auth.getUser();
+  if(authError||!verified?.user?.email||verified.user.id!==CLOUD.session?.user?.id)throw new Error('Sessão inválida');
+  CLOUD.email=verified.user.email;
+  const {data:aut,error:ea}=await CLOUD.sb.from('usuarios_autorizados').select('email,papel,equipe,pode_editar').ilike('email',CLOUD.email.replace(/[\\%_]/g,'\\$&')).limit(2);
+  if(ea||!papelValido(aut,CLOUD.email))throw new Error('Acesso não confirmado');
+  CLOUD.activeUser=verified.user.id;
+  await KV.open(JSON.stringify([CLOUD.url,CLOUD.activeUser,aut[0].papel,aut[0].equipe||'']));
   if(aut&&aut.length&&aut[0].papel==='equipe'){PERFIL.papel='equipe';PERFIL.equipe=aut[0].equipe;PERFIL.edita=!!aut[0].pode_editar;
    const ok=await carregarPainelEquipe();
    if(!ok){gate(`<h2>Painel ainda não disponível</h2><p class="small">O painel da sua equipe ainda não foi publicado pela Coordenação. Tente novamente mais tarde.</p><div class="bar"><button class="btn pri" onclick="location.reload()">Tentar de novo</button><button class="btn" onclick="sair()">Sair</button></div>`);return}
@@ -809,10 +840,24 @@ async function iniciar(){
    BASE={eq:[],f:[],p:[]};
    gateClose();buildDB();prepararModoTabagismo();wireChrome();wireTabagismo();UI.view='tabag';render();novidadesCheck();
    return}
-  if(!aut||!aut.length){await CLOUD.sb.auth.signOut();gate(`<h2>Acesso não autorizado</h2><p class="small">O e-mail <b>${esc(CLOUD.email)}</b> ainda não foi liberado para usar o sistema. Peça à Coordenação da Atenção Primária para incluir seu e-mail na lista de usuários autorizados.</p><button class="btn" onclick="location.reload()">Voltar</button>`);return}
+  if(aut[0].papel!=='admin')throw new Error('Perfil inválido');
+  PERFIL.papel='admin';
+  CLOUD.meta=(await KV.get('__meta'))||{};CLOUD.dirty=new Set((await KV.get('__dirty'))||[]);
+ await loadState();BASE=(await KV.get('__base'))||null;
+ /* migracao: passa a ignorar as fichas do medico externo em todos os calculos */
+ if(!S.dumCfg)S.dumCfg={soMedicoEquipe:true,ignorarProf:[],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true};
+ if(!S.dumCfg.v3){S.dumCfg.v3=true;S.dumCfg.ignorarGeral=true;
+  S.dumCfg.ignorarProf=[...new Set([...(S.dumCfg.ignorarProf||[]),'705102306009540','702608274362042','700202485963722'])];
+  S.dumCfg.ignorarNomes=[...new Set([...(S.dumCfg.ignorarNomes||[]),'arquimedes'])];
+  try{await save('dumCfg')}catch(e){}}
+  try{
   if(CLOUD.dirty.size)await CLOUD.push();
   await CLOUD.pull((i,n)=>gateProgress('Baixando dados da nuvem…',i,n));
- }catch(e){console.warn(e);offline=true}
+  }catch(e){offline=true}
+ }catch(e){
+  gate('<h2>Acesso não confirmado</h2><p>Verifique sua conexão e a liberação do perfil. Nenhum painel foi aberto.</p><button class="btn" onclick="location.reload()">Tentar novamente</button> <button class="btn" id="trocarConta">Trocar conta</button>');
+  $('#trocarConta').onclick=async()=>{await CLOUD.sb.auth.signOut({scope:'local'});location.reload()};return
+ }
  if(!BASE){if(offline){gate(`<h2>Sem conexão</h2><p class="small">É preciso internet no primeiro acesso deste aparelho para baixar os dados.</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button>`);return}
   await telaPacoteInicial()}
  gateClose();
@@ -822,7 +867,7 @@ async function iniciar(){
  if(!offline)PAINEL.existe().then(x=>{if(!x)PAINEL.publicar()}).catch(()=>{});
  if(!offline)puxarMarcacoesEquipes();
  novidadesCheck();
- CLOUD.setState(offline?'off':(CLOUD.dirty.size?'pend':'ok'));
+ CLOUD.setState(offline?'off':CLOUD.state==='err'?'err':(CLOUD.dirty.size?'pend':'ok'));
  if(offline)toast('Sem internet: usando a cópia salva neste aparelho. As alterações serão enviadas quando a conexão voltar.',7000);
 }
 function wireCloud(){
@@ -1252,7 +1297,7 @@ function vHome(m){
   const prio=prioridades().slice(0,5);
   const faltando=IND_ORDER.filter(c=>!S.imports.some(i=>i.cod===c&&i.comp===comp));
   m.innerHTML=head('Visão geral e pendências',comp?`Prioridades da competência ${compLabel(comp)} · ordem de impacto estimado`:'Nenhuma lista do SIAPS importada ainda',
-    `<button class="btn" id="goIA">✨ Análise com IA</button><button class="btn pri" id="goImp2">⬆ Importar planilhas</button>`)+
+    isEquipe()?'':`<button class="btn" id="goIA">✨ Análise com IA</button><button class="btn pri" id="goImp2">⬆ Importar planilhas</button>`)+
   `<div class="grid g4">
     <div class="card kpi"><span class="l">Pessoas ativas</span><span class="v">${fmt(P.length)}</span><span class="s">${fmt(F.length)} famílias</span></div>
     <div class="card kpi"><span class="l">Indicadores no "Bom" ou melhor</span><span class="v">${noBom}/7</span><span class="s">${comp?compLabel(comp):'—'}</span></div>
@@ -1260,7 +1305,7 @@ function vHome(m){
     <div class="card kpi"><span class="l">Cadastros sem CPF</span><span class="v">${fmt(semCpf)}</span><span class="s">${f1(pct(semCpf,P.length))}% — dificultam o cruzamento</span></div>
   </div>
   <section class="card" style="margin-top:14px"><h3>Indicadores C1–C7 <small>Resultados locais da competência</small></h3><div class="aps-ind-grid">${resumo.map(x=>`<button class="aps-ind-card" data-home-ind="${x.cod}"><span class="mini">${x.cod}</span><b>${esc(IND[x.cod].curto)}</b><strong>${x.valor==null?'—':f1(x.valor)}</strong>${clsHTML(x.valor,x.cod)}<span class="mini">${x.valor==null?'Sem resultado calculável':fmt(x.den)+' no denominador'}</span><span class="mini">Ver detalhes ›</span></button>`).join('')}</div><p class="mini">Resultados calculados a partir das listas importadas; conferir com o SIAPS.</p></section>
-  ${(backupDias()===null||backupDias()>7)?`<div class="warn noprint" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>⚠️ ${S.lastBackup?`Faz <b>${backupDias()} dias</b> que você não baixa um backup.`:'Você ainda não baixou nenhum backup.'} Guarde uma cópia em local seguro (LGPD).</span><button class="btn sm pri" id="bkNow">Baixar backup agora</button></div>`:''}
+  ${!isEquipe()&&(backupDias()===null||backupDias()>7)?`<div class="warn noprint" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>⚠️ ${S.lastBackup?`Faz <b>${backupDias()} dias</b> que você não baixa um backup.`:'Você ainda não baixou nenhum backup.'} Guarde uma cópia em local seguro (LGPD).</span><button class="btn sm pri" id="bkNow">Baixar backup agora</button></div>`:''}
   <div class="homegrid">
     <div class="card"><div class="split"><h3>Prioridades de busca ativa <small>maior impacto primeiro</small></h3><button class="btn sm" data-go="pendencias">Ver todas</button></div>
       ${prio.length?`<div class="quick">${prio.map((p,i)=>`<div class="action"><div class="rank">${i+1}</div><div class="g"><b title="${esc(p.cod+' · '+IND[p.cod].nome+' — '+eqName(p.eq))}">${p.cod} · ${IND[p.cod].curto} — ${eqName(p.eq)}</b><div class="meta"><span title="${fmt(p.pend)} de ${fmt(p.den)} pessoas do indicador têm alguma pendência · pontos que o indicador pode ganhar">${fmt(p.pend)} pendentes · <strong>+${f1(p.impacto)} pts</strong></span><button class="btn sm pri" data-act="${p.cod}|${p.eq}">Abrir lista</button></div></div></div>`).join('')}</div>`:'<div class="empty">Importe as listas do SIAPS para o sistema priorizar a busca ativa.</div>'}
@@ -1288,7 +1333,7 @@ function vHome(m){
      </div>
    </div>`;
    $$('[data-home-ind]',m).forEach(b=>b.onclick=()=>{Object.assign(UI.ind,{cod:b.dataset.homeInd,comp,eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
-   $('#goImp2').onclick=()=>{UI.view='imp';render()};$('#goIA').onclick=()=>{UI.ia=Object.assign(UI.ia||{},{tab:'resumo'});UI.view='ia';render()};const bkn=$('#bkNow');if(bkn)bkn.onclick=baixarBackup;
+   if(!isEquipe()){$('#goImp2').onclick=()=>{UI.view='imp';render()};$('#goIA').onclick=()=>{UI.ia=Object.assign(UI.ia||{},{tab:'resumo'});UI.view='ia';render()};}const bkn=$('#bkNow');if(bkn)bkn.onclick=baixarBackup;
    $$('[data-al]',m).forEach(b=>b.onclick=()=>modalPessoa(b.dataset.al));
   $$('[data-go]',m).forEach(b=>b.onclick=()=>{UI.view=b.dataset.go;render()});
   $$('[data-act]',m).forEach(b=>b.onclick=()=>{const[cod,eq]=b.dataset.act.split('|');Object.assign(UI.ind,{cod,comp,eq,tab:'lista',pend:'ALL',page:0});UI.view='ind';render()});
@@ -2027,9 +2072,9 @@ function preview(){const box=$('#prev');if(!box)return;
 }
 
 /* ===================== CONFIGURAÇÕES / BACKUP ===================== */
-async function baixarBackup(){const blob=new Blob([JSON.stringify({sistema:'aps-itacarambi',versao:1,salvoEm:new Date().toISOString(),dados:S,base:BASE})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`backup_aps_itacarambi_${new Date().toISOString().slice(0,10)}.json`;a.click();S.lastBackup=new Date().toISOString();await save('lastBackup');logAction('Backup baixado','');render()}
+async function baixarBackup(){if(PERFIL.papel!=='admin')return;const blob=new Blob([JSON.stringify({sistema:'aps-itacarambi',versao:1,salvoEm:new Date().toISOString(),dados:S,base:BASE})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`backup_aps_itacarambi_${new Date().toISOString().slice(0,10)}.json`;a.click();S.lastBackup=new Date().toISOString();await save('lastBackup');logAction('Backup baixado','');render()}
 /* ===================== API do Duet: envia a base para o servidor da API ===================== */
-const API_SYNC_URL='https://jkxqkaibmpbsfehobesk.supabase.co/functions/v1/monitora-sync';
+const API_SYNC_URL=origemOficial?'https://jkxqkaibmpbsfehobesk.supabase.co/functions/v1/monitora-sync':'';
 const API_KEY_LS='monitora_api_sync_key',API_LAST_LS='monitora_api_ultima_sync';
 const _dt=v=>/^\d{4}-\d\d-\d\d/.test(String(v||''))?String(v).slice(0,10):null;
 const _nu=v=>{if(v===''||v==null)return null;const n=Number(v);return isNaN(n)?null:n};
@@ -2073,6 +2118,7 @@ async function apiEnviar(tabela,linhas,chave,prog){
    catch(e){if(++tent>=3||/chave/.test(e.message))throw new Error(tabela+': '+e.message);await new Promise(ok=>setTimeout(ok,1500*tent))}}
   prog(tabela,Math.min(linhas.length,(i+1)*LOTE),linhas.length)}}
 async function apiSincronizar(){
+ if(PERFIL.papel!=='admin'||!API_SYNC_URL){toast('Sincronização indisponível neste ambiente.');return}
  const chave=localStorage.getItem(API_KEY_LS)||'';const st=$('#apiSt');const bt=$('#apiGo');
  if(!chave){toast('Informe a chave de sincronizacao primeiro');return}
  bt.disabled=true;const msg=t=>{if(st)st.innerHTML=t};
@@ -3647,7 +3693,12 @@ function relAtividadeColetiva(qk,eqId){const months=qk?compsQuadri(qk):[];
    Nomes, CPF, CNS, endereços e telefones NUNCA saem deste navegador — na mensagem
    para o ACS a lista nominal é montada aqui e encaixada no lugar de {{LISTA}}. */
 const IA={hist:{dados:[],regras:[]},out:{},busy:false};
+function dadosPessoaisIA(textos){
+ return textos.some(t=>/(?:^|\D)(?:\d[.\s-]?){10}\d(?:\D|$)|[^\s@]+@[^\s@]+\.[^\s@]+|\b(?:paciente|nome|CPF|CNS|telefone|endere[cç]o)\s*[:=]\s*[\p{L}\d]/iu.test(String(t)))
+}
 async function iaPedir(tarefa,contexto,pergunta='',historico=[]){
+  if(PERFIL.papel!=='admin')throw new Error('Acesso restrito à coordenação.');
+  if(dadosPessoaisIA([contexto,pergunta,...historico.map(m=>m.texto)]))throw new Error('Remova identificadores pessoais antes de consultar a IA.');
   const ac=new AbortController();const to=setTimeout(()=>ac.abort(),150000);let r;
   try{r=await fetch(CLOUD.url+'/functions/v1/ia-aps',{method:'POST',signal:ac.signal,
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+await CLOUD.token(),apikey:CLOUD.key},
@@ -3672,7 +3723,7 @@ const f1n=v=>v==null||isNaN(v)?'s/d':(Math.round(v*10)/10).toFixed(1);
 
 /* ---------- Contextos agregados (sem dados pessoais) ---------- */
 function iaIndEquipe(cod,comp,eqId){
-  const rows=rowsFor(cod,comp,eqId);if(!rows.length)return null;const R=computeInd(cod,rows);
+  const rows=rowsFor(cod,comp,eqId);if(!rows.length)return null;const R=computeInd(cod,rows);if(!R.den)return null;
   let gap=0,pend=0;const porItem={};
   for(const x of R.ev)if(x.e.dn){const g=x.e.max-x.e.score;if(g>0){gap+=g;pend++}for(const k of x.e.pend)porItem[k]=(porItem[k]||0)+1}
   return{valor:R.valor,cls:classif(R.valor,cod),den:R.den,pend,impacto:R.den?gap/R.den:0,cov:R.cov,porItem}}
@@ -3681,7 +3732,7 @@ function ctxCompetencia(comp){
   const P=ativos(),F=[...DB.fam.values()].filter(f=>f.qtd>0),semCpf=P.filter(p=>!p.cpf).length;
   let naoLoc=0;for(const imp of S.imports)if(imp.comp===comp)for(const r of imp.rows)if(!matchRow(r).p)naoLoc++;
   const A=alertasHome(),ant=iaCompAnterior(comp);
-  const L=[`Município: Itacarambi (MG) · Competência analisada: ${compLabel(comp)}${ant?' · Competência anterior disponível: '+compLabel(ant):''}`,
+  const L=[`Fonte: listas nominais SIAPS e registros locais. Sem denominador, informe indisponível.`, `Município: Itacarambi (MG) · Competência analisada: ${compLabel(comp)}${ant?' · Competência anterior disponível: '+compLabel(ant):''}`,
     `Cadastro: ${P.length} pessoas ativas, ${F.length} famílias; ${semCpf} cadastros sem CPF (${f1n(pct(semCpf,P.length))}%); ${naoLoc} registros das listas do SIAPS não localizados no cadastro.`,
     `Alertas: ${A.gDPP} gestantes com DPP vencida; ${A.crias} crianças <2 anos com pendência e completando 2 anos em até 90 dias; ${A.fila.length} pessoas com pendência sem atendimento e sem visita registrados.`,
     `Equipes: ${DB.eq.map(e=>e.nome).join(', ')}.`,''];
@@ -3689,7 +3740,7 @@ function ctxCompetencia(comp){
     if(!M){L.push(`${cod} ${d.nome}: sem lista importada em ${compLabel(comp)}.`,'');continue}
     const Ma=ant?iaIndEquipe(cod,ant,'ALL'):null;
     L.push(`${cod} ${d.nome} — município: ${f1n(M.valor)} (${M.cls})${Ma?`; anterior ${compLabel(ant)}: ${f1n(Ma.valor)} (${Ma.cls})`:''}; ${M.den} pessoas no denominador, ${M.pend} com pendência.`);
-    L.push('  Cobertura por item: '+Object.entries(M.cov).map(([k,c])=>`${k} "${d.bp[k]?d.bp[k][1]:k}" ${c.num}/${c.den} (${f1n(c.p)}%)`).join('; '));
+    L.push('  Cobertura por item: '+Object.entries(M.cov).map(([k,c])=>`${k} "${d.bp[k]?d.bp[k][1]:k}" ${c.num}/${c.den} (${c.den?f1n(c.p)+"%":"sem denominador"})`).join('; '));
     const eqs=DB.eq.map(e=>[e,iaIndEquipe(cod,comp,e.id)]).filter(x=>x[1]);
     L.push('  Por equipe: '+eqs.map(([e,x])=>`${e.nome} ${f1n(x.valor)} (${x.cls}), ${x.pend}/${x.den} pendentes, +${f1n(x.impacto)} pts possíveis`).join(' | '));L.push('')}
   const pr=prioridades().slice(0,8);
@@ -5141,7 +5192,7 @@ function vVita(m){
 
 const TAB_QR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0AQMAAAAHA5RxAAAABlBMVEX///8LazoZkldBAAABmElEQVR42tWXsa0lNgwER8blyw5+/2W9DlYVzAV6cGQHhpmcQkEgFkPtUoI/falNJWi0qOWvfzn93/fvOZDLx3u5/LyNrfq/wMsHOg7kAF4W9QPMZLiGY/9PnX/UD3SmMJ8fLrv1oVBDKRVtYa+/B/lb9FuBO3v6X82SQEm6zCe0rU2TJiTtav2IxsSgpbLprzLl3oG5YUbu7v0JtCKWxCbZ5i9aKQlu9zdSWrW21i7yBxtrrCpFWc1PuPNzGWbm8OM9OZt8DC2lLU1ossz/3SGs2GaZf5+3aJsYkmS1v75IkPranF39VJPGEtBt/pVQoUFRu6mfRtK0frXv8hEDsQ1Ngq7291kAq5Jkl/8hfAaZG7hyyYXZzs+0NQ1tWOZfhMamL+t2738rsS0p1rDKv+R4kOMBus0f9L1Lwptf2fYXqcZnMWO28/+FQn0R4Wr+fD1MJPlOyN189oVzsKldfl/dc8hkBi4fhoFZnV9tNd+PV7Sr/a1tvnzyjdHt/xG3mWbokLs9H6lEwDat2/PdgvomPNv++rPXb2qcg50hji7cAAAAAElFTkSuQmCC';
 /* ===================== Grupo de Tabagismo ===================== */
-const TAB_API='https://bgvwaamwgcathojxtjqf.supabase.co/functions/v1/tabagismo';
+const TAB_API=CLOUD.url+'/functions/v1/tabagismo';
 const TAB_SITE='https://rhmwmdjg-wq.github.io/monitora-aps-itacarambi/tabagismo/';
 const TAB={ins:[],grupos:[],carregado:false,carregando:false,erro:'',vinculando:false,podeAlterar:true};
 /* quem só tem acesso ao módulo pode ficar em modo consulta; excluir é sempre da Coordenação */

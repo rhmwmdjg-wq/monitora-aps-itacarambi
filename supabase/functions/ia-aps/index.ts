@@ -3,8 +3,10 @@
 // - Provedor: Google Gemini (segredo GEMINI_API_KEY) ou Claude/Anthropic (segredo ANTHROPIC_API_KEY).
 //   Se houver as duas chaves, o segredo PROVEDOR ("gemini" ou "claude") decide; sem ele, usa o Gemini.
 // - As chaves ficam guardadas aqui, nunca no site.
-// - Só atende quem está logado E está na tabela usuarios_autorizados.
-// - O site envia apenas números agregados (sem nomes, CPF ou CNS).
+// - Restrito à coordenação. Verifica identificadores comuns, sem garantir anonimização.
+function dadosPessoaisIA(textos: unknown[]){
+ return textos.some(t=>/(?:^|\D)(?:\d[.\s-]?){10,14}\d(?:\D|$)|[^\s@]+@[^\s@]+\.[^\s@]+|\b(?:paciente|nome|CPF|CNS|telefone|endere[cç]o)\s*[:=]\s*[\p{L}\d]/iu.test(String(t)))
+}
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -16,7 +18,8 @@ const MAX_ENTRADA = 120_000; // caracteres de contexto aceitos por pedido
 const ORIGENS = ["https://rhmwmdjg-wq.github.io", "http://localhost", "http://127.0.0.1"];
 
 function cors(origin: string | null) {
-  const ok = origin && ORIGENS.some((o) => origin.startsWith(o));
+  const ok = origin && (ORIGENS.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin) ||
+    origin === Deno.env.get("APS_ORIGEM_HOMOLOGACAO"));
   return {
     "Access-Control-Allow-Origin": ok ? origin! : ORIGENS[0],
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -80,28 +83,33 @@ Deno.serve(async (req) => {
   const h = cors(req.headers.get("origin"));
   const json = (obj: unknown, status = 200) =>
     new Response(JSON.stringify(obj), { status, headers: { ...h, "Content-Type": "application/json" } });
+  if (req.headers.get("origin") && h["Access-Control-Allow-Origin"] !== req.headers.get("origin"))
+    return json({ erro: "Origem não autorizada." }, 403);
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
   if (req.method !== "POST") return json({ erro: "Método não permitido" }, 405);
 
   try {
     // 1) Quem está pedindo?
     const auth = req.headers.get("Authorization") || "";
+    if (!/^Bearer\s+\S+$/i.test(auth)) return json({erro:"Sessão obrigatória."},401);
     const url = Deno.env.get("SUPABASE_URL")!;
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: u, error: eu } = await admin.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
     if (eu || !u?.user?.email) return json({ erro: "Sessão inválida — entre novamente." }, 401);
-    const { data: aut } = await admin.from("usuarios_autorizados").select("email,papel").ilike("email", u.user.email).limit(1);
-    if (!aut || !aut.length) return json({ erro: "Usuário não autorizado." }, 403);
+    const { data: aut } = await admin.from("usuarios_autorizados").select("email,papel").ilike("email", u.user.email.replace(/[\\%_]/g,"\\$&")).limit(2);
+    if (aut?.length !== 1 || aut[0].papel !== "admin" || aut[0].email?.toLowerCase() !== u.user.email.toLowerCase()) return json({ erro: "Usuário não autorizado." }, 403);
 
     // 2) O que foi pedido?
     const corpo = await req.json();
+    if (!corpo || typeof corpo !== "object" || Array.isArray(corpo)) return json({erro:"Pedido inválido."},400);
     const tarefa = String(corpo.tarefa || "");
-    if (!TAREFAS[tarefa]) return json({ erro: "Tarefa desconhecida." }, 400);
+    if (!Object.hasOwn(TAREFAS,tarefa)) return json({ erro: "Tarefa desconhecida." }, 400);
     const contexto = String(corpo.contexto || "");
     const historico: { papel: string; texto: string }[] = Array.isArray(corpo.historico) ? corpo.historico.slice(-10) : [];
+    if (historico.some(m=>!m||typeof m.texto!=="string")) return json({erro:"Histórico inválido."},400);
     const pergunta = String(corpo.pergunta || "").slice(0, 4000);
     if (contexto.length + JSON.stringify(historico).length > MAX_ENTRADA) return json({ erro: "Contexto grande demais." }, 413);
-
+    if (dadosPessoaisIA([contexto,pergunta,...historico.map(m=>m?.texto)])) return json({erro:"Remova identificadores pessoais antes de consultar a IA."},400);
     const chave = PROVEDOR === "gemini" ? CHAVE_GEMINI : CHAVE_CLAUDE;
     if (!chave) return json({ erro: `A chave da API ainda não foi configurada no Supabase (segredo ${PROVEDOR === "gemini" ? "GEMINI_API_KEY" : "ANTHROPIC_API_KEY"}).` }, 500);
 
@@ -141,9 +149,9 @@ Deno.serve(async (req) => {
         }
         const d = await r.json().catch(() => ({}));
         if (!r.ok) {
-          ultimoErro = `${mod}: ${d?.error?.message || r.status}`; console.error("Gemini", r.status, ultimoErro);
+          ultimoErro = r.status === 429 ? "quota" : "HTTP " + r.status; console.error("Gemini", r.status);
           if ([429, 500, 503, 504, 404].includes(r.status)) continue; // tenta o próximo modelo
-          return json({ erro: "A API do Gemini recusou o pedido: " + (d?.error?.message || r.status) }, 502);
+          return json({ erro: "Não foi possível concluir a consulta." }, 502);
         }
         const cand = d.candidates?.[0];
         texto = (cand?.content?.parts || []).filter((p: any) => p.text && !p.thought).map((p: any) => p.text).join("");
@@ -155,7 +163,7 @@ Deno.serve(async (req) => {
         const cota = /quota|exhausted|rate/i.test(ultimoErro);
         return json({ erro: cota
           ? "Limite gratuito do Gemini atingido. Aguarde 1 minuto (ou até amanhã, se for o limite diário) e tente de novo."
-          : "Os modelos do Gemini estão sobrecarregados agora. Tente de novo em alguns minutos. (" + ultimoErro + ")" }, 503);
+          : "Serviço de IA indisponível. Tente novamente mais tarde." }, 503);
       }
     } else {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -165,16 +173,16 @@ Deno.serve(async (req) => {
       });
       const d = await r.json();
       if (!r.ok) {
-        console.error("Anthropic", r.status, JSON.stringify(d));
-        return json({ erro: "A API do Claude recusou o pedido: " + (d?.error?.message || r.status) }, 502);
+        console.error("Anthropic", r.status);
+        return json({ erro: "Não foi possível concluir a consulta." }, 502);
       }
       texto = (d.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n");
       uso = d.usage;
     }
-    console.log(JSON.stringify({ quem: u.user.email, tarefa, provedor: PROVEDOR, modelo: MODELO, uso }));
+    console.log(JSON.stringify({ tarefa, provedor: PROVEDOR, modelo: MODELO }));
     return json({ texto, uso });
-  } catch (e) {
-    console.error(e);
-    return json({ erro: "Erro interno: " + (e?.message || e) }, 500);
+  } catch {
+    console.error("Falha interna na consulta de IA");
+    return json({ erro: "Falha interna na consulta de IA." }, 500);
   }
 });

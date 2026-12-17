@@ -1,0 +1,6 @@
+/dist-homologacao/
+/ensaio.html
+.env
+.env.*
+!.env.example
+.vercel/

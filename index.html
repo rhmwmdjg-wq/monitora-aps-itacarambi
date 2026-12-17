@@ -3706,6 +3706,12 @@ function ctxEquipe(comp,eqId){
     const porMA={};for(const y of enrich(rowsFor(cod,comp,eqId),cod))if(y.e.dn&&y.e.pend.length){const k=y.ma||'não localizado';porMA[k]=(porMA[k]||0)+1}
     const ma=Object.entries(porMA).sort((a,b)=>b[1]-a[1]);if(ma.length)L.push('  Pessoas com pendência por microárea: '+ma.map(([k,n])=>`MA ${k}: ${n}`).join(', '));
   }
+  if(PERFIL.papel==='admin'){
+    const tarefas=IND_ORDER.map(cod=>({cod,t:p2get({comp,eq:eqId,cod})})).filter(x=>x.t.status);
+    if(tarefas.length){L.push('','Acompanhamento administrativo (sem nomes, justificativas ou identificadores pessoais):');
+    for(const {cod,t} of tarefas)L.push(cod+'; status: '+(p2statuses[t.status]||'A iniciar')+'; prazo vencido: '+(p2late(t)?'sim':'não'));
+    L.push('Status administrativo não comprova realização de atendimento ou resolução oficial no SIAPS. Não inferir culpa ou produtividade individual.')}
+  }
   return L.join('\n')}
 function ctxDados(){
   const L=['Tabela: competência; indicador; equipe; valor (0-100); classificação; denominador; pessoas com pendência; pontos possíveis'];
@@ -3737,7 +3743,7 @@ function vIA(m){
   const tabs=[['resumo','📝 Análise da competência'],['plano','🎯 Plano por equipe'],['acs','💬 Mensagem para ACS'],['audat','🔎 Auditoria de atendimentos'],['audvd','🏠 Auditoria de visitas ACS'],['dados','📊 Perguntar aos dados'],['regras','📘 Dúvidas sobre indicadores']];
   m.innerHTML=head('Assistente IA',comp?`Competência ${compLabel(comp)} · textos gerados por IA a partir dos números do sistema — revise antes de usar`:'Importe as listas do SIAPS para usar o assistente')+
    `<div class="card"><div class="tabs noprint">${tabs.map(([k,t])=>`<button class="tab ${s.tab===k?'on':''}" data-iat="${k}">${t}</button>`).join('')}</div><div id="iaBody"></div>
-    <p class="mini noprint" style="margin:14px 0 0">🔒 Para a IA vão apenas números agregados, datas e códigos (por equipe, indicador ou profissional identificado por código). Nomes de pacientes e de profissionais, CPF, CNS, endereços e telefones não saem deste aparelho. Nas auditorias, a <b>lista nominal para conferência</b> é montada aqui no seu aparelho, abaixo do texto da IA, e sai na impressão e no Excel.</p></div>`;
+    <p class="mini noprint" style="margin:14px 0 0">🔒 Para a IA vão apenas números agregados, datas e códigos (por equipe, indicador ou profissional identificado por código). Nos contextos automáticos, não inclua dados pessoais. Não digite nomes, CPF, CNS, endereços, telefones ou informações clínicas identificáveis nas perguntas. O plano por equipe inclui apenas status administrativos e indicação de prazo vencido, sem responsáveis ou justificativas. Nas auditorias, a <b>lista nominal para conferência</b> é montada aqui no seu aparelho, abaixo do texto da IA, e sai na impressão e no Excel.</p></div>`;
   $$('[data-iat]',m).forEach(b=>b.onclick=()=>{s.tab=b.dataset.iat;render()});
   const body=$('#iaBody',m);
   if(!comp&&!['regras','audat','audvd'].includes(s.tab)){body.innerHTML='<div class="empty">Nenhuma competência importada ainda.</div>';return}

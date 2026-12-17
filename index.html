@@ -290,6 +290,29 @@ tr.ntAv>td:first-child{box-shadow:inset 3px 0 0 #2f6fb0}
 
 .modo-tabagismo #impBtn,.modo-tabagismo #searchBox,.modo-tabagismo #goImp2{display:none!important}
 .modo-equipe #lesus,.modo-equipe #ldet,.modo-equipe #ldum,.modo-equipe #impBtn,.modo-equipe #goImp2,.modo-equipe #bkNow,.modo-equipe #toImp,.modo-equipe #gi,.modo-equipe [data-del],.modo-equipe [data-go=cadastro],.modo-equipe [data-go=imp],.modo-equipe [data-go=config],.modo-equipe [data-go=equipes],.modo-equipe [data-go=esus]{display:none!important}
+
+/* Monitora APS 2.0 — visual layer, screen only */
+@media screen {
+:root{--bg:#f4f6f9;--ink:#172b35;--ink2:#405762;--mute:#586c76;--line:#dce4e8;--line2:#e9eef1;--soft:#eef4f5;--brand:#12665c;--brand-deep:#0d5149;--brand-ink:#142d3a;--r:12px;--sh:0 2px 8px rgba(20,45,58,.05)}
+#side{background:#142d3a;border-right:0;color:#eaf1f4}
+#side .logo b{color:white}#side .logo small,#side .foot{color:#c2d2db}#side .foot{border-color:#39525e}#side .foot span{color:#a4dfce!important}
+#side .navgroup{color:#b8ccd6;padding:12px 9px 7px;cursor:pointer;letter-spacing:.06em}
+#side .nav{color:#e1ebef;font-size:13px;line-height:1.4;padding:10px}
+#side .nav:hover{background:#294552}#side .nav.on{background:#12665c;color:white}
+#side .navsection{margin-bottom:4px;border-bottom:1px solid #294552;padding-bottom:5px}
+#side .navsection summary{list-style:none;display:flex;align-items:center;justify-content:space-between}
+#side .navsection summary::-webkit-details-marker{display:none}
+#side .navsection summary::after{content:'›';font-size:18px;line-height:1;transition:transform .15s}
+#side .navsection[open] summary::after{transform:rotate(90deg)}
+.topbar{background:rgba(244,246,249,.97);flex-wrap:wrap;gap:8px}
+.topbar .searchbox{flex:1 1 170px;max-width:460px;min-width:0}
+.top h1{font-size:25px;line-height:1.25}.card{border-color:var(--line)}
+.kpi .v{font-size:32px}.kpi .l{color:var(--ink2)}
+.tw tbody tr:nth-child(even):not(.diff):not(.grph){background:#f8fafb}
+button:focus-visible,summary:focus-visible,[role=button]:focus-visible{outline:3px solid #47a99a;outline-offset:2px}
+@media(max-width:900px){.topbar .searchbox{flex:1 1 48px}.topbar .spacer{display:none}.topbar{padding:8px 12px}.top h1{font-size:22px}.card{padding:14px}.topbar .btn{padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){#side,.navsection summary::after{transition:none}}
+}
 </style>
 <script src="supabase.min.js"></script></head>
 <body><div class="overlay" id="ovl"></div>
@@ -1108,13 +1131,23 @@ function allComps(){return[...new Set(S.imports.map(i=>i.comp))].sort()}
 
 /* ===================== Navegação ===================== */
 const NAV=[
- {t:'Acompanhar',items:[['home','O que fazer agora','todo'],['ind','Indicadores','target'],['rel','Relatórios','doc'],['notif','Notificação compulsória','alert'],['tabag','Grupo de Tabagismo','tabag'],['ia','Assistente IA','spark']]},
- {t:'Dados',items:[['imp','Importar dados','upload'],['acs','Visitas dos ACS','house'],['atend','Atendimentos e-SUS / Procedimentos','steth'],['vita','Vitamina A','vita'],['coletiva','Atividade Coletiva','group'],['consumo','Consumo Alimentar','apple'],['esus','Cadastros e-SUS','clip'],['cadastro','Famílias e pessoas','family'],['unif','Unificar cadastros','users'],['equipes','Equipes e profissionais','team']]},
- {t:'Sistema',items:[['acessos','Acessos das equipes','key'],['config','Dados e backup','db']]}
+ {t:'Gestão e monitoramento',items:[['home','Visão geral e pendências','todo'],['ind','Indicadores C1–C7','target'],['equipes','Equipes e profissionais','team']]},
+ {t:'Produção e assistência',items:[['acs','Visitas domiciliares','house'],['atend','Atendimentos e procedimentos','steth'],['coletiva','Atividade coletiva','group'],['vita','Vitamina A','vita'],['consumo','Consumo alimentar','apple'],['notif','Notificação compulsória','alert'],['tabag','Grupo de tabagismo','tabag']]},
+ {t:'Cadastros',items:[['esus','Cadastros e-SUS','clip'],['cadastro','Famílias e pessoas','family'],['unif','Unificar cadastros','users']]},
+ {t:'Inteligência e relatórios',items:[['rel','Relatórios gerenciais','doc'],['ia','Assistente IA','spark']]},
+ {t:'Administração',items:[['imp','Importar dados','upload'],['acessos','Acessos das equipes','key'],['config','Dados e backup','db']]}
 ];
 const UI={view:'home',comp:'',notif:{de:'',ate:'',sit:'PEND',prazo:'ALL',ag:'ALL',eq:'ALL',prof:'ALL',q:'',rep:'lista'},imp:{tab:'siaps'},cad:{eq:'',ma:'',q:'',faixa:'',flag:'',page:0,modo:'pessoas',hq:''},ind:{cod:'C5',comp:'',eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''},rel:{tipo:'gestao',cod:'C5',comp:'',eq:'ALL',pq:'',quadri:'',vdias:''},acs:{de:'',ate:'',ine:'ALL',prof:'ALL',ma:'ALL',desfecho:'ALL',q:'',rep:'resumo',mes:'ALL',cat:'ALL'},atend:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',q:'',rep:'resumo',pont:'ALL',cod:'',raca:'ALL'},coletiva:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',tema:'ALL',q:'',rep:'resumo'},consumo:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',q:'',rep:'resumo'},tabag:{tab:'lista',sit:'ALL',eq:'ALL',gr:'ALL',q:''},vita:{rep:'busca',ref:'',eq:'ALL',ma:'ALL',faixa:'ALL',sit:'DEVE',atraso:'',q:'',tel:'ALL',bk:'ALL',vis:'ALL',page:0,crianca:'',gr:'acs',rano:'',foco:'',gano:'',projIni:'',margem:'10',aeq:'',ama:''}};
-function nav(){$('#nav').innerHTML=NAV.map(g=>`<div class="navgroup">${g.t}</div>`+g.items.filter(([k])=>!(isEquipe()&&k==='tabag')).map(([k,t,i])=>`<button class="nav ${UI.view===k?'on':''}" data-v="${k}">${ico(i)}<span>${t}</span></button>`).join('')).join('');
-  $$('#nav .nav').forEach(b=>b.onclick=()=>{UI.view=b.dataset.v;render();closeSide()})}
+const navOpen=new Map();
+function nav(){
+ const allowed=k=>isTabag()?k==='tabag':!isEquipe()||['home','ind','rel','acs','atend','vita','notif'].includes(k);
+ const root=$('#nav');
+ root.innerHTML=NAV.map((g,i)=>{const items=g.items.filter(([k])=>allowed(k));if(!items.length)return '';
+ const active=items.some(([k])=>UI.view===k);const open=active||(navOpen.has(i)?navOpen.get(i):i===0);
+ return `<details class="navsection" data-group="${i}" ${open?'open':''}><summary class="navgroup">${g.t}</summary>${items.map(([k,t,icon])=>`<button class="nav ${UI.view===k?'on':''}" data-v="${k}" ${UI.view===k?'aria-current="page"':''}>${ico(icon)}<span>${t}</span></button>`).join('')}</details>`}).join('');
+ root.querySelectorAll('details').forEach(d=>d.querySelector('summary').addEventListener('click',()=>navOpen.set(Number(d.dataset.group),!d.open)));
+ $$('#nav .nav').forEach(b=>b.onclick=()=>{UI.view=b.dataset.v;render();closeSide()});
+}
 function closeSide(){$('#side').classList.remove('open');$('#ovl').classList.remove('on')}
 function render(){if(isTabag())UI.view='tabag';if(isEquipe()&&!['home','ind','rel','acs','atend','vita','notif'].includes(UI.view))UI.view='home';nav();const m=$('main');m.innerHTML='';({home:vHome,ia:vIA,notif:vNotif,tabag:vTabag,ind:vInd,rel:vRel,imp:vImp,acs:vACS,atend:vATEND,vita:vVita,coletiva:vColetiva,consumo:vConsumo,esus:vESUS,cadastro:vCadastro,unif:vUnif,equipes:vEquipes,config:vConfig,acessos:vAcessos})[UI.view](m);window.scrollTo(0,0);compBar();stkQueue()}
 function head(t,sub,actions=''){return `<div class="top"><div><h1>${t}</h1><p>${sub}</p></div><div class="bar noprint">${actions}</div></div>`}
@@ -1217,7 +1250,7 @@ function vHome(m){
   let naoLoc=0;for(const imp of S.imports)if(imp.comp===comp)for(const r of imp.rows)if(!matchRow(r).p)naoLoc++;
   const prio=prioridades().slice(0,5);
   const faltando=IND_ORDER.filter(c=>!S.imports.some(i=>i.cod===c&&i.comp===comp));
-  m.innerHTML=head('O que fazer agora',comp?`Prioridades da competência ${compLabel(comp)} · ordem de impacto estimado`:'Nenhuma lista do SIAPS importada ainda',
+  m.innerHTML=head('Visão geral e pendências',comp?`Prioridades da competência ${compLabel(comp)} · ordem de impacto estimado`:'Nenhuma lista do SIAPS importada ainda',
     `<button class="btn" id="goIA">✨ Análise com IA</button><button class="btn pri" id="goImp2">⬆ Importar planilhas</button>`)+
   `<div class="grid g4">
     <div class="card kpi"><span class="l">Pessoas ativas</span><span class="v">${fmt(P.length)}</span><span class="s">${fmt(F.length)} famílias</span></div>

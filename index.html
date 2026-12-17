@@ -1131,7 +1131,7 @@ function allComps(){return[...new Set(S.imports.map(i=>i.comp))].sort()}
 
 /* ===================== Navegação ===================== */
 const NAV=[
- {t:'Gestão e monitoramento',items:[['home','Visão geral','todo'],['pendencias','Central de pendências','todo'],['ind','Indicadores C1–C7','target'],['equipes','Equipes e profissionais','team']]},
+ {t:'Gestão e monitoramento',items:[['home','Visão geral','todo'],['pendencias','Central de pendências','todo'],['desempenho','Desempenho das equipes','team'],['ind','Indicadores C1–C7','target'],['equipes','Equipes e profissionais','team']]},
  {t:'Produção e assistência',items:[['acs','Visitas domiciliares','house'],['atend','Atendimentos e procedimentos','steth'],['coletiva','Atividade coletiva','group'],['vita','Vitamina A','vita'],['consumo','Consumo alimentar','apple'],['notif','Notificação compulsória','alert'],['tabag','Grupo de tabagismo','tabag']]},
  {t:'Cadastros',items:[['esus','Cadastros e-SUS','clip'],['cadastro','Famílias e pessoas','family'],['unif','Unificar cadastros','users']]},
  {t:'Inteligência e relatórios',items:[['rel','Relatórios gerenciais','doc'],['ia','Assistente IA','spark']]},
@@ -1140,7 +1140,7 @@ const NAV=[
 const UI={view:'home',comp:'',notif:{de:'',ate:'',sit:'PEND',prazo:'ALL',ag:'ALL',eq:'ALL',prof:'ALL',q:'',rep:'lista'},imp:{tab:'siaps'},cad:{eq:'',ma:'',q:'',faixa:'',flag:'',page:0,modo:'pessoas',hq:''},ind:{cod:'C5',comp:'',eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''},rel:{tipo:'gestao',cod:'C5',comp:'',eq:'ALL',pq:'',quadri:'',vdias:''},acs:{de:'',ate:'',ine:'ALL',prof:'ALL',ma:'ALL',desfecho:'ALL',q:'',rep:'resumo',mes:'ALL',cat:'ALL'},atend:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',q:'',rep:'resumo',pont:'ALL',cod:'',raca:'ALL'},coletiva:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',tema:'ALL',q:'',rep:'resumo'},consumo:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',q:'',rep:'resumo'},tabag:{tab:'lista',sit:'ALL',eq:'ALL',gr:'ALL',q:''},vita:{rep:'busca',ref:'',eq:'ALL',ma:'ALL',faixa:'ALL',sit:'DEVE',atraso:'',q:'',tel:'ALL',bk:'ALL',vis:'ALL',page:0,crianca:'',gr:'acs',rano:'',foco:'',gano:'',projIni:'',margem:'10',aeq:'',ama:''}};
 const navOpen=new Map();
 function nav(){
- const allowed=k=>isTabag()?k==='tabag':!isEquipe()||['home','pendencias','ind','rel','acs','atend','vita','notif'].includes(k);
+ const allowed=k=>isTabag()?k==='tabag':!isEquipe()||['home','pendencias','desempenho','ind','rel','acs','atend','vita','notif'].includes(k);
  const root=$('#nav');
  root.innerHTML=NAV.map((g,i)=>{const items=g.items.filter(([k])=>allowed(k));if(!items.length)return '';
  const active=items.some(([k])=>UI.view===k);const open=active||(navOpen.has(i)?navOpen.get(i):i===0);
@@ -1149,7 +1149,7 @@ function nav(){
  $$('#nav .nav').forEach(b=>b.onclick=()=>{UI.view=b.dataset.v;render();closeSide()});
 }
 function closeSide(){$('#side').classList.remove('open');$('#ovl').classList.remove('on')}
-function render(){if(isTabag())UI.view='tabag';if(isEquipe()&&!['home','pendencias','ind','rel','acs','atend','vita','notif'].includes(UI.view))UI.view='home';nav();const m=$('main');m.innerHTML='';({home:vHome,pendencias:vPendencias2,ia:vIA,notif:vNotif,tabag:vTabag,ind:vInd,rel:vRel,imp:vImp,acs:vACS,atend:vATEND,vita:vVita,coletiva:vColetiva,consumo:vConsumo,esus:vESUS,cadastro:vCadastro,unif:vUnif,equipes:vEquipes,config:vConfig,acessos:vAcessos})[UI.view](m);window.scrollTo(0,0);compBar();stkQueue()}
+function render(){if(isTabag())UI.view='tabag';if(isEquipe()&&!['home','pendencias','desempenho','ind','rel','acs','atend','vita','notif'].includes(UI.view))UI.view='home';nav();const m=$('main');m.innerHTML='';({home:vHome,pendencias:vPendencias2,desempenho:vDesempenho2,ia:vIA,notif:vNotif,tabag:vTabag,ind:vInd,rel:vRel,imp:vImp,acs:vACS,atend:vATEND,vita:vVita,coletiva:vColetiva,consumo:vConsumo,esus:vESUS,cadastro:vCadastro,unif:vUnif,equipes:vEquipes,config:vConfig,acessos:vAcessos})[UI.view](m);window.scrollTo(0,0);compBar();stkQueue()}
 function head(t,sub,actions=''){return `<div class="top"><div><h1>${t}</h1><p>${sub}</p></div><div class="bar noprint">${actions}</div></div>`}
 function ativos(){return[...DB.pes.values()].filter(p=>p.situacao==='Ativo')}
 const eqName=id=>DB.eqById[id]?DB.eqById[id].nome:('INE '+id);
@@ -1310,6 +1310,17 @@ function vPendencias2(m){
  <p class="mini">Impacto estimado pelo cálculo existente; não representa garantia de aumento na pontuação oficial. A fila não substitui avaliação clínica.</p></section>`;
  for(const [id,key] of [['p2eq','eq'],['p2cod','cod'],['p2ord','ord']])$('#'+id).onchange=e=>{pendUI2[key]=e.target.value;render()};
  $$('[data-p2]',m).forEach(b=>b.onclick=()=>{const p=rows[Number(b.dataset.p2)];if(!p)return;Object.assign(UI.ind,{cod:p.cod,comp,eq:p.eq,tab:'lista',ma:'',pend:'ALL',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
+}
+
+function vDesempenho2(m){
+ const comp=compAtual(), teams=DB.eq.filter(e=>!isEquipe()||String(e.id)===String(PERFIL.equipe));
+ const all=visitas(), month=comp?all.filter(v=>String(v.data||'').slice(0,7)===comp):[];
+ const cards=teams.map(e=>{const vv=e.ine?month.filter(v=>String(v.ine)===String(e.ine)):[];return {e,vv,ind:IND_ORDER.map(cod=>{const rr=comp?rowsFor(cod,comp,e.id):[];const a=rr.length?computeInd(cod,rr):null;return {cod,v:a&&a.den?a.valor:null}})}});
+ m.innerHTML=head('Desempenho das equipes',comp?'Competência '+compLabel(comp)+' · resultados locais':'Selecione uma competência')+
+ `<div class="grid g2">${cards.map(({e,vv,ind},i)=>`<section class="card teamcard" style="--c:${/^#[0-9a-f]{3,8}$/i.test(e.cor)?e.cor:'#12665c'}"><h3>${esc(e.nome)}</h3><p class="mini">${esc(e.unidade||'')} · ${e.mas.length} microáreas</p><div class="grid g2"><div><b>${fmt(vv.length)}</b><div class="mini">Registros de visita no mês</div></div><div><b>${ind.filter(x=>['Bom','Ótimo'].includes(classif(x.v,x.cod))).length}/7</b><div class="mini">Indicadores Bom ou Ótimo</div></div></div><table><thead><tr><th>Indicador</th><th>Resultado</th><th>Classificação</th></tr></thead><tbody>${ind.map(x=>`<tr><td>${x.cod} · ${esc(IND[x.cod].curto)}</td><td>${x.v==null?'—':f1(x.v)}</td><td>${clsHTML(x.v,x.cod)}</td></tr>`).join('')}</tbody></table><div class="bar noprint" style="margin-top:12px"><button class="btn" data-d2p="${i}">Pendências</button><button class="btn" data-d2a="${i}" ${e.ine?'':'disabled'}>Produção por ACS</button><button class="btn" data-d2r="${i}">Relatório</button></div></section>`).join('')}</div><p class="mini">Registros de visita não equivalem a famílias distintas visitadas. Consulte a cobertura no relatório de ACS.</p>`;
+ $$('[data-d2p]',m).forEach(b=>b.onclick=()=>{pendUI2.eq=cards[+b.dataset.d2p].e.id;pendUI2.cod='ALL';UI.view='pendencias';render()});
+ $$('[data-d2a]',m).forEach(b=>b.onclick=()=>{const e=cards[+b.dataset.d2a].e;Object.assign(UI.acs,{ine:e.ine,rep:'acs',prof:'ALL',ma:'ALL',mes:'ALL',de:comp?comp+'-01':'',ate:comp?comp+'-'+new Date(+comp.slice(0,4),+comp.slice(5),0).getDate():''});UI.view='acs';render()});
+ $$('[data-d2r]',m).forEach(b=>b.onclick=()=>{Object.assign(UI.rel,{tipo:'equipe',eq:cards[+b.dataset.d2r].e.id,quadri:''});UI.view='rel';render()});
 }
 function unmappedINEs(){return[...new Set(S.imports.flatMap(i=>i.ines))].filter(i=>!eqByINE(i))}
 function svgBars(data,color){const W=520,H=190,mx=Math.max(1,...data.map(d=>d[1])),bw=W/data.length;

@@ -410,7 +410,7 @@ const KV={db:null,
  set(k,v){return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ok()}catch(e){ok()}})},
  clear(){return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').clear();t.oncomplete=()=>ok()}catch(e){ok()}})}};
 /* Estado persistido */
-const S={dumCfg:{soMedicoEquipe:true,ignorarProf:['705102306009540','702608274362042','700202485963722'],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true},pEdit:{},pNew:[],fEdit:{},fNew:[],eqCfg:{},links:{},unif:{},unifIgn:{},imports:[],log:[],seq:1,lastBackup:'',visits:[],visitsLog:[],eSusLog:[],mkEdit:{},atends:[],atendsOdonto:[],atendsLog:[],profNomes:{},coletivas:[],coletivasLog:[],consumo:[],consumoLog:[],procedimentos:[],procedimentosLog:[],vitaMk:{},vitaDoses:[],vitaLog:[],cadLog:[],notifFeito:{},notifAviso:{},autoEsus:true};
+const S={dumCfg:{soMedicoEquipe:true,ignorarProf:['705102306009540','702608274362042','700202485963722'],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true},pEdit:{},pNew:[],fEdit:{},fNew:[],eqCfg:{},links:{},unif:{},unifIgn:{},imports:[],log:[],seq:1,lastBackup:'',visits:[],visitsLog:[],eSusLog:[],mkEdit:{},atends:[],atendsOdonto:[],atendsLog:[],profNomes:{},coletivas:[],coletivasLog:[],consumo:[],consumoLog:[],procedimentos:[],procedimentosLog:[],vitaMk:{},vitaDoses:[],vitaLog:[],cadLog:[],notifFeito:{},notifAviso:{},pendGestao2:{},autoEsus:true};
 const SKEYS=Object.keys(S);
 /* ===================== Acesso por equipe (painel somente consulta) ===================== */
 const PERFIL={papel:'admin',equipe:'',edita:false};
@@ -577,7 +577,7 @@ async function carregarPainelEquipe(){
 }
 function prepararModoEquipe(){
  document.body.classList.add('modo-equipe');
- NAV.length=0;NAV.push({t:'Equipe '+(DB.eq[0]?DB.eq[0].nome.replace('Equipe ',''):PERFIL.equipe),items:[['home','O que fazer agora','home'],['ind','Indicadores','chart'],['rel','Relatórios','chart'],['notif','Notificação compulsória','alert'],['acs','Visitas dos ACS','team'],['atend','Atendimentos e-SUS / Procedimentos','chart']]});
+ NAV.length=0;NAV.push({t:'Equipe '+(DB.eq[0]?DB.eq[0].nome.replace('Equipe ',''):PERFIL.equipe),items:[['home','Visão geral','home'],['pendencias','Central de pendências','todo'],['desempenho','Desempenho da equipe','team'],['ind','Indicadores','chart'],['rel','Relatórios','chart'],['notif','Notificação compulsória','alert'],['acs','Visitas dos ACS','team'],['atend','Atendimentos e-SUS / Procedimentos','chart']]});
  UI.rel.eq=PERFIL.equipe;
  const f=document.querySelector('aside .foot');if(f)f.innerHTML=`Painel da <b>${esc(DB.eq[0]?DB.eq[0].nome:PERFIL.equipe)}</b> · ${PERFIL.edita?'consulta + marcações':'somente consulta'}<br>Dados atualizados em ${PERFIL.geradoEm?new Date(PERFIL.geradoEm).toLocaleString('pt-BR'):'—'}<br>Coordenação da Atenção Primária`;
 }
@@ -1294,22 +1294,41 @@ function vHome(m){
   $$('[data-act]',m).forEach(b=>b.onclick=()=>{const[cod,eq]=b.dataset.act.split('|');Object.assign(UI.ind,{cod,comp,eq,tab:'lista',pend:'ALL',page:0});UI.view='ind';render()});
 }
 
-const pendUI2={eq:'ALL',cod:'ALL',ord:'impacto'};
+const pendUI2={eq:'ALL',cod:'ALL',ord:'impacto',status:'ALL'};
+const p2statuses={aberto:'A iniciar',andamento:'Em andamento',aguarda:'Aguardando confirmação',concluido:'Ação administrativa concluída'};
+const p2key=p=>JSON.stringify([p.comp,p.eq,p.cod]);
+const p2get=p=>(S.pendGestao2||{})[p2key(p)]||{};
+const p2late=t=>!!t.prazo&&t.prazo<new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})&&t.status!=='concluido';
+function p2edit(p){
+ if(PERFIL.papel!=='admin')return;
+ const t=p2get(p);
+ const md=openModal('Acompanhar ação da equipe',`<p><b>${esc(eqName(p.eq))} · ${p.cod} · ${compLabel(p.comp)}</b></p><p class="mini">Registro gerencial por equipe e indicador. Não altera o SIAPS nem confirma atendimento. Não inclua dados de pacientes nas justificativas.</p><div class="form"><label class="c3">Responsável (nome ou função)<input id="p2resp" maxlength="100" value="${esc(t.responsavel||'')}"></label><label class="c3">Prazo<input id="p2prazo" type="date" value="${esc(t.prazo||'')}"></label><label class="c6">Status<select id="p2status">${Object.entries(p2statuses).map(([k,v])=>`<option value="${k}" ${(t.status||'aberto')===k?'selected':''}>${v}</option>`).join('')}</select></label><label class="c6">Justificativa / andamento<textarea id="p2nota" maxlength="500" rows="4">${esc(t.nota||'')}</textarea></label></div><p class="mini">${t.atualizado?'Última atualização: '+esc(t.atualizado):''}</p>`,async()=>{
+ if(PERFIL.papel!=='admin')return false;
+ const responsavel=$('#p2resp',md.bg).value.trim(),prazo=$('#p2prazo',md.bg).value,status=$('#p2status',md.bg).value,nota=$('#p2nota',md.bg).value.trim();
+ if(!Object.hasOwn(p2statuses,status))return false;
+ if((status==='aguarda'||status==='concluido'||(prazo&&p2late({prazo,status})))&&!nota){toast('Informe a justificativa ou o andamento.');return false}
+ const old=S.pendGestao2;S.pendGestao2={...(old||{}),[p2key(p)]:{responsavel,prazo,status,nota,atualizado:new Date().toISOString(),por:CLOUD.email||''}};
+ try{await save('pendGestao2');logAction('Acompanhamento gerencial atualizado',p.cod+' · '+eqName(p.eq)+' · '+p.comp+' · '+p2statuses[status]);toast('Registro salvo no aparelho; acompanhe a sincronização.');render()}catch(e){S.pendGestao2=old;toast('Não foi possível salvar o registro.');return false}
+ });
+}
 function vPendencias2(m){
  const comp=compAtual(), all=prioridades().filter(p=>!isEquipe()||String(p.eq)===String(PERFIL.equipe));
+ const admin=PERFIL.papel==='admin';
+ if(admin&&comp){const seen=new Set(all.map(p2key));for(const k of Object.keys(S.pendGestao2||{})){try{const [co,eq,cod]=JSON.parse(k);if(co===comp&&DB.eqById[eq]&&IND[cod]&&!seen.has(k))all.push({comp:co,eq,cod,pend:null,den:null,impacto:null,archived:true})}catch(e){}}}
  const teams=[...new Set(all.map(p=>p.eq))];
  if(pendUI2.eq!=='ALL'&&!teams.includes(pendUI2.eq))pendUI2.eq='ALL';
- const rows=all.filter(p=>(pendUI2.eq==='ALL'||p.eq===pendUI2.eq)&&(pendUI2.cod==='ALL'||p.cod===pendUI2.cod)).sort((a,b)=>pendUI2.ord==='pend'?b.pend-a.pend:b.impacto-a.impacto);
+ const rows=all.filter(p=>(pendUI2.eq==='ALL'||p.eq===pendUI2.eq)&&(pendUI2.cod==='ALL'||p.cod===pendUI2.cod)&&(!admin||pendUI2.status==='ALL'||(pendUI2.status==='late'?p2late(p2get(p)):(p2get(p).status||'aberto')===pendUI2.status))).sort((a,b)=>pendUI2.ord==='pend'?b.pend-a.pend:b.impacto-a.impacto);
  m.innerHTML=head('Central de pendências',comp?'Busca ativa · '+compLabel(comp):'Nenhuma competência importada')+
- `<div class="grid g3"><div class="card kpi"><span class="l">Pendências por indicador</span><span class="v">${fmt(rows.reduce((s,p)=>s+p.pend,0))}</span><span class="s">Uma pessoa pode aparecer em mais de um indicador</span></div><div class="card kpi"><span class="l">Equipes com pendências</span><span class="v">${new Set(rows.map(p=>p.eq)).size}</span></div><div class="card kpi"><span class="l">Indicadores com pendências</span><span class="v">${new Set(rows.map(p=>p.cod)).size}</span></div></div>
+ `<div class="grid g3"><div class="card kpi"><span class="l">Pendências por indicador</span><span class="v">${fmt(rows.reduce((s,p)=>s+(p.pend||0),0))}</span><span class="s">Uma pessoa pode aparecer em mais de um indicador</span></div><div class="card kpi"><span class="l">Equipes com pendências</span><span class="v">${new Set(rows.map(p=>p.eq)).size}</span></div><div class="card kpi"><span class="l">Indicadores com pendências</span><span class="v">${new Set(rows.map(p=>p.cod)).size}</span></div></div>
  <section class="card" style="margin-top:14px"><h3>Fila de busca ativa</h3><div class="bar noprint" style="margin-bottom:14px">
  <label>Equipe <select id="p2eq"><option value="ALL">Todas as disponíveis</option>${teams.map(e=>`<option value="${esc(e)}" ${pendUI2.eq===e?'selected':''}>${esc(eqName(e))}</option>`).join('')}</select></label>
  <label>Indicador <select id="p2cod"><option value="ALL">Todos</option>${IND_ORDER.map(k=>`<option value="${k}" ${pendUI2.cod===k?'selected':''}>${k} · ${esc(IND[k].curto)}</option>`).join('')}</select></label>
- <label>Ordenar por <select id="p2ord"><option value="impacto" ${pendUI2.ord==='impacto'?'selected':''}>Impacto estimado</option><option value="pend" ${pendUI2.ord==='pend'?'selected':''}>Quantidade de pendências</option></select></label></div>
- <div class="tw"><table><thead><tr><th>Equipe</th><th>Indicador</th><th class="num">Pendentes</th><th class="num">Denominador</th><th class="num">Impacto estimado</th><th>Ação</th></tr></thead><tbody>${rows.map((p,i)=>`<tr><td>${esc(eqName(p.eq))}</td><td>${p.cod} · ${esc(IND[p.cod].curto)}</td><td class="num"><b>${fmt(p.pend)}</b></td><td class="num">${fmt(p.den)}</td><td class="num">${f1(p.impacto)} pts</td><td><button class="btn sm pri" data-p2="${i}">Abrir lista</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nenhuma pendência encontrada nos dados disponíveis para estes filtros.</td></tr>'}</tbody></table></div>
+ <label>Ordenar por <select id="p2ord"><option value="impacto" ${pendUI2.ord==='impacto'?'selected':''}>Impacto estimado</option><option value="pend" ${pendUI2.ord==='pend'?'selected':''}>Quantidade de pendências</option></select></label>${admin?`<label>Status <select id="p2statfilter"><option value="ALL">Todos</option>${[...Object.entries(p2statuses),['late','Prazo vencido']].map(([k,v])=>`<option value="${k}" ${pendUI2.status===k?'selected':''}>${v}</option>`).join('')}</select></label>`:''}</div>
+ <div class="tw"><table><thead><tr><th>Equipe</th><th>Indicador</th><th class="num">Pendentes</th><th class="num">Denominador</th><th class="num">Impacto estimado</th>${admin?'<th>Acompanhamento gerencial</th>':''}<th>Ação</th></tr></thead><tbody>${rows.map((p,i)=>`<tr><td>${esc(eqName(p.eq))}</td><td>${p.cod} · ${esc(IND[p.cod].curto)}</td><td class="num"><b>${p.archived?'—':fmt(p.pend)}</b></td><td class="num">${p.archived?'—':fmt(p.den)}</td><td class="num">${p.archived?'—':f1(p.impacto)+' pts'}</td>${admin?`<td><b>${esc(p2statuses[p2get(p).status]||p2statuses.aberto)}</b>${p2late(p2get(p))?' <span class="tag red">Prazo vencido</span>':''}<div class="mini">${esc(p2get(p).responsavel||'Sem responsável')} · ${esc(p2get(p).prazo||'Sem prazo')}</div><button class="btn sm" data-p2edit="${i}">Acompanhar</button></td>`:''}<td><button class="btn sm pri" data-p2="${i}" ${p.archived?'disabled':''}>Abrir lista</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nenhuma pendência encontrada nos dados disponíveis para estes filtros.</td></tr>'}</tbody></table></div>
  <p class="mini">Impacto estimado pelo cálculo existente; não representa garantia de aumento na pontuação oficial. A fila não substitui avaliação clínica.</p></section>`;
  for(const [id,key] of [['p2eq','eq'],['p2cod','cod'],['p2ord','ord']])$('#'+id).onchange=e=>{pendUI2[key]=e.target.value;render()};
- $$('[data-p2]',m).forEach(b=>b.onclick=()=>{const p=rows[Number(b.dataset.p2)];if(!p)return;Object.assign(UI.ind,{cod:p.cod,comp,eq:p.eq,tab:'lista',ma:'',pend:'ALL',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
+ if(admin){$('#p2statfilter').onchange=e=>{pendUI2.status=e.target.value;render()};$('[data-p2edit]',m).forEach(b=>b.onclick=()=>p2edit(rows[+b.dataset.p2edit]))}
+ $('[data-p2]',m).forEach(b=>b.onclick=()=>{const p=rows[Number(b.dataset.p2)];if(!p)return;Object.assign(UI.ind,{cod:p.cod,comp,eq:p.eq,tab:'lista',ma:'',pend:'ALL',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
 }
 
 const desempenhoHist2={cod:'C5',eq:'ALL'};

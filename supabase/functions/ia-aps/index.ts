@@ -18,7 +18,8 @@ const MAX_ENTRADA = 120_000; // caracteres de contexto aceitos por pedido
 const ORIGENS = ["https://rhmwmdjg-wq.github.io", "http://localhost", "http://127.0.0.1"];
 
 function cors(origin: string | null) {
-  const ok = origin && ORIGENS.some((o) => origin.startsWith(o));
+  const ok = origin && (ORIGENS.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin) ||
+    origin === Deno.env.get("APS_ORIGEM_HOMOLOGACAO"));
   return {
     "Access-Control-Allow-Origin": ok ? origin! : ORIGENS[0],
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -82,12 +83,15 @@ Deno.serve(async (req) => {
   const h = cors(req.headers.get("origin"));
   const json = (obj: unknown, status = 200) =>
     new Response(JSON.stringify(obj), { status, headers: { ...h, "Content-Type": "application/json" } });
+  if (req.headers.get("origin") && h["Access-Control-Allow-Origin"] !== req.headers.get("origin"))
+    return json({ erro: "Origem não autorizada." }, 403);
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
   if (req.method !== "POST") return json({ erro: "Método não permitido" }, 405);
 
   try {
     // 1) Quem está pedindo?
     const auth = req.headers.get("Authorization") || "";
+    if (!/^Bearer\s+\S+$/i.test(auth)) return json({erro:"Sessão obrigatória."},401);
     const url = Deno.env.get("SUPABASE_URL")!;
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: u, error: eu } = await admin.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
@@ -97,10 +101,12 @@ Deno.serve(async (req) => {
 
     // 2) O que foi pedido?
     const corpo = await req.json();
+    if (!corpo || typeof corpo !== "object" || Array.isArray(corpo)) return json({erro:"Pedido inválido."},400);
     const tarefa = String(corpo.tarefa || "");
     if (!Object.hasOwn(TAREFAS,tarefa)) return json({ erro: "Tarefa desconhecida." }, 400);
     const contexto = String(corpo.contexto || "");
     const historico: { papel: string; texto: string }[] = Array.isArray(corpo.historico) ? corpo.historico.slice(-10) : [];
+    if (historico.some(m=>!m||typeof m.texto!=="string")) return json({erro:"Histórico inválido."},400);
     const pergunta = String(corpo.pergunta || "").slice(0, 4000);
     if (contexto.length + JSON.stringify(historico).length > MAX_ENTRADA) return json({ erro: "Contexto grande demais." }, 413);
     if (dadosPessoaisIA([contexto,pergunta,...historico.map(m=>m?.texto)])) return json({erro:"Remova identificadores pessoais antes de consultar a IA."},400);

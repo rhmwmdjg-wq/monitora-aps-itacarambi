@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Monitora APS · Itacarambi</title>
+<title>Monitora APS 2.0 · Itacarambi</title>
 <style>
 :root{
   --bg:#f5f7f6; --panel:#ffffff;
@@ -290,11 +290,52 @@ tr.ntAv>td:first-child{box-shadow:inset 3px 0 0 #2f6fb0}
 
 .modo-tabagismo #impBtn,.modo-tabagismo #searchBox,.modo-tabagismo #goImp2{display:none!important}
 .modo-equipe #lesus,.modo-equipe #ldet,.modo-equipe #ldum,.modo-equipe #impBtn,.modo-equipe #goImp2,.modo-equipe #bkNow,.modo-equipe #toImp,.modo-equipe #gi,.modo-equipe [data-del],.modo-equipe [data-go=cadastro],.modo-equipe [data-go=imp],.modo-equipe [data-go=config],.modo-equipe [data-go=equipes],.modo-equipe [data-go=esus]{display:none!important}
+
+/* Monitora APS 2.0 — visual layer, screen only */
+@media screen {
+:root{--bg:#f4f6f9;--ink:#172b35;--ink2:#405762;--mute:#586c76;--line:#dce4e8;--line2:#e9eef1;--soft:#eef4f5;--brand:#12665c;--brand-deep:#0d5149;--brand-ink:#142d3a;--r:12px;--sh:0 2px 8px rgba(20,45,58,.05)}
+#side{background:#142d3a;border-right:0;color:#eaf1f4}
+#side .logo b{color:white}#side .logo small,#side .foot{color:#c2d2db}#side .foot{border-color:#39525e}#side .foot span{color:#a4dfce!important}
+#side .navgroup{color:#b8ccd6;padding:12px 9px 7px;cursor:pointer;letter-spacing:.06em}
+#side .nav{color:#e1ebef;font-size:13px;line-height:1.4;padding:10px}
+#side .nav:hover{background:#294552}#side .nav.on{background:#12665c;color:white}
+#side .navsection{margin-bottom:4px;border-bottom:1px solid #294552;padding-bottom:5px}
+#side .navsection summary{list-style:none;display:flex;align-items:center;justify-content:space-between}
+#side .navsection summary::-webkit-details-marker{display:none}
+#side .navsection summary::after{content:'›';font-size:18px;line-height:1;transition:transform .15s}
+#side .navsection[open] summary::after{transform:rotate(90deg)}
+.topbar{background:rgba(244,246,249,.97);flex-wrap:wrap;gap:8px}
+.topbar .searchbox{flex:1 1 170px;max-width:460px;min-width:0}
+.top h1{font-size:25px;line-height:1.25}.card{border-color:var(--line)}
+.kpi .v{font-size:32px}.kpi .l{color:var(--ink2)}
+.tw tbody tr:nth-child(even):not(.diff):not(.grph){background:#f8fafb}
+button:focus-visible,summary:focus-visible,[role=button]:focus-visible{outline:3px solid #47a99a;outline-offset:2px}
+@media(max-width:900px){.topbar .searchbox{flex:1 1 48px}.topbar .spacer{display:none}.topbar{padding:8px 12px}.top h1{font-size:22px}.card{padding:14px}.topbar .btn{padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){#side,.navsection summary::after{transition:none}}
+}
+@media screen{.aps-ind-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}.aps-ind-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;min-width:0}.aps-ind-card:hover{border-color:var(--brand);background:#f7fbfa}.aps-ind-card b{min-height:40px}.aps-ind-card strong{font-size:26px;color:var(--brand-ink);font-variant-numeric:tabular-nums}}
+@media screen{
+ .card,.teamcard,.grid>*{min-width:0}
+ .aps-ind-card:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #18756e;outline-offset:2px}
+ .aps-ind-card:hover{box-shadow:0 3px 10px #184d4915}
+ .p2-history{padding:0 0 0 20px;overflow-wrap:anywhere}
+ .p2-history li{padding:10px 0;border-bottom:1px solid var(--line)}
+ .p2-filters label{display:grid;gap:4px;font-size:12px;color:var(--ink2)}
+ .p2-filters select{max-width:100%;width:100%}
+ @media(max-width:660px){
+ .top,.bar{flex-wrap:wrap}.top .bar{width:100%}.bar>*{min-width:0;max-width:100%}
+ .p2-filters label{width:100%}.bar select{max-width:100%}
+ .aps-ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .aps-ind-card{padding:12px;overflow-wrap:anywhere}
+ .aps-ind-card strong{font-size:23px}.topbar .btn{padding:8px}
+ }
+}
+@media print{#relOut .tw{overflow:visible;max-height:none}#relOut td{white-space:normal;overflow-wrap:anywhere}#relOut tr{break-inside:avoid}}
 </style>
-<script src="supabase.min.js"></script></head>
+<script src="ambiente.js"></script><script src="supabase.min.js"></script></head>
 <body><div class="overlay" id="ovl"></div>
 <div class="app"><aside id="side"><div class="logo"><div class="mk">APS</div><div><b>Monitora APS</b><small>Itacarambi · MG</small></div></div><nav id="nav"></nav>
-<div class="foot">Cadastro: relatórios de famílias por microárea (10/10/2026)<br>Indicadores: Listas Nominais SIAPS · Notas Metodológicas C1–C7<br>Coordenação da Atenção Primária<br><span style="color:var(--brand-deep)">☁ Dados sincronizados na nuvem</span></div></aside>
+<div class="foot">Cadastro local de famílias por microárea<br>Indicadores: Listas Nominais SIAPS · Notas Metodológicas C1–C7<br>Coordenação da Atenção Primária<br><span style="color:var(--brand-deep)">☁ Dados sincronizados na nuvem</span></div></aside>
 <div class="content">
  <header class="topbar">
   <button class="btn icon" id="menuBtn" aria-label="Menu">☰</button>
@@ -382,15 +423,20 @@ function toggleOrient(){PRINT_LANDSCAPE=!PRINT_LANDSCAPE;setPrintOrient(PRINT_LA
 
 /* ===================== Armazenamento: aparelho (IndexedDB) + nuvem (Supabase) ===================== */
 const KV={db:null,
- open(){return new Promise((ok,err)=>{const r=indexedDB.open('aps_itacarambi',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>err(r.error)})},
+ open(scope){return new Promise((ok,err)=>{const r=indexedDB.open('aps_itacarambi_v2:'+scope,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>err(r.error)})},
  get(k){return new Promise(ok=>{try{const r=this.db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(undefined)}catch(e){ok(undefined)}})},
- set(k,v){return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ok()}catch(e){ok()}})},
+ set(k,v){return this.write([[k,v]])},
+ write(entries){return new Promise((ok,fail)=>{
+   const t=this.db.transaction('kv','readwrite');
+   t.oncomplete=()=>ok();t.onabort=()=>fail(t.error||new Error('Gravação local cancelada'));
+   try{for(const [k,v] of entries)t.objectStore('kv').put(v,k)}catch(e){t.abort();fail(e)}
+ })},
  clear(){return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').clear();t.oncomplete=()=>ok()}catch(e){ok()}})}};
 /* Estado persistido */
-const S={dumCfg:{soMedicoEquipe:true,ignorarProf:['705102306009540','702608274362042','700202485963722'],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true},pEdit:{},pNew:[],fEdit:{},fNew:[],eqCfg:{},links:{},unif:{},unifIgn:{},imports:[],log:[],seq:1,lastBackup:'',visits:[],visitsLog:[],eSusLog:[],mkEdit:{},atends:[],atendsOdonto:[],atendsLog:[],profNomes:{},coletivas:[],coletivasLog:[],consumo:[],consumoLog:[],procedimentos:[],procedimentosLog:[],vitaMk:{},vitaDoses:[],vitaLog:[],cadLog:[],notifFeito:{},notifAviso:{},autoEsus:true};
+const S={dumCfg:{soMedicoEquipe:true,ignorarProf:['705102306009540','702608274362042','700202485963722'],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true},pEdit:{},pNew:[],fEdit:{},fNew:[],eqCfg:{},links:{},unif:{},unifIgn:{},imports:[],log:[],seq:1,lastBackup:'',visits:[],visitsLog:[],eSusLog:[],mkEdit:{},atends:[],atendsOdonto:[],atendsLog:[],profNomes:{},coletivas:[],coletivasLog:[],consumo:[],consumoLog:[],procedimentos:[],procedimentosLog:[],vitaMk:{},vitaDoses:[],vitaLog:[],cadLog:[],notifFeito:{},notifAviso:{},pendGestao2:{},autoEsus:true};
 const SKEYS=Object.keys(S);
 /* ===================== Acesso por equipe (painel somente consulta) ===================== */
-const PERFIL={papel:'admin',equipe:'',edita:false};
+const PERFIL={papel:'',equipe:'',edita:false};
 const isEquipe=()=>PERFIL.papel==='equipe';
 const isTabag=()=>PERFIL.papel==='tabagismo';
 const podeEditarEq=()=>isEquipe()&&!!PERFIL.edita;
@@ -436,7 +482,7 @@ async function carregarMinhasMarcacoes(){
   if(error)throw error;let n=0;for(const r of (data||[]))if(aplicarMarcacao(r))n++;if(n)limparCaches();return n}
  catch(e){console.warn('minhas marcações',e);return 0}}
 async function puxarMarcacoesEquipes(manual){
- if(isEquipe()||MARC.busy)return;MARC.busy=true;
+ if(PERFIL.papel!=='admin'||MARC.busy)return;MARC.busy=true;
  try{const{data,error}=await CLOUD.sb.from('equipe_marcacoes').select('*').eq('aplicado',false).order('id');
   if(error)throw error;
   if(!data||!data.length){if(manual)toast('Nenhuma marcação nova das equipes.');return}
@@ -452,8 +498,14 @@ async function puxarMarcacoesEquipes(manual){
  catch(e){console.warn('marcações das equipes',e);if(manual)toast('Não foi possível buscar as marcações: '+esc(e.message||e))}
  finally{MARC.busy=false}}
 /* ===== Novidades: o que mudou em cada atualização do sistema ===== */
-const APP_VER='2026.12.03f';
+const APP_VER='2026.12.17';
 const MUDANCAS=[
+ {v:APP_VER,t:'17 de dezembro de 2026 · Monitora APS 2.0',itens:[
+  'Veja os indicadores, as pendências e o desempenho das equipes no menu <b>Gestão e monitoramento</b>.',
+  'Na <b>Central de pendências</b>, a coordenação pode acompanhar responsáveis, prazos e histórico. Concluir uma ação administrativa mantém as marcações assistenciais.',
+  'Em <b>Visitas domiciliares</b>, consulte a cobertura de famílias por ACS. Confira o período e os dados importados antes de interpretar os resultados.',
+  'Os cálculos locais são estimativas. Confira os resultados oficiais no SIAPS.'
+ ]},
  {v:'2026.12.03f',t:'3 de dezembro de 2026 (fim da tarde)',itens:[
   'Novo tipo de acesso em <b>Acessos das equipes</b>: <b>apenas o Grupo de Tabagismo</b>. Serve para quem acompanha s\u00f3 o programa \u2014 a enfermeira respons\u00e1vel, o psic\u00f3logo, a ger\u00eancia da unidade \u2014 sem enxergar o cadastro de fam\u00edlias e pessoas nem os indicadores do munic\u00edpio.',
   'Esse acesso entra pelo mesmo link e abre direto na aba do grupo: lista de espera, turmas e resumo. O sistema <b>nem baixa</b> a base da Coordena\u00e7\u00e3o nesse perfil, e o pr\u00f3prio banco de dados bloqueia o download \u2014 n\u00e3o \u00e9 s\u00f3 a tela que esconde.',
@@ -518,26 +570,30 @@ function snapshotEquipe(eqId){
  const pes=new Set();for(const p of DB.pes.values())if(famOf(p).eq===eqId)pes.add(p.cod);
  const imports=[],rk=new Set();
  for(const imp of S.imports){const rows=imp.rows.filter(r=>sameIne(r.ine));if(!rows.length)continue;
-  imports.push({...imp,ines:[e.ine],rows});for(const r of rows){rk.add(rowKey(r));const mm=matchRow(r);if(mm.p)pes.add(mm.p.cod)}}
+  imports.push({cod:imp.cod,comp:imp.comp,gerado:imp.gerado,ines:[e.ine],rows});for(const r of rows){rk.add(rowKey(r));const mm=matchRow(r);if(mm.p)pes.add(mm.p.cod)}}
  const cns=new Set();for(const c of pes){const p=DB.pes.get(c);if(p&&p.cns)cns.add(p.cns)}
- const keep=x=>sameIne(x.ine)||(!!x.cns&&cns.has(x.cns));
+ const keep=x=>sameIne(x.ine)||(!onlyDig(x.ine||'')&&!!x.cns&&cns.has(x.cns));
+ const atends=(S.atends||[]).filter(keep),ids=new Set(atends.map(a=>a.id).filter(Boolean).map(String));
+ const avisos=o=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>ids.has(k.slice(0,k.lastIndexOf('|')))));
+ const profs=new Set([...atends,...S.atendsOdonto.filter(keep),...S.visits.filter(keep)].map(x=>x.prof));
  const fams=new Set();for(const c of pes){const p=DB.pes.get(c);if(p)fams.add(p.fam)}
  const pick=(o,set)=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>set.has(k)));
- const dados={...S,
+ const dados={autoEsus:S.autoEsus,profNomes:pick(S.profNomes,profs),
+  notifFeito:avisos(S.notifFeito),notifAviso:avisos(S.notifAviso),
   pEdit:pick(S.pEdit,pes),fEdit:pick(S.fEdit,fams),pNew:S.pNew.filter(p=>pes.has(p.cod)),fNew:S.fNew.filter(f=>fams.has(f.cod)),
   eqCfg:{[eqId]:S.eqCfg[eqId]||{}},links:Object.fromEntries(Object.entries(S.links||{}).filter(([,v])=>pes.has(v))),
   imports,log:[],lastBackup:new Date().toISOString(),
-  visits:(S.visits||[]).filter(keep),atends:(S.atends||[]).filter(keep),atendsOdonto:(S.atendsOdonto||[]).filter(keep),
+  visits:(S.visits||[]).filter(keep),atends,atendsOdonto:(S.atendsOdonto||[]).filter(keep),
   coletivas:(S.coletivas||[]).filter(x=>sameIne(x.ine)),consumo:(S.consumo||[]).filter(keep),procedimentos:(S.procedimentos||[]).filter(keep),
   vitaDoses:(S.vitaDoses||[]).filter(d=>pes.has(d.cod)),vitaMk:Object.fromEntries(Object.entries(S.vitaMk||{}).filter(([k])=>pes.has(k.split('|')[0]))),vitaLog:[],
   mkEdit:Object.fromEntries(Object.entries(S.mkEdit||{}).filter(([k])=>rk.has(k.split('|')[0]))),
   visitsLog:[],eSusLog:[],atendsLog:[],coletivasLog:[],consumoLog:[],procedimentosLog:[]};
  return{sistema:'aps-itacarambi',tipo:'painel-equipe',equipe:eqId,geradoEm:new Date().toISOString(),
-  base:{...BASE,eq:BASE.eq.filter(x=>x.id===eqId),f:BASE.f.filter(r=>fams.has(r[0])),p:BASE.p.filter(r=>pes.has(r[0]))},dados};
+  base:{eq:BASE.eq.filter(x=>x.id===eqId),f:BASE.f.filter(r=>fams.has(r[0])),p:BASE.p.filter(r=>pes.has(r[0]))},dados};
 }
 const PAINEL={timer:null,busy:false,last:'',
- agendar(){if(isEquipe())return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.publicar(),20000)},
- async publicar(manual){if(isEquipe())return;if(this.busy){if(manual)toast('Os painéis já estão sendo atualizados…');return}this.busy=true;
+ agendar(){if(PERFIL.papel!=='admin')return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.publicar(),20000)},
+ async publicar(manual){if(PERFIL.papel!=='admin')return;if(this.busy){if(manual)toast('Os painéis já estão sendo atualizados…');return}this.busy=true;
   try{let i=0;for(const e of DB.eq){i++;if(manual)toast(`Atualizando painel ${i}/${DB.eq.length}: ${esc(e.nome)}…`,2500);
     const blob=await CLOUD.gz(snapshotEquipe(e.id));
     const{error}=await CLOUD.sb.storage.from(CLOUD.bucket).upload(`equipes/${e.id}/painel.json.gz`,blob,{upsert:true,contentType:'application/octet-stream',cacheControl:'0'});if(error)throw error}
@@ -550,11 +606,17 @@ async function carregarPainelEquipe(){
  gateProgress('Carregando painel da equipe…',0,0);
  const r=await fetch(`${CLOUD.url}/storage/v1/object/authenticated/${CLOUD.bucket}/equipes/${encodeURIComponent(PERFIL.equipe)}/painel.json.gz?t=${Date.now()}`,{headers:{Authorization:'Bearer '+await CLOUD.token(),apikey:CLOUD.key},cache:'no-store'});
  if(r.status===400||r.status===404)return false;if(!r.ok)throw new Error('Falha ao carregar o painel ('+r.status+')');
- const j=await CLOUD.ungz(await r.blob());BASE=j.base;Object.assign(S,j.dados);PERFIL.geradoEm=j.geradoEm;return true;
+ const j=await CLOUD.ungz(await r.blob());
+ if(j.tipo!=='painel-equipe'||j.equipe!==PERFIL.equipe||j.base?.eq?.length!==1||j.base.eq[0].id!==PERFIL.equipe)throw new Error('Painel incompatível');
+ BASE=j.base;
+ for(const k of ['autoEsus','profNomes','notifFeito','notifAviso','pEdit','fEdit','pNew','fNew','eqCfg','links','imports','lastBackup','visits','atends','atendsOdonto','coletivas','consumo','procedimentos','vitaDoses','vitaMk','mkEdit']){
+  if(Object.hasOwn(j.dados,k))S[k]=j.dados[k]
+ }
+ PERFIL.geradoEm=j.geradoEm;return true;
 }
 function prepararModoEquipe(){
  document.body.classList.add('modo-equipe');
- NAV.length=0;NAV.push({t:'Equipe '+(DB.eq[0]?DB.eq[0].nome.replace('Equipe ',''):PERFIL.equipe),items:[['home','O que fazer agora','home'],['ind','Indicadores','chart'],['rel','Relatórios','chart'],['notif','Notificação compulsória','alert'],['acs','Visitas dos ACS','team'],['atend','Atendimentos e-SUS / Procedimentos','chart']]});
+ NAV.length=0;NAV.push({t:'Equipe '+(DB.eq[0]?DB.eq[0].nome.replace('Equipe ',''):PERFIL.equipe),items:[['home','Visão geral','home'],['pendencias','Central de pendências','todo'],['desempenho','Desempenho da equipe','team'],['ind','Indicadores','chart'],['rel','Relatórios','chart'],['notif','Notificação compulsória','alert'],['acs','Visitas dos ACS','team'],['atend','Atendimentos e-SUS / Procedimentos','chart']]});
  UI.rel.eq=PERFIL.equipe;
  const f=document.querySelector('aside .foot');if(f)f.innerHTML=`Painel da <b>${esc(DB.eq[0]?DB.eq[0].nome:PERFIL.equipe)}</b> · ${PERFIL.edita?'consulta + marcações':'somente consulta'}<br>Dados atualizados em ${PERFIL.geradoEm?new Date(PERFIL.geradoEm).toLocaleString('pt-BR'):'—'}<br>Coordenação da Atenção Primária`;
 }
@@ -642,75 +704,102 @@ async function listarAcessos(){const box=$('#acList');if(!box)return;
 }
 
 async function loadState(){for(const k of SKEYS){const v=await KV.get(k);if(v!==undefined)S[k]=v}}
-async function save(...keys){if(isTabag())return;const ks=keys.length?keys:SKEYS;
+async function save(...keys){if(!['admin','equipe'].includes(PERFIL.papel))return;const ks=keys.length?keys:SKEYS;
  if(isEquipe()){if(!podeEditarEq()||!_eqOk){avisoConsulta();return}_eqOk=false;
   for(const k of ks)if(EQ_KEYS.indexOf(k)>=0)await KV.set(k,S[k]);return}
- for(const k of ks){await KV.set(k,S[k]);CLOUD.mark(k)}}
+ await KV.write([...ks.map(k=>[k,S[k]]),['__dirty',[...new Set([...CLOUD.dirty,...ks])]]]);
+ for(const k of ks)CLOUD.mark(k)}
 function logAction(acao,detalhe){if(isEquipe()||isTabag())return;S.log.unshift({quando:new Date().toISOString(),acao,detalhe,por:CLOUD.email||''});if(S.log.length>3000)S.log.length=3000;save('log')}
 
+const origemOficial=location.origin==='https://rhmwmdjg-wq.github.io'&&/^\/monitora-aps-itacarambi\/(?:index\.html)?$/.test(location.pathname);
+const ambiente=globalThis.APS_HOMOLOGACAO||{};
 const CLOUD={
- url:'https://bgvwaamwgcathojxtjqf.supabase.co',
- key:'sb_publishable_bVEo_g6vmNig5qCzpe8ATg_yB-yIvAF',
+ url:origemOficial?'https://bgvwaamwgcathojxtjqf.supabase.co':(ambiente.url&&ambiente.url!=='https://bgvwaamwgcathojxtjqf.supabase.co'?ambiente.url:''),
+ key:origemOficial?'sb_publishable_bVEo_g6vmNig5qCzpe8ATg_yB-yIvAF':(ambiente.publicKey||''),
  bucket:'aps-dados',
  sb:null,session:null,email:'',meta:{},dirty:new Set(),timer:null,busy:false,state:'ok',online:true,
- init(){this.sb=supabase.createClient(this.url,this.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'aps-itacarambi-auth'}});
-  this.sb.auth.onAuthStateChange((ev,s)=>{this.session=s;this.email=s?.user?.email||''});},
+ init(){this.sb=supabase.createClient(this.url,this.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:origemOficial?'aps-itacarambi-auth':'aps-itacarambi-auth-v2:'+this.url}});
+  this.sb.auth.onAuthStateChange((ev,s)=>{
+   if(!this.saindo&&this.activeUser&&this.activeUser!==s?.user?.id){
+    clearTimeout(this.timer);document.body.replaceChildren();location.reload();return
+   }
+   this.session=s;this.email=s?.user?.email||''
+  });},
  file:k=>k+'.json.gz',
  val:k=>k==='base'?BASE:S[k],
  async gz(obj){return await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip'))).blob()},
  async ungz(blob){return JSON.parse(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text())},
- async token(){const{data}=await this.sb.auth.getSession();this.session=data.session;if(!data.session)throw new Error('Sessão expirada — entre novamente.');return data.session.access_token},
+ async token(){const{data}=await this.sb.auth.getSession();this.session=data.session;if(!data.session||data.session.user?.id!==this.activeUser)throw new Error('Sessão expirada — entre novamente.');return data.session.access_token},
  async list(){const{data,error}=await this.sb.storage.from(this.bucket).list('',{limit:1000});if(error)throw error;const o={};for(const f of data||[])if(f.id)o[f.name]=f.updated_at||f.created_at||'';return o},
  async download(k){const r=await fetch(`${this.url}/storage/v1/object/authenticated/${this.bucket}/${this.file(k)}?t=${Date.now()}`,{headers:{Authorization:'Bearer '+await this.token(),apikey:this.key},cache:'no-store'});if(!r.ok)throw new Error('Falha ao baixar '+k+' ('+r.status+')');return this.ungz(await r.blob())},
- async upload(k){const blob=await this.gz(this.val(k));const{error}=await this.sb.storage.from(this.bucket).upload(this.file(k),blob,{upsert:true,contentType:'application/octet-stream',cacheControl:'0'});if(error)throw error},
- async persistMeta(){await KV.set('__meta',this.meta);await KV.set('__dirty',[...this.dirty])},
- mark(k){this.dirty.add(k);KV.set('__dirty',[...this.dirty]);this.setState('pend');clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500)},
+ async upload(k){if(PERFIL.papel!=='admin')throw Error('Envio não autorizado');const blob=await this.gz(this.val(k));const{error}=await this.sb.storage.from(this.bucket).upload(this.file(k),blob,{upsert:true,contentType:'application/octet-stream',cacheControl:'0'});if(error)throw error},
+ async persistMeta(){await KV.write([['__meta',this.meta],['__dirty',[...this.dirty]]])},
+ mark(k){this.dirty.add(k);this.setState('pend');clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500)},
  async push(){
   if(this.busy){clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500);return}
+  if(PERFIL.papel!=='admin')return;
   if(!this.dirty.size){this.setState('ok');return}
   this.busy=true;this.setState('up');
   try{
-   const remote=await this.list();let conflito=false;
+   const remote=await this.list();let conflito=false;const enviados=[];
+   if(this.dirty.has('pendGestao2')){
+    const f=this.file('pendGestao2');
+    if((remote[f]||'')!==(this.meta[f]||'')){
+     this.setState('conflito');toast('Acompanhamento alterado em outro dispositivo. Cópia local preservada. Compare as versões antes de enviar.',9000);return
+    }
+   }
    for(const k of[...this.dirty]){
     const f=this.file(k);if(remote[f]&&this.meta[f]&&remote[f]!==this.meta[f])conflito=true;
     this.dirty.delete(k);
-    try{await this.upload(k)}catch(e){this.dirty.add(k);throw e}
+    try{await this.upload(k);enviados.push(f)}catch(e){this.dirty.add(k);throw e}
    }
-   const after=await this.list();for(const f in after)if(!this.meta[f]||!this.dirty.has(f.replace('.json.gz','')))this.meta[f]=after[f];
+   const after=await this.list();for(const f of enviados)if(after[f])this.meta[f]=after[f];
    await this.persistMeta();this.online=true;
    PAINEL.agendar();
    if(conflito)toast('⚠️ Outro aparelho também alterou dados ao mesmo tempo. Ficou valendo a versão mais recente (a sua).',7000);
    this.setState(this.dirty.size?'pend':'ok');
-  }catch(e){console.warn('Envio para a nuvem falhou',e);this.online=navigator.onLine;await this.persistMeta();this.setState('err');clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),30000)}
+  }catch(e){console.warn('Envio para a nuvem falhou',e);this.online=navigator.onLine;try{await this.persistMeta()}catch{}this.setState('err');clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),30000)}
   finally{this.busy=false}
-  if(this.dirty.size&&this.state!=='err'){clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),800)}
+  if(this.dirty.size&&!['err','conflito'].includes(this.state)){clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),800)}
  },
  /* baixa da nuvem o que mudou desde a última sincronização; retorna lista de chaves alteradas */
  async pull(progress){
-  const remote=await this.list();const keys=['base',...SKEYS].filter(k=>remote[this.file(k)]&&remote[this.file(k)]!==this.meta[this.file(k)]&&!this.dirty.has(k));
-  let i=0;const changed=[];
-  for(const k of keys){progress&&progress(++i,keys.length,k);const v=await this.download(k);
-   if(k==='base'){BASE=v;await KV.set('__base',v)}else{S[k]=v;await KV.set(k,v)}
+  if(PERFIL.papel!=='admin')throw Error('Acesso não autorizado');
+  const remote=await this.list();
+  if(origemOficial&&!remote[this.file('base')])throw Error('Base oficial indisponível.');
+  const keys=['base',...SKEYS].filter(k=>remote[this.file(k)]&&remote[this.file(k)]!==this.meta[this.file(k)]&&!this.dirty.has(k));
+  let i=0;const changed=[],pendentes=[];
+  // Uma interrupção não deve misturar duas versões da base.
+
+  for(const k of keys){progress&&progress(++i,keys.length,k);const v=await this.download(k);if(this.dirty.has(k))continue;
+   if(k==='base'&&(!Array.isArray(v?.eq)||!Array.isArray(v?.f)||!Array.isArray(v?.p)))throw Error('Base inconsistente.');
+   pendentes.push([k,v])
+  }
+  const aplicar=pendentes.filter(([k])=>!this.dirty.has(k));
+  if(aplicar.length)await KV.write(aplicar.map(([k,v])=>[k==='base'?'__base':k,v]));
+  for(const [k,v] of aplicar){
+   if(this.dirty.has(k))continue;
+   if(k==='base')BASE=v;else S[k]=v;
    this.meta[this.file(k)]=remote[this.file(k)];changed.push(k)}
   await this.persistMeta();this.online=true;return{changed,remote};
  },
- async check(){if(!this.session||this.busy||this.dirty.size||document.hidden)return;
-  try{const{changed}=await this.pull();if(changed.length){buildDB();render();toast('☁ Dados atualizados com alterações feitas em outro aparelho')}this.setState('ok')}catch(e){this.online=navigator.onLine;this.setState(this.online?'err':'off')}},
- async pushAll(progress){const ks=['base',...SKEYS];let i=0;for(const k of ks){progress&&progress(++i,ks.length,k);this.dirty.delete(k);await this.upload(k)}
+ async check(){if(PERFIL.papel!=='admin'||!this.session||this.busy||this.dirty.size||document.hidden)return;
+  try{const{changed}=await this.pull();if(changed.length){buildDB();render();toast('☁ Dados atualizados com alterações feitas em outro aparelho')}if(!this.dirty.size)this.setState('ok')}catch(e){this.online=navigator.onLine;this.setState(this.online?'err':'off')}},
+ async pushAll(progress){if(PERFIL.papel!=='admin')throw Error('Acesso negado');const ks=['base',...SKEYS];let i=0;for(const k of ks){progress&&progress(++i,ks.length,k);this.dirty.delete(k);await this.upload(k)}
   const after=await this.list();Object.assign(this.meta,after);await this.persistMeta();this.setState('ok')},
- async resetAll(){const names=SKEYS.map(k=>this.file(k));await this.sb.storage.from(this.bucket).remove(names);for(const n of names)delete this.meta[n];this.dirty.clear();
+ async resetAll(){if(PERFIL.papel!=='admin')throw Error('Acesso negado');const names=SKEYS.map(k=>this.file(k));await this.sb.storage.from(this.bucket).remove(names);for(const n of names)delete this.meta[n];this.dirty.clear();
   const base=await KV.get('__base');await KV.clear();await KV.set('__base',base);await this.persistMeta()},
- setState(s){this.state=s;const el=document.getElementById('cloudPill');if(!el)return;
-  const m={ok:['☁ Salvo na nuvem','ok'],pend:['● Alterações a enviar','pend'],up:['⟳ Enviando…','pend'],err:[navigator.onLine?'⚠ Erro ao enviar — tentando de novo':'⚠ Sem internet — salvo no aparelho','err'],off:['⚠ Sem internet — salvo no aparelho','err']}[s]||['☁','ok'];
+ setState(s){this.state=s;const el=document.getElementById('cloudPill');if(!el)return;el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+  const m={conflito:['⚠ Conflito de sincronização','err'],ok:['☁ Salvo na nuvem','ok'],pend:['● Alterações a enviar','pend'],up:['⟳ Enviando…','pend'],err:[navigator.onLine?'⚠ Erro ao enviar — tentando de novo':'⚠ Sem internet — salvo no aparelho','err'],off:['⚠ Sem internet — salvo no aparelho','err']}[s]||['☁','ok'];
   el.textContent=m[0];el.className='cloudpill '+m[1]}
 };
 
 /* ===================== Telas de acesso ===================== */
-function gate(html){let g=document.getElementById('gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}g.innerHTML=`<div class="gcard"><div class="logo" style="padding:0 0 14px"><div class="mk">APS</div><div><b>Monitora APS</b><small>Itacarambi · MG</small></div></div>${html}</div>`;return g}
+function gate(html){let g=document.getElementById('gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}g.innerHTML=`<div class="gcard"><div class="logo" style="padding:0 0 14px"><div class="mk">APS</div><div><b>Monitora APS 2.0</b><small>Itacarambi · MG</small></div></div>${html}</div>`;return g}
 function gateClose(){const g=document.getElementById('gate');if(g)g.remove()}
 function gateProgress(txt,i,n){gate(`<h2>${txt}</h2><div class="gbar"><i style="width:${n?Math.round(i/n*100):5}%"></i></div><p class="mini">${n?`${i} de ${n}`:'Aguarde…'}</p>`)}
 function telaLogin(msg=''){return new Promise(ok=>{
- const g=gate(`<h2>Entrar</h2><p class="small muted">Acesso restrito à Coordenação da Atenção Primária. Os dados ficam guardados com segurança na nuvem e podem ser acessados de qualquer computador ou celular.</p>
+ const g=gate(`<h2>Entrar</h2><p class="small muted">Acesso restrito aos usuários autorizados da Atenção Primária de Itacarambi.</p>
   ${msg?`<div class="warn" style="margin:10px 0">${msg}</div>`:''}
   <form id="lgf"><label>E-mail<input type="email" id="lge" required autocomplete="username"></label>
   <label>Senha<input type="password" id="lgs" required minlength="6" autocomplete="current-password"></label>
@@ -743,15 +832,20 @@ function telaPacoteInicial(){return new Promise(ok=>{
 async function sairTodos(){
  if(CLOUD.dirty.size&&!confirm('Ainda há alterações não enviadas para a nuvem. Sair de todos os aparelhos mesmo assim? (elas continuam salvas neste aparelho)'))return;
  if(!confirm('Encerrar a sessão do e-mail '+CLOUD.email+' em TODOS os aparelhos (computadores e celulares), inclusive este?\n\nQuem estiver com o sistema aberto em outra máquina será desconectado e terá de entrar novamente com e-mail e senha.'))return;
- try{const{error}=await CLOUD.sb.auth.signOut({scope:'global'});if(error)throw error}
- catch(e){alert('Não foi possível encerrar as sessões agora: '+(e.message||e)+'\nVerifique a internet e tente de novo.');return}
- await KV.clear();location.reload()
+ try{CLOUD.saindo=true;const{error}=await CLOUD.sb.auth.signOut({scope:'global'});if(error)throw error}
+ catch(e){CLOUD.saindo=false;alert('Não foi possível encerrar as sessões agora: '+(e.message||e)+'\nVerifique a internet e tente de novo.');return}
+ if(!CLOUD.dirty.size&&!(await eqFilaGet()).length)await KV.clear();location.reload()
 }
-async function sair(){if(CLOUD.dirty.size&&!confirm('Ainda há alterações não enviadas para a nuvem. Sair mesmo assim? (elas continuam salvas neste aparelho)'))return;await CLOUD.sb.auth.signOut();if(!CLOUD.dirty.size)await KV.clear();location.reload()}
+async function sair(){if(CLOUD.dirty.size&&!confirm('Ainda há alterações não enviadas para a nuvem. Sair mesmo assim? (elas continuam salvas neste aparelho)'))return;CLOUD.saindo=true;const {error}=await CLOUD.sb.auth.signOut({scope:'local'});if(error){CLOUD.saindo=false;toast('Falha ao encerrar sessão.');return}if(!CLOUD.dirty.size&&!(await eqFilaGet()).length)await KV.clear();location.reload()}
 
+function papelValido(rows,email){
+ if(!email||rows?.length!==1)return false;
+ const r=rows[0];
+ return r.email?.toLowerCase()===email.toLowerCase()&&
+  (r.papel==='admin'||r.papel==='tabagismo'||(r.papel==='equipe'&&!!String(r.equipe??'').trim()))
+}
 async function iniciar(){
- try{await KV.open()}catch(e){toast('Atenção: o navegador bloqueou o armazenamento local.',8000)}
- CLOUD.meta=(await KV.get('__meta'))||{};CLOUD.dirty=new Set((await KV.get('__dirty'))||[]);
+ if(!CLOUD.url||!CLOUD.key){gate('<h2>Ambiente não configurado</h2><p>Configure um projeto de homologação para iniciar.</p>');return}
  CLOUD.init();
  const recuperacao=/type=recovery/.test(location.hash);
  let{data}=await CLOUD.sb.auth.getSession();CLOUD.session=data.session;
@@ -759,19 +853,15 @@ async function iniciar(){
  if(recuperacao){await telaNovaSenha();history.replaceState(null,'',location.pathname)}
  CLOUD.email=CLOUD.session?.user?.email||'';
  gateProgress('Carregando…',0,0);
- await loadState();BASE=(await KV.get('__base'))||null;
- /* migracao: passa a ignorar as fichas do medico externo em todos os calculos */
- if(!S.dumCfg)S.dumCfg={soMedicoEquipe:true,ignorarProf:[],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true};
- if(!S.dumCfg.v3){S.dumCfg.v3=true;S.dumCfg.ignorarGeral=true;
-  S.dumCfg.ignorarProf=[...new Set([...(S.dumCfg.ignorarProf||[]),'705102306009540','702608274362042','700202485963722'])];
-  S.dumCfg.ignorarNomes=[...new Set([...(S.dumCfg.ignorarNomes||[]),'arquimedes'])];
-  try{await save('dumCfg')}catch(e){}}
  let offline=false;
  try{
-  let{data:aut,error:ea}=await CLOUD.sb.from('usuarios_autorizados').select('email,papel,equipe,pode_editar').ilike('email',CLOUD.email).limit(1);
-  if(ea&&/pode_editar|column/i.test(ea.message||'')){({data:aut,error:ea}=await CLOUD.sb.from('usuarios_autorizados').select('email,papel,equipe').ilike('email',CLOUD.email).limit(1))}
-  if(ea&&/papel|equipe|column/i.test(ea.message||'')){({data:aut,error:ea}=await CLOUD.sb.from('usuarios_autorizados').select('email').ilike('email',CLOUD.email).limit(1))}
-  if(ea)throw ea;
+  const {data:verified,error:authError}=await CLOUD.sb.auth.getUser();
+  if(authError||!verified?.user?.email||verified.user.id!==CLOUD.session?.user?.id)throw new Error('Sessão inválida');
+  CLOUD.email=verified.user.email;
+  const {data:aut,error:ea}=await CLOUD.sb.from('usuarios_autorizados').select('email,papel,equipe,pode_editar').ilike('email',CLOUD.email.replace(/[\\%_]/g,'\\$&')).limit(2);
+  if(ea||!papelValido(aut,CLOUD.email))throw new Error('Acesso não confirmado');
+  CLOUD.activeUser=verified.user.id;
+  await KV.open(JSON.stringify([CLOUD.url,CLOUD.activeUser,aut[0].papel,aut[0].equipe||'']));
   if(aut&&aut.length&&aut[0].papel==='equipe'){PERFIL.papel='equipe';PERFIL.equipe=aut[0].equipe;PERFIL.edita=!!aut[0].pode_editar;
    const ok=await carregarPainelEquipe();
    if(!ok){gate(`<h2>Painel ainda não disponível</h2><p class="small">O painel da sua equipe ainda não foi publicado pela Coordenação. Tente novamente mais tarde.</p><div class="bar"><button class="btn pri" onclick="location.reload()">Tentar de novo</button><button class="btn" onclick="sair()">Sair</button></div>`);return}
@@ -786,21 +876,38 @@ async function iniciar(){
    BASE={eq:[],f:[],p:[]};
    gateClose();buildDB();prepararModoTabagismo();wireChrome();wireTabagismo();UI.view='tabag';render();novidadesCheck();
    return}
-  if(!aut||!aut.length){await CLOUD.sb.auth.signOut();gate(`<h2>Acesso não autorizado</h2><p class="small">O e-mail <b>${esc(CLOUD.email)}</b> ainda não foi liberado para usar o sistema. Peça à Coordenação da Atenção Primária para incluir seu e-mail na lista de usuários autorizados.</p><button class="btn" onclick="location.reload()">Voltar</button>`);return}
+  if(aut[0].papel!=='admin')throw new Error('Perfil inválido');
+  PERFIL.papel='admin';
+  CLOUD.meta=(await KV.get('__meta'))||{};CLOUD.dirty=new Set((await KV.get('__dirty'))||[]);
+ await loadState();BASE=(await KV.get('__base'))||null;
+ /* migracao: passa a ignorar as fichas do medico externo em todos os calculos */
+ if(!S.dumCfg)S.dumCfg={soMedicoEquipe:true,ignorarProf:[],ignorarNomes:['arquimedes'],ignorarGeral:true,v3:true};
+ if(!S.dumCfg.v3){S.dumCfg.v3=true;S.dumCfg.ignorarGeral=true;
+  S.dumCfg.ignorarProf=[...new Set([...(S.dumCfg.ignorarProf||[]),'705102306009540','702608274362042','700202485963722'])];
+  S.dumCfg.ignorarNomes=[...new Set([...(S.dumCfg.ignorarNomes||[]),'arquimedes'])];
+  try{await save('dumCfg')}catch(e){}}
+  try{
   if(CLOUD.dirty.size)await CLOUD.push();
   await CLOUD.pull((i,n)=>gateProgress('Baixando dados da nuvem…',i,n));
- }catch(e){console.warn(e);offline=true}
+  }catch(e){offline=true}
+ }catch(e){
+  gate('<h2>Acesso não confirmado</h2><p>Verifique sua conexão e a liberação do perfil. Nenhum painel foi aberto.</p><button class="btn" onclick="location.reload()">Tentar novamente</button> <button class="btn" id="trocarConta">Trocar conta</button>');
+  $('#trocarConta').onclick=async()=>{await CLOUD.sb.auth.signOut({scope:'local'});location.reload()};return
+ }
+ if(!BASE&&origemOficial){
+  gate('<h2>Base indisponível</h2><p class="small">Não foi possível carregar a base completa. Confira a conexão e tente novamente.</p><div class="bar"><button class="btn pri" onclick="location.reload()">Tentar novamente</button><button class="btn" onclick="sair()">Sair</button></div>');return
+ }
  if(!BASE){if(offline){gate(`<h2>Sem conexão</h2><p class="small">É preciso internet no primeiro acesso deste aparelho para baixar os dados.</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button>`);return}
   await telaPacoteInicial()}
  gateClose();
  buildDB();wireChrome();wireCloud();render();
  PAINEL.last=(await KV.get('__painelLast'))||'';
  MARC.last=(await KV.get('__marcLast'))||'';
- if(!offline)PAINEL.existe().then(x=>{if(!x)PAINEL.publicar()}).catch(()=>{});
- if(!offline)puxarMarcacoesEquipes();
+ if(!offline&&CLOUD.state!=='conflito')PAINEL.existe().then(x=>{if(!x)PAINEL.publicar()}).catch(()=>{});
+ if(!offline&&CLOUD.state!=='conflito')puxarMarcacoesEquipes();
  novidadesCheck();
- CLOUD.setState(offline?'off':(CLOUD.dirty.size?'pend':'ok'));
- if(offline)toast('Sem internet: usando a cópia salva neste aparelho. As alterações serão enviadas quando a conexão voltar.',7000);
+ CLOUD.setState(offline?'off':['err','conflito'].includes(CLOUD.state)?CLOUD.state:(CLOUD.dirty.size?'pend':'ok'));
+ if(offline)toast('A atualização não terminou. Você está vendo a última cópia salva neste aparelho. Confira a sincronização.',7000);
 }
 function wireCloud(){
  const pill=$('#cloudPill');
@@ -808,7 +915,7 @@ function wireCloud(){
   <p class="mini">Tudo o que você altera é salvo neste aparelho na hora e enviado automaticamente para a nuvem em seguida. Ao abrir o sistema em outro computador ou celular, os dados mais recentes são baixados.</p>
   <p class="mini">Se o sistema ficou aberto em um computador ou celular que não é seu, use <b>Sair de todos os aparelhos</b>: a sessão do seu e-mail é encerrada em todas as máquinas e só volta a abrir com e-mail e senha.</p>
   <div class="bar" style="margin-top:12px"><button class="btn pri" id="cSync">⟳ Sincronizar agora</button><button class="btn danger" id="cOut">Sair deste aparelho</button><button class="btn danger" id="cOutAll">🚪 Sair de todos os aparelhos</button></div>`);
- $('#cSync',md.bg).onclick=async()=>{md.close();await CLOUD.push();await CLOUD.check();toast('Sincronizado ✓')};$('#cOut',md.bg).onclick=sair;$('#cOutAll',md.bg).onclick=()=>{md.close();sairTodos()}};
+ $('#cSync',md.bg).onclick=async()=>{md.close();await CLOUD.push();await CLOUD.check();if(CLOUD.state==='ok'&&!CLOUD.dirty.size)toast('Sincronizado ✓');else toast('Sincronização não confirmada. Verifique o estado da nuvem.')};$('#cOut',md.bg).onclick=sair;$('#cOutAll',md.bg).onclick=()=>{md.close();sairTodos()}};
  setInterval(()=>CLOUD.check(),120000);
  setInterval(()=>puxarMarcacoesEquipes(),180000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)CLOUD.check()});
@@ -930,7 +1037,7 @@ const IND={
  C1:{cod:'C1',nome:'Mais Acesso à APS',curto:'Mais Acesso',rx:/mais acesso/i,tipo:'acesso',
    desc:'% de atendimentos por demanda programada em relação ao total de atendimentos (programada + espontânea).',
    bp:{NM:[0,'Teve atendimento por demanda programada (consulta agendada, cuidado continuado)']},
-   nota:'O resultado exibido é o cálculo oficial da nota metodológica, por atendimento, no quadrimestre atual (demanda programada ÷ total de atendimentos). A lista nominal do SIAPS mostra pessoas e serve para a busca ativa.'},
+   nota:'O resultado exibido é uma estimativa por atendimento no quadrimestre da competência selecionada (demanda programada ÷ total de atendimentos). A lista nominal do SIAPS mostra pessoas e serve para a busca ativa.'},
  C2:{cod:'C2',nome:'Cuidado no desenvolvimento infantil',curto:'Desenv. Infantil',rx:/desenvolvimento infantil/i,tipo:'bp',
    bp:{A:[20,'1ª consulta presencial (médico/enfermeiro) até o 30º dia de vida'],B:[20,'≥ 9 consultas (médico/enfermeiro) até 2 anos'],C:[20,'≥ 9 registros simultâneos de peso e altura até 2 anos'],D:[20,'2 visitas do ACS: 1ª até 30 dias e 2ª até 6 meses de vida'],E:[20,'Vacinas (penta, pólio, tríplice viral, pneumo) com todas as doses']},
    extra:['COM 2 ANOS','ATE 2 ANOS']},
@@ -1037,7 +1144,7 @@ function rowEval(cod,r){
   if(d.tipo==='acesso'){const dn=!!r.mk.DN,nm=D('NM');return{dn,score:nm?100:0,max:100,pend:dn&&!nm?['NM']:[],ok:nm?['NM']:[],elig:['NM']}}
   if(d.tipo==='c7'){const elig=[],ok=[],pend=[];let sc=0,mx=0;
     for(const k of'ABCD'){if(r.mk['DN.'+k]){elig.push(k);mx+=d.bp[k][0];if(D(k)){ok.push(k);sc+=d.bp[k][0]}else pend.push(k)}}
-    return{dn:!!r.mk.DN||elig.length>0,score:sc,max:mx,pend,ok,elig}}
+    return{dn:elig.length>0,score:sc,max:mx,pend,ok,elig}}
   const ok=[],pend=[];let sc=0;for(const[k,[pt]]of Object.entries(d.bp)){if(D(k)){ok.push(k);sc+=pt}else pend.push(k)}
   return{dn:!!r.mk.DN,score:sc,max:100,pend,ok,elig:Object.keys(d.bp)};
 }
@@ -1047,15 +1154,19 @@ function doneInfo(cod,r,k){const d=IND[cod];const sk=(d.tipo==='c7'&&k!=='NM')?'
 /* C1 pela nota metodologica: atendimentos de demanda programada / total de atendimentos.
    O calculo por pessoa (lista nominal do SIAPS) segue sendo exibido ao lado. */
 const TP_ATEND_C1=['1','2','4','5','6'];
-/* Quadrimestre oficial corrente (jan-abr, mai-ago, set-dez) pela data de hoje. */
-function quadriRange(){const y=TODAY.getFullYear(),m=TODAY.getMonth()+1;
+/* Quadrimestre da competência selecionada. */
+function quadriRange(comp){
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(comp))return null;
+ const [y,m]=comp.split('-').map(Number);
  const ini=Math.floor((m-1)/4)*4+1;
  const iso=d=>d.toISOString().slice(0,10);
  return{ini:iso(new Date(Date.UTC(y,ini-1,1))),fim:iso(new Date(Date.UTC(y,ini+3,0)))}}
 function c1PorAtendimento(comp,eqId){const r=quadriRange(comp);let ine=null;
+ if(!r)return{num:0,den:0,valor:null,ini:'',fim:''};
  if(eqId&&eqId!=='ALL'){const e=DB.eqById[eqId];
   if(e&&e.ine)ine=onlyDig(e.ine);
-  else if(String(eqId).indexOf('__INE_')===0)ine=onlyDig(String(eqId).slice(6))}
+  else if(String(eqId).indexOf('__INE_')===0)ine=onlyDig(String(eqId).slice(6));
+  if(!ine)return{...r,num:0,den:0,valor:null}}
  let num=0,den=0;
  for(const a of semIgnorados(S.atends||[])){
   if(a.tipo!=='fai'||!a.data||a.data<r.ini||a.data>r.fim)continue;
@@ -1069,16 +1180,23 @@ function c1AtendHTML(comp,eqId){const r=c1PorAtendimento(comp,eqId);
   <div class="grid g2">
    <div class="card kpi" style="box-shadow:none"><span class="l">Demanda programada</span><span class="v">${fmt(r.num)}</span><span class="s">agendada programada / cuidado continuado / agendada</span></div>
    <div class="card kpi" style="box-shadow:none"><span class="l">Total de atendimentos</span><span class="v">${fmt(r.den)}</span><span class="s">programada + espont&acirc;nea</span></div></div>
-  <div class="mini" style="margin-top:8px">C&aacute;lculo da nota metodol&oacute;gica C1: atendimentos de demanda programada &divide; total de atendimentos, nas fichas de atendimento individual importadas. Quadrimestre ${br(r.ini)} a ${br(r.fim)}.${r.den?'':' Importe os lotes de atendimento individual do per&iacute;odo para ver este c&aacute;lculo.'}</div></div>`}
+  <div class="mini" style="margin-top:8px">Estimativa local C1: atendimentos de demanda programada &divide; total de atendimentos, nas fichas de atendimento individual importadas. Quadrimestre ${br(r.ini)} a ${br(r.fim)}.${r.den?'':' Importe os lotes de atendimento individual do per&iacute;odo para ver este c&aacute;lculo.'}</div></div>`}
 function computeInd(cod,rows){
   const d=IND[cod];const ev=rows.map(r=>({r,e:rowEval(cod,r)}));const dn=ev.filter(x=>x.e.dn);
   const cov={};let valor=null;
-  if(d.tipo==='c7'){valor=0;for(const[k,[pt]]of Object.entries(d.bp)){const el=ev.filter(x=>x.r.mk['DN.'+k]);const den=el.length,num=el.filter(x=>x.e.ok.includes(k)).length;cov[k]={num,den,p:pct(num,den)};valor+=den?pt*num/den:0}}
+  if(d.tipo==='c7'){valor=0;for(const[k,[pt]]of Object.entries(d.bp)){const el=ev.filter(x=>x.r.mk['DN.'+k]);const den=el.length,num=el.filter(x=>x.e.ok.includes(k)).length;cov[k]={num,den,p:pct(num,den)};valor+=den?pt*num/den:0}if(!Object.values(cov).some(c=>c.den))valor=null}
   else if(d.tipo==='acesso'){const num=dn.filter(x=>x.e.ok.includes('NM')).length;cov.NM={num,den:dn.length,p:pct(num,dn.length)};valor=dn.length?pct(num,dn.length):null}
   else{for(const k of Object.keys(d.bp)){const num=dn.filter(x=>x.e.ok.includes(k)).length;cov[k]={num,den:dn.length,p:pct(num,dn.length)}}valor=dn.length?dn.reduce((s,x)=>s+x.e.score,0)/dn.length:null}
+  for(const item of Object.values(cov))if(!item.den)item.p=null;
   return{valor,den:dn.length,total:rows.length,cov,ev};
 }
-/* Linhas de uma equipe numa competência (todas as importações daquele indicador/competência) */
+function resultadoLocal(cod,comp,eq,rows){
+ if(!comp)return {valor:null,den:0};
+ if(cod==='C1')return c1PorAtendimento(comp,eq);
+ const lista=rows??rowsFor(cod,comp,eq);
+ return lista.length?computeInd(cod,lista):{valor:null,den:0}
+}
+const fonteLocal='Estimativas locais • C1 por atendimento e-SUS no quadrimestre da competência. C2–C7 pelas listas SIAPS e marcações locais. Traço indica resultado indisponível.';
 function rowsFor(cod,comp,eqId){
   const out=[];for(const imp of S.imports){if(imp.cod!==cod||imp.comp!==comp)continue;
     for(const r of imp.rows){const e=eqByINE(r.ine);const eid=e?e.id:'__INE_'+r.ine;if(!eqId||eqId==='ALL'||eqId===eid)out.push(r)}}
@@ -1108,15 +1226,25 @@ function allComps(){return[...new Set(S.imports.map(i=>i.comp))].sort()}
 
 /* ===================== Navegação ===================== */
 const NAV=[
- {t:'Acompanhar',items:[['home','O que fazer agora','todo'],['ind','Indicadores','target'],['rel','Relatórios','doc'],['notif','Notificação compulsória','alert'],['tabag','Grupo de Tabagismo','tabag'],['ia','Assistente IA','spark']]},
- {t:'Dados',items:[['imp','Importar dados','upload'],['acs','Visitas dos ACS','house'],['atend','Atendimentos e-SUS / Procedimentos','steth'],['vita','Vitamina A','vita'],['coletiva','Atividade Coletiva','group'],['consumo','Consumo Alimentar','apple'],['esus','Cadastros e-SUS','clip'],['cadastro','Famílias e pessoas','family'],['unif','Unificar cadastros','users'],['equipes','Equipes e profissionais','team']]},
- {t:'Sistema',items:[['acessos','Acessos das equipes','key'],['config','Dados e backup','db']]}
+ {t:'Gestão e monitoramento',items:[['home','Visão geral','todo'],['pendencias','Central de pendências','todo'],['desempenho','Desempenho das equipes','team'],['ind','Indicadores C1–C7','target'],['equipes','Equipes e profissionais','team']]},
+ {t:'Produção e assistência',items:[['acs','Visitas domiciliares','house'],['atend','Atendimentos e procedimentos','steth'],['coletiva','Atividade coletiva','group'],['vita','Vitamina A','vita'],['consumo','Consumo alimentar','apple'],['notif','Notificação compulsória','alert'],['tabag','Grupo de tabagismo','tabag']]},
+ {t:'Cadastros',items:[['esus','Cadastros e-SUS','clip'],['cadastro','Famílias e pessoas','family'],['unif','Unificar cadastros','users']]},
+ {t:'Inteligência e relatórios',items:[['rel','Relatórios gerenciais','doc'],['ia','Assistente IA','spark']]},
+ {t:'Administração',items:[['imp','Importar dados','upload'],['acessos','Acessos das equipes','key'],['config','Dados e backup','db']]}
 ];
 const UI={view:'home',comp:'',notif:{de:'',ate:'',sit:'PEND',prazo:'ALL',ag:'ALL',eq:'ALL',prof:'ALL',q:'',rep:'lista'},imp:{tab:'siaps'},cad:{eq:'',ma:'',q:'',faixa:'',flag:'',page:0,modo:'pessoas',hq:''},ind:{cod:'C5',comp:'',eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''},rel:{tipo:'gestao',cod:'C5',comp:'',eq:'ALL',pq:'',quadri:'',vdias:''},acs:{de:'',ate:'',ine:'ALL',prof:'ALL',ma:'ALL',desfecho:'ALL',q:'',rep:'resumo',mes:'ALL',cat:'ALL'},atend:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',q:'',rep:'resumo',pont:'ALL',cod:'',raca:'ALL'},coletiva:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',tipo:'ALL',tema:'ALL',q:'',rep:'resumo'},consumo:{de:'',ate:'',mes:'ALL',ine:'ALL',prof:'ALL',q:'',rep:'resumo'},tabag:{tab:'lista',sit:'ALL',eq:'ALL',gr:'ALL',q:''},vita:{rep:'busca',ref:'',eq:'ALL',ma:'ALL',faixa:'ALL',sit:'DEVE',atraso:'',q:'',tel:'ALL',bk:'ALL',vis:'ALL',page:0,crianca:'',gr:'acs',rano:'',foco:'',gano:'',projIni:'',margem:'10',aeq:'',ama:''}};
-function nav(){$('#nav').innerHTML=NAV.map(g=>`<div class="navgroup">${g.t}</div>`+g.items.filter(([k])=>!(isEquipe()&&k==='tabag')).map(([k,t,i])=>`<button class="nav ${UI.view===k?'on':''}" data-v="${k}">${ico(i)}<span>${t}</span></button>`).join('')).join('');
-  $$('#nav .nav').forEach(b=>b.onclick=()=>{UI.view=b.dataset.v;render();closeSide()})}
+const navOpen=new Map();
+function nav(){
+ const allowed=k=>isTabag()?k==='tabag':!isEquipe()||['home','pendencias','desempenho','ind','rel','acs','atend','vita','notif'].includes(k);
+ const root=$('#nav');
+ root.innerHTML=NAV.map((g,i)=>{const items=g.items.filter(([k])=>allowed(k));if(!items.length)return '';
+ const active=items.some(([k])=>UI.view===k);const open=active||(navOpen.has(i)?navOpen.get(i):i===0);
+ return `<details class="navsection" data-group="${i}" ${open?'open':''}><summary class="navgroup">${esc(g.t)}</summary>${items.map(([k,t,icon])=>`<button class="nav ${UI.view===k?'on':''}" data-v="${k}" ${UI.view===k?'aria-current="page"':''}>${ico(icon)}<span>${t}</span></button>`).join('')}</details>`}).join('');
+ root.querySelectorAll('details').forEach(d=>d.querySelector('summary').addEventListener('click',()=>navOpen.set(Number(d.dataset.group),!d.open)));
+ $$('#nav .nav').forEach(b=>b.onclick=()=>{UI.view=b.dataset.v;render();closeSide()});
+}
 function closeSide(){$('#side').classList.remove('open');$('#ovl').classList.remove('on')}
-function render(){if(isTabag())UI.view='tabag';if(isEquipe()&&!['home','ind','rel','acs','atend','vita','notif'].includes(UI.view))UI.view='home';nav();const m=$('main');m.innerHTML='';({home:vHome,ia:vIA,notif:vNotif,tabag:vTabag,ind:vInd,rel:vRel,imp:vImp,acs:vACS,atend:vATEND,vita:vVita,coletiva:vColetiva,consumo:vConsumo,esus:vESUS,cadastro:vCadastro,unif:vUnif,equipes:vEquipes,config:vConfig,acessos:vAcessos})[UI.view](m);window.scrollTo(0,0);compBar();stkQueue()}
+function render(){if(isTabag())UI.view='tabag';if(isEquipe()&&!['home','pendencias','desempenho','ind','rel','acs','atend','vita','notif'].includes(UI.view))UI.view='home';nav();const m=$('main');m.innerHTML='';({home:vHome,pendencias:vPendencias2,desempenho:vDesempenho2,ia:vIA,notif:vNotif,tabag:vTabag,ind:vInd,rel:vRel,imp:vImp,acs:vACS,atend:vATEND,vita:vVita,coletiva:vColetiva,consumo:vConsumo,esus:vESUS,cadastro:vCadastro,unif:vUnif,equipes:vEquipes,config:vConfig,acessos:vAcessos})[UI.view](m);window.scrollTo(0,0);compBar();stkQueue()}
 function head(t,sub,actions=''){return `<div class="top"><div><h1>${t}</h1><p>${sub}</p></div><div class="bar noprint">${actions}</div></div>`}
 function ativos(){return[...DB.pes.values()].filter(p=>p.situacao==='Ativo')}
 const eqName=id=>DB.eqById[id]?DB.eqById[id].nome:('INE '+id);
@@ -1195,13 +1323,13 @@ function openPalette(){
 }
 
 /* ===================== TELA INICIAL — O que fazer agora ===================== */
-function prioridades(){const comp=compAtual();if(!comp)return[];const out=[];
-  for(const cod of IND_ORDER)for(const e of DB.eq){const rows=rowsFor(cod,comp,e.id);if(!rows.length)continue;const R=computeInd(cod,rows);if(!R.den)continue;
-    let gap=0,pend=0;for(const x of R.ev)if(x.e.dn){const g=x.e.max-x.e.score;if(g>0){gap+=g;pend++}}
+function prioridades(comp=compAtual()){if(!comp)return[];const out=[];
+  for(const cod of IND_ORDER.slice(1))for(const e of DB.eq){const rows=rowsFor(cod,comp,e.id);if(!rows.length)continue;const R=computeInd(cod,rows);if(!R.den)continue;
+    let gap=0,pend=0;for(const x of R.ev)if(x.e.dn){const g=x.e.max-x.e.score;if(g>0){gap+=cod==='C7'?x.e.pend.reduce((s,k)=>s+IND.C7.bp[k][0]*R.den/R.cov[k].den,0):g;pend++}}
     if(pend>0)out.push({cod,eq:e.id,comp,den:R.den,pend,impacto:gap/R.den,valor:R.valor});}
   return out.sort((a,b)=>b.impacto-a.impacto)}
 function alertasHome(){const hoje=TODAY.toISOString().slice(0,10);
- const byCod={};for(const cod of ['C4','C5','C6','C3','C2']){const comp=compsOf(cod).slice(-1)[0];if(comp)byCod[cod]=rowsFor(cod,comp,'ALL')}
+ const byCod={};for(const cod of ['C4','C5','C6','C3','C2']){const comp=compAtual();if(comp)byCod[cod]=rowsFor(cod,comp,'ALL')}
  const gset=new Set();if(byCod.C3)for(const r of byCod.C3){const p=matchRow(r).p;if(!p||p.parto||p.aborto||!p.dum)continue;const d=dppOf(p.dum);if(d&&d<hoje)gset.add(p.cod)}
  const cset=new Set();if(byCod.C2)for(const r of byCod.C2){const p=matchRow(r).p;if(!p||!p.nasc)continue;const d2=addYears(p.nasc,2),dias=Math.floor((new Date(d2+'T00:00:00')-TODAY)/MS_DAY);if(dias<0||dias>90)continue;const ev=rowEval('C2',r);if(ev.dn&&ev.pend.length)cset.add(p.cod)}
  const vp=visitasPorPessoa(),ap=atendsPorPessoa(),seen=new Set(),fila=[];
@@ -1212,23 +1340,25 @@ function alertasHome(){const hoje=TODAY.toISOString().slice(0,10);
 }
 function vHome(m){
   const comp=compAtual();const P=ativos();const F=[...DB.fam.values()].filter(f=>f.qtd>0);
-  const noBom=IND_ORDER.filter(c=>{const rows=rowsFor(c,comp,'ALL');if(!rows.length)return false;const v=computeInd(c,rows).valor;return v!=null&&(c==='C1'?v>50:v>50)}).length;
+  const resumo=IND_ORDER.map(c=>{const {valor,den}=resultadoLocal(c,comp,'ALL');return {cod:c,valor,den,classe:classif(valor,c)}});
+  const noBom=resumo.filter(x=>['Bom','Ótimo'].includes(x.classe)).length;
   const semCpf=P.filter(p=>!p.cpf).length;
   let naoLoc=0;for(const imp of S.imports)if(imp.comp===comp)for(const r of imp.rows)if(!matchRow(r).p)naoLoc++;
   const prio=prioridades().slice(0,5);
   const faltando=IND_ORDER.filter(c=>!S.imports.some(i=>i.cod===c&&i.comp===comp));
-  m.innerHTML=head('O que fazer agora',comp?`Prioridades da competência ${compLabel(comp)} · ordem de impacto estimado`:'Nenhuma lista do SIAPS importada ainda',
-    `<button class="btn" id="goIA">✨ Análise com IA</button><button class="btn pri" id="goImp2">⬆ Importar planilhas</button>`)+
+  m.innerHTML=head('Visão geral e pendências',comp?`Prioridades da competência ${compLabel(comp)} · ordem de impacto estimado`:'Nenhuma lista do SIAPS importada ainda',
+    isEquipe()?'':`<button class="btn" id="goIA">✨ Análise com IA</button><button class="btn pri" id="goImp2">⬆ Importar planilhas</button>`)+
   `<div class="grid g4">
     <div class="card kpi"><span class="l">Pessoas ativas</span><span class="v">${fmt(P.length)}</span><span class="s">${fmt(F.length)} famílias</span></div>
-    <div class="card kpi"><span class="l">Indicadores no "Bom" ou melhor</span><span class="v">${noBom}/7</span><span class="s">${comp?compLabel(comp):'—'}</span></div>
-    <div class="card kpi"><span class="l">Não localizados no SIAPS</span><span class="v">${fmt(naoLoc)}</span><span class="s">precisam de vínculo no cadastro</span></div>
+    <div class="card kpi"><span class="l">Indicadores no "Bom" ou melhor</span><span class="v">${resumo.some(x=>x.valor!=null)?noBom+'/'+resumo.filter(x=>x.valor!=null).length:'—'}</span><span class="s">Dos disponíveis · ${comp?compLabel(comp):'—'}</span></div>
+    <div class="card kpi"><span class="l">Não localizados no SIAPS</span><span class="v">${comp?fmt(naoLoc):'—'}</span><span class="s">precisam de vínculo no cadastro</span></div>
     <div class="card kpi"><span class="l">Cadastros sem CPF</span><span class="v">${fmt(semCpf)}</span><span class="s">${f1(pct(semCpf,P.length))}% — dificultam o cruzamento</span></div>
   </div>
-  ${(backupDias()===null||backupDias()>7)?`<div class="warn noprint" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>⚠️ ${S.lastBackup?`Faz <b>${backupDias()} dias</b> que você não baixa um backup.`:'Você ainda não baixou nenhum backup.'} Guarde uma cópia em local seguro (LGPD).</span><button class="btn sm pri" id="bkNow">Baixar backup agora</button></div>`:''}
+  <section class="card" style="margin-top:14px"><h3>Indicadores C1–C7 <small>Resultados locais da competência</small></h3><div class="aps-ind-grid">${resumo.map(x=>`<button class="aps-ind-card" data-home-ind="${x.cod}"><span class="mini">${x.cod}</span><b>${esc(IND[x.cod].curto)}</b><strong>${x.valor==null?'—':f1(x.valor)}</strong>${clsHTML(x.valor,x.cod)}<span class="mini">${x.valor==null?'Sem resultado calculável':fmt(x.den)+(x.cod==='C1'?' atendimentos':' no denominador')}</span><span class="mini">Ver detalhes ›</span></button>`).join('')}</div><p class="mini">${fonteLocal}</p></section>
+  ${!isEquipe()&&(backupDias()===null||backupDias()>7)?`<div class="warn noprint" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>⚠️ ${S.lastBackup?`Faz <b>${backupDias()} dias</b> que você não baixa um backup.`:'Você ainda não baixou nenhum backup.'} Guarde uma cópia em local seguro (LGPD).</span><button class="btn sm pri" id="bkNow">Baixar backup agora</button></div>`:''}
   <div class="homegrid">
-    <div class="card"><h3>Prioridades de busca ativa <small>maior impacto primeiro</small></h3>
-      ${prio.length?`<div class="quick">${prio.map((p,i)=>`<div class="action"><div class="rank">${i+1}</div><div class="g"><b title="${esc(p.cod+' · '+IND[p.cod].nome+' — '+eqName(p.eq))}">${p.cod} · ${IND[p.cod].curto} — ${eqName(p.eq)}</b><div class="meta"><span title="${fmt(p.pend)} de ${fmt(p.den)} pessoas do indicador têm alguma pendência · pontos que o indicador pode ganhar">${fmt(p.pend)} pendentes · <strong>+${f1(p.impacto)} pts</strong></span><button class="btn sm pri" data-act="${p.cod}|${p.eq}">Abrir lista</button></div></div></div>`).join('')}</div>`:'<div class="empty">Importe as listas do SIAPS para o sistema priorizar a busca ativa.</div>'}
+    <div class="card"><div class="split"><h3>Prioridades de busca ativa <small>maior impacto primeiro</small></h3><button class="btn sm" data-go="pendencias">Ver todas</button></div>
+      ${prio.length?`<div class="quick">${prio.map((p,i)=>`<div class="action"><div class="rank">${i+1}</div><div class="g"><b title="${esc(p.cod+' · '+IND[p.cod].nome+' — '+eqName(p.eq))}">${p.cod} · ${IND[p.cod].curto} — ${esc(eqName(p.eq))}</b><div class="meta"><span title="${fmt(p.pend)} de ${fmt(p.den)} pessoas do indicador têm alguma pendência · pontos que o indicador pode ganhar">${fmt(p.pend)} pendentes · <strong>+${f1(p.impacto)} pts</strong></span><button class="btn sm pri" data-act="${p.cod}|${p.eq}">Abrir lista</button></div></div></div>`).join('')}</div>`:`<div class="empty">${comp?'Nenhuma pendência de C2 a C7 nas listas disponíveis.':'Importe as listas do SIAPS para priorizar a busca ativa.'}</div>`}
     </div>
     <div>
       <div class="card"><h3>Situação das importações</h3>
@@ -1238,7 +1368,7 @@ function vHome(m){
        <div class="card" style="margin-top:14px"><h3>Atalhos</h3><div class="bar">
          <button class="btn" data-go="ind">📊 Ver indicadores</button>
          <button class="btn" data-go="rel">🖨 Relatórios</button>
-         <button class="btn" data-go="cadastro">👥 Cadastro</button>
+         ${!isEquipe()?'<button class="btn" data-go="cadastro">Cadastro</button>':''}
        </div></div>
        ${(()=>{const A=alertasHome();return `<div class="card" style="margin-top:14px"><h3>Central de alertas</h3>
          <div class="state">
@@ -1252,10 +1382,140 @@ function vHome(m){
          </div>`})()}
      </div>
    </div>`;
-   $('#goImp2').onclick=()=>{UI.view='imp';render()};$('#goIA').onclick=()=>{UI.ia=Object.assign(UI.ia||{},{tab:'resumo'});UI.view='ia';render()};const bkn=$('#bkNow');if(bkn)bkn.onclick=baixarBackup;
+   $$('[data-home-ind]',m).forEach(b=>b.onclick=()=>{Object.assign(UI.ind,{cod:b.dataset.homeInd,comp,eq:'',tab:'resumo',ma:'',pend:'',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
+   if(!isEquipe()){$('#goImp2').onclick=()=>{UI.view='imp';render()};$('#goIA').onclick=()=>{UI.ia=Object.assign(UI.ia||{},{tab:'resumo'});UI.view='ia';render()};}const bkn=$('#bkNow');if(bkn)bkn.onclick=baixarBackup;
    $$('[data-al]',m).forEach(b=>b.onclick=()=>modalPessoa(b.dataset.al));
   $$('[data-go]',m).forEach(b=>b.onclick=()=>{UI.view=b.dataset.go;render()});
-  $$('[data-act]',m).forEach(b=>b.onclick=()=>{const[cod,eq]=b.dataset.act.split('|');Object.assign(UI.ind,{cod,comp,eq,tab:'lista',pend:'ALL',page:0});UI.view='ind';render()});
+  $$('[data-act]',m).forEach(b=>b.onclick=()=>{const[cod,eq]=b.dataset.act.split('|');Object.assign(UI.ind,{cod,comp,eq,tab:'lista',pend:'ALL',page:0,ma:'',q:'',quadri:'',sv:''});UI.view='ind';render()});
+}
+
+const pendUI2={eq:'ALL',cod:'ALL',unit:'',resp:'',ord:'impacto',status:'ALL'};
+const p2statuses={aberto:'A iniciar',andamento:'Em andamento',aguarda:'Aguardando confirmação',concluido:'Ação administrativa concluída'};
+const p2key=p=>JSON.stringify([p.comp,p.eq,p.cod]);
+const p2get=p=>(S.pendGestao2||{})[p2key(p)]||{};
+const p2late=t=>!!t.prazo&&t.prazo<new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})&&t.status!=='concluido';
+function p2historico(t){
+ const itens=[t,...(t.historico||[])].filter(x=>x.atualizado);
+ if(!itens.length)return '';
+ return '<details><summary>Histórico da ação ('+itens.length+')</summary><ol class="p2-history">'+itens.map(x=>
+  '<li><strong>'+esc(p2statuses[x.status]||'A iniciar')+'</strong> · '+esc(new Date(x.atualizado).toLocaleString('pt-BR'))+
+  '<br>'+esc(x.responsavel||'Sem responsável')+' · '+esc(brDate(x.prazo)||'Sem prazo')+
+  '<br>'+esc(x.nota||'')+'<div class="mini">'+esc(x.por||'')+'</div></li>').join('')+'</ol></details>'
+}
+let p2gravando=false;
+async function p2salvar(p,dados,versao){
+ const anterior=p2get(p),old=S.pendGestao2;
+ if(PERFIL.papel!=='admin'||!p.comp||!DB.eqById[p.eq]||!IND_ORDER.includes(p.cod))throw Error('Ação não autorizada.');
+ if(p2gravando||versao!==anterior.atualizado)throw Error('A ação foi atualizada. Feche e abra novamente.');
+ const {status,nota,prazo,responsavel}=dados;
+ if(!Object.hasOwn(p2statuses,status)||nota.length>500||responsavel.length>100)throw Error('Revise os campos.');
+ if((status==='aguarda'||status==='concluido'||p2late(dados))&&!nota.trim())throw Error('Informe a justificativa ou o andamento.');
+ const {historico=[],...ultimo}=anterior;
+ const instante=Math.max(Date.now(),(Date.parse(versao)||0)+1);
+ const registro={status,nota,prazo,responsavel,atualizado:new Date(instante).toISOString(),por:CLOUD.email||'',
+  historico:ultimo.atualizado?[ultimo,...historico]:[]};
+ p2gravando=true;S.pendGestao2={...old,[p2key(p)]:registro};
+ try{await save('pendGestao2')}
+ catch(e){S.pendGestao2=old;throw Error('Não foi possível gravar no aparelho. Tente novamente.')}
+ finally{p2gravando=false}
+ return registro
+}
+function p2edit(p){
+ if(PERFIL.papel!=='admin')return;
+ const t=p2get(p);
+ const md=openModal('Acompanhar ação da equipe',`<p><b>${esc(eqName(p.eq))} · ${p.cod} · ${compLabel(p.comp)}</b></p><p class="mini">Registro gerencial por equipe e indicador. Não altera o SIAPS nem confirma atendimento. Não inclua dados de pacientes nas justificativas.</p><div class="form"><label class="c3">Responsável (nome ou função)<input id="p2resp" maxlength="100" value="${esc(t.responsavel||'')}"></label><label class="c3">Prazo<input id="p2prazo" type="date" value="${esc(t.prazo||'')}"></label><label class="c6">Status<select id="p2status">${Object.entries(p2statuses).map(([k,v])=>`<option value="${k}" ${(t.status||'aberto')===k?'selected':''}>${v}</option>`).join('')}</select></label><label class="c6">Justificativa / andamento<textarea id="p2nota" maxlength="500" rows="4">${esc(t.nota||'')}</textarea></label></div><p class="mini">${t.atualizado?'Última atualização: '+esc(t.atualizado):''}</p>${p2historico(t)}`,async()=>{
+ if(PERFIL.papel!=='admin')return false;
+ const responsavel=$('#p2resp',md.bg).value.trim(),prazo=$('#p2prazo',md.bg).value,status=$('#p2status',md.bg).value,nota=$('#p2nota',md.bg).value.trim();
+ const btn=$('#mOk',md.bg);btn.disabled=true;
+ try{await p2salvar(p,{responsavel,prazo,status,nota},t.atualizado)}
+ catch(e){btn.disabled=false;toast(esc(e.message));return false}
+ logAction('Acompanhamento gerencial atualizado',p.cod+' · '+eqName(p.eq)+' · '+p.comp+' · '+p2statuses[status]);
+ toast('Registro salvo no aparelho. Confira a sincronização.');render()
+ });
+ md.bg.querySelector('.modal').setAttribute('role','dialog');
+ $('#p2resp',md.bg).focus();
+ md.bg.onkeydown=e=>{if(e.key==='Escape'&&!p2gravando)md.close()};
+}
+function p2lista(comp){
+ if(!comp||!['admin','equipe'].includes(PERFIL.papel))return [];
+ const all=prioridades(comp).filter(p=>!isEquipe()||String(p.eq)===String(PERFIL.equipe));
+ if(PERFIL.papel==='admin'){
+  const seen=new Set(all.map(p2key));
+  for(const k of Object.keys(S.pendGestao2||{})){
+   try{
+    const [co,eq,cod]=JSON.parse(k);
+    if(co===comp&&Object.hasOwn(DB.eqById,eq)&&IND_ORDER.includes(cod)&&!seen.has(k))all.push({comp:co,eq,cod,pend:null,den:null,impacto:null,archived:true})
+   }catch{}
+  }
+ }
+ return all
+}
+function p2filtrar(all,f=pendUI2){
+ return all.filter(p=>{
+  if(f.eq!=='ALL'&&String(p.eq)!==String(f.eq)||f.cod!=='ALL'&&p.cod!==f.cod)return false;
+  if(PERFIL.papel!=='admin')return isEquipe()&&p.eq===PERFIL.equipe;
+  const t=p2get(p);
+  return (!f.unit||DB.eqById[p.eq].unidade===f.unit)&&(!f.resp||t.responsavel===f.resp)&&
+   (f.status==='ALL'||(f.status==='late'?p2late(t):(t.status||'aberto')===f.status))
+ }).sort((a,b)=>f.ord==='pend'?b.pend-a.pend:b.impacto-a.impacto)
+}
+function p2select(id,label,items,sel,empty='Todos'){
+ return '<label>'+label+'<select id="'+id+'"><option value="">'+empty+'</option>'+items.map(x=>'<option value="'+esc(x)+'" '+(x===sel?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'
+}
+function p2extras(all){
+ const list=fn=>[...new Set(all.map(fn).filter(Boolean))].sort();
+ return p2select('p2unit','Unidade',list(p=>DB.eqById[p.eq].unidade),pendUI2.unit,'Todas')+p2select('p2respfilter','Responsável',list(p=>p2get(p).responsavel),pendUI2.resp)
+}
+function p2limpar(eq='ALL'){
+ Object.assign(pendUI2,{eq,unit:'',resp:'',cod:'ALL',status:'ALL',ord:'impacto'})
+}
+function vPendencias2(m){
+ const comp=compAtual(),all=p2lista(comp);
+ const admin=PERFIL.papel==='admin';
+ if(admin){
+  if(!all.some(p=>DB.eqById[p.eq].unidade===pendUI2.unit))pendUI2.unit='';
+  if(!all.some(p=>p2get(p).responsavel===pendUI2.resp))pendUI2.resp=''
+ }
+ const teams=DB.eq.filter(e=>!isEquipe()||e.id===PERFIL.equipe).map(e=>e.id);
+ if(pendUI2.eq!=='ALL'&&!teams.includes(pendUI2.eq))pendUI2.eq='ALL';
+ const rows=p2filtrar(all);
+ const disponivel=comp&&teams.some(eq=>(pendUI2.eq==='ALL'||pendUI2.eq===eq)&&(!pendUI2.unit||DB.eqById[eq].unidade===pendUI2.unit)&&IND_ORDER.slice(1).some(c=>(pendUI2.cod==='ALL'||pendUI2.cod===c)&&resultadoLocal(c,comp,eq).den));
+ m.innerHTML=head('Central de pendências',comp?'Busca ativa · '+compLabel(comp):'Nenhuma competência importada',admin?'<button class="btn" id="p2report">Relatório / PDF</button>':'')+
+ `<div class="grid g3"><div class="card kpi"><span class="l">Pendências por indicador</span><span class="v">${disponivel?fmt(rows.reduce((s,p)=>s+(p.pend||0),0)):'—'}</span><span class="s">Uma pessoa pode aparecer em mais de um indicador</span></div><div class="card kpi"><span class="l">Equipes com pendências</span><span class="v">${disponivel?new Set(rows.filter(p=>!p.archived).map(p=>p.eq)).size:'—'}</span></div><div class="card kpi"><span class="l">Indicadores com pendências</span><span class="v">${disponivel?new Set(rows.filter(p=>!p.archived).map(p=>p.cod)).size:'—'}</span></div></div>
+ <section class="card" style="margin-top:14px"><h3>Busca ativa · C2 a C7</h3><div class="bar noprint p2-filters" style="margin-bottom:14px">
+ <label>Equipe <select id="p2eq"><option value="ALL">Todas as disponíveis</option>${teams.map(e=>`<option value="${esc(e)}" ${pendUI2.eq===e?'selected':''}>${esc(eqName(e))}</option>`).join('')}</select></label>
+ <label>Indicador <select id="p2cod"><option value="ALL">Todos</option>${IND_ORDER.filter(k=>k!=='C1'||all.some(p=>p.cod===k)).map(k=>`<option value="${k}" ${pendUI2.cod===k?'selected':''}>${k} · ${esc(IND[k].curto)}</option>`).join('')}</select></label>
+ <label>Ordenar por <select id="p2ord"><option value="impacto" ${pendUI2.ord==='impacto'?'selected':''}>Impacto estimado</option><option value="pend" ${pendUI2.ord==='pend'?'selected':''}>Quantidade de pendências</option></select></label>${admin?`<label>Status <select id="p2statfilter"><option value="ALL">Todos</option>${[...Object.entries(p2statuses),['late','Prazo vencido']].map(([k,v])=>`<option value="${k}" ${pendUI2.status===k?'selected':''}>${v}</option>`).join('')}</select></label>`:''}${admin?p2extras(all):''}<button class="btn" id="p2clear">Limpar filtros</button></div>
+ <div class="tw"><table><thead><tr><th>Equipe</th><th>Indicador</th><th class="num">Pendentes</th><th class="num">Denominador</th><th class="num">Impacto estimado</th>${admin?'<th>Acompanhamento gerencial</th>':''}<th>Ação</th></tr></thead><tbody>${rows.map((p,i)=>`<tr><td>${esc(eqName(p.eq))}</td><td>${p.cod} · ${esc(IND[p.cod].curto)}</td><td class="num"><b>${p.archived?'—':fmt(p.pend)}</b></td><td class="num">${p.archived?'—':fmt(p.den)}</td><td class="num">${p.archived?'—':f1(p.impacto)+' pts'}</td>${admin?`<td><b>${esc(p2statuses[p2get(p).status]||p2statuses.aberto)}</b>${p2late(p2get(p))?' <span class="tag red">Prazo vencido</span>':''}<div class="mini">${esc(p2get(p).responsavel||'Sem responsável')} · ${esc(brDate(p2get(p).prazo)||'Sem prazo')}</div><button class="btn sm" data-p2edit="${i}">Acompanhar</button></td>`:''}<td><button class="btn sm pri" data-p2="${i}" ${p.archived?'disabled':''}>Abrir lista</button></td></tr>`).join('')||'<tr><td colspan="'+(admin?7:6)+'" class="empty">'+(disponivel?'Nenhuma pendência encontrada nos dados disponíveis para estes filtros.':'Sem lista elegível para estes filtros. Verifique a competência e o vínculo da equipe.')+'</td></tr>'}</tbody></table></div>
+ <p class="mini">C1 é acompanhado por atendimento na visão geral. Impacto estimado nas listas locais, não representa garantia de aumento na pontuação oficial. A fila não substitui avaliação clínica.</p></section>`;
+ $('#p2clear').onclick=()=>{p2limpar();render()};
+ for(const [id,key] of [['p2eq','eq'],['p2cod','cod'],['p2ord','ord'],['p2unit','unit'],['p2respfilter','resp']]){
+  const el=$('#'+id);if(el)el.onchange=e=>{pendUI2[key]=e.target.value;render()}
+ }
+ if(admin){$('#p2report').onclick=()=>{Object.assign(UI.rel,{tipo:'pendgestao',eq:pendUI2.eq,quadri:''});UI.view='rel';render()};$('#p2statfilter').onchange=e=>{pendUI2.status=e.target.value;render()};$$('[data-p2edit]',m).forEach(b=>b.onclick=()=>p2edit(rows[+b.dataset.p2edit]))}
+ $$('[data-p2]',m).forEach(b=>b.onclick=()=>{const p=rows[Number(b.dataset.p2)];if(!p)return;Object.assign(UI.ind,{cod:p.cod,comp,eq:p.eq,tab:'lista',ma:'',pend:'ALL',q:'',page:0,quadri:'',sv:''});UI.view='ind';render()});
+}
+
+const desempenhoHist2={cod:'C5',eq:'ALL'};
+function vDesempenho2(m){
+ const comp=compAtual(), teams=DB.eq.filter(e=>!isEquipe()||String(e.id)===String(PERFIL.equipe));
+ const hist=desempenhoHist2;if(hist.eq!=='ALL'&&!teams.some(e=>e.id===hist.eq))hist.eq='ALL';
+ const comps=compsOf(hist.cod).filter(k=>!comp||k<=comp).slice(-12);
+ const history=teams.filter(e=>hist.eq==='ALL'||e.id===hist.eq).map(e=>({e,values:comps.map(k=>resultadoLocal(hist.cod,k,e.id).valor)}));
+ const all=visitas(), month=comp?all.filter(v=>String(v.data||'').slice(0,7)===comp):[];
+ const cards=teams.map(e=>{
+  const vv=e.ine?month.filter(v=>onlyDig(v.ine)===onlyDig(e.ine)):[];
+  return {e,vv,ind:IND_ORDER.map(cod=>({cod,v:resultadoLocal(cod,comp,e.id).valor}))}
+ });
+ m.innerHTML=head('Desempenho das equipes',comp?'Competência '+compLabel(comp)+' · resultados locais':'Selecione uma competência')+
+ `<div class="grid g2">${cards.map(({e,vv,ind},i)=>`<section class="card teamcard" style="--c:${/^#[0-9a-f]{3,8}$/i.test(e.cor)?e.cor:'#12665c'}"><h3>${esc(e.nome)}</h3><p class="mini">${esc(e.unidade||'')} · ${e.mas.length} microáreas</p><div class="grid g2"><div><b>${vv.length?fmt(vv.length):'—'}</b><div class="mini">Registros de visita no mês</div></div><div><b>${ind.some(x=>x.v!=null)?ind.filter(x=>['Bom','Ótimo'].includes(classif(x.v,x.cod))).length+'/'+ind.filter(x=>x.v!=null).length:'—'}</b><div class="mini">Bom ou Ótimo entre os disponíveis</div></div></div><div class="tw"><table><thead><tr><th>Indicador</th><th>Resultado</th><th>Classificação</th></tr></thead><tbody>${ind.map(x=>`<tr><td>${x.cod} · ${esc(IND[x.cod].curto)}</td><td>${x.v==null?'—':f1(x.v)}</td><td>${clsHTML(x.v,x.cod)}</td></tr>`).join('')}</tbody></table></div><div class="bar noprint" style="margin-top:12px"><button class="btn" data-d2p="${i}">Pendências</button><button class="btn" data-d2a="${i}" ${e.ine?'':'disabled'}>Produção por ACS</button><button class="btn" data-d2r="${i}">Relatório</button></div></section>`).join('')}</div><p class="mini">${fonteLocal} Registros de visita não equivalem a famílias distintas visitadas. Consulte a cobertura no relatório de ACS.</p>
+ <section class="card" style="margin-top:14px"><div class="split" style="flex-wrap:wrap"><h3>Evolução histórica · até 12 competências</h3><div class="bar noprint"><select id="d2histcod" aria-label="Indicador">${IND_ORDER.map(c=>`<option value="${c}" ${hist.cod===c?'selected':''}>${c} · ${esc(IND[c].curto)}</option>`).join('')}</select><select id="d2histeq" aria-label="Equipe"><option value="ALL">Todas as disponíveis</option>${teams.map(e=>`<option value="${esc(e.id)}" ${hist.eq===e.id?'selected':''}>${esc(e.nome)}</option>`).join('')}</select></div></div>
+ <div class="tw"><table><thead><tr><th>Equipe</th>${comps.map(k=>`<th class="num">${compLabel(k)}</th>`).join('')}</tr></thead><tbody>${history.map(({e,values})=>`<tr><td>${esc(e.nome)}</td>${values.map(v=>`<td class="num">${v==null?'—':f1(v)}<br>${clsHTML(v,hist.cod)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="mini">${comps.length<2?'Importe mais competências para comparar a evolução.':'Resultados locais; ausência de lista não equivale a zero.'}</p></section>`;
+ $('#d2histcod').onchange=e=>{hist.cod=e.target.value;render()};
+ $('#d2histeq').onchange=e=>{hist.eq=e.target.value;render()};
+ $$('[data-d2p]',m).forEach(b=>b.onclick=()=>{p2limpar(cards[+b.dataset.d2p].e.id);UI.view='pendencias';render()});
+ $$('[data-d2a]',m).forEach(b=>b.onclick=()=>{const e=cards[+b.dataset.d2a].e;Object.assign(UI.acs,{ine:e.ine,rep:'acs',prof:'ALL',ma:'ALL',mes:'ALL',desfecho:'ALL',cat:'ALL',q:'',de:comp?comp+'-01':'',ate:comp?comp+'-'+new Date(+comp.slice(0,4),+comp.slice(5),0).getDate():''});UI.view='acs';render()});
+ $$('[data-d2r]',m).forEach(b=>b.onclick=()=>{Object.assign(UI.rel,{tipo:'equipe',eq:cards[+b.dataset.d2r].e.id,quadri:''});UI.view='rel';render()});
 }
 function unmappedINEs(){return[...new Set(S.imports.flatMap(i=>i.ines))].filter(i=>!eqByINE(i))}
 function svgBars(data,color){const W=520,H=190,mx=Math.max(1,...data.map(d=>d[1])),bw=W/data.length;
@@ -1610,16 +1870,16 @@ function exportCadastro(){const rows=filtPessoas().map(p=>{const f=famOf(p);retu
 
 /* ===================== MONITORAMENTO DE INDICADORES ===================== */
 function vInd(m){const s=UI.ind;
-  const comps=compsOf(s.cod),G=compAtual();s.comp=comps.includes(G)?G:(comps.filter(c=>c<=G).pop()||comps[comps.length-1]||'');
-  const eqWith=[...new Set(S.imports.filter(i=>i.cod===s.cod&&i.comp===s.comp).flatMap(i=>i.ines).map(ine=>{const e=eqByINE(ine);return e?e.id:'__INE_'+ine}))];
+  const comps=compsOf(s.cod),G=compAtual();s.comp=G;
+  const eqWith=s.cod==='C1'?DB.eq.map(e=>e.id):[...new Set(S.imports.filter(i=>i.cod===s.cod&&i.comp===s.comp).flatMap(i=>i.ines).map(ine=>{const e=eqByINE(ine);return e?e.id:'__INE_'+ine}))];
   if(!s.eq||(s.eq!=='ALL'&&!eqWith.includes(s.eq)))s.eq=eqWith.length===1?eqWith[0]:(eqWith.length?'ALL':'');
   const tabs=[['resumo','Resumo'],['lista','Lista nominal / busca ativa'],['naoloc','Não localizados'],['diverg','Divergências de cadastro'],['comparar','Comparar e evolução']];
   m.innerHTML=head('Monitoramento de indicadores','Listas nominais do SIAPS cruzadas com o cadastro das famílias pelo CPF/CNS · Notas Metodológicas C1 a C7',
-    `<button class="btn" id="toImp">⬆ Importar planilhas</button><button class="btn" id="toRel">🖨 Relatórios</button><button class="btn" onclick="imprimir()">🖨 Imprimir</button>`)+
+    `<button class="btn" id="toImp" ${isEquipe()?'hidden':''}>⬆ Importar planilhas</button><button class="btn" id="toRel">🖨 Relatórios</button><button class="btn" onclick="imprimir()">🖨 Imprimir</button>`)+
    `<div class="bar noprint" style="margin-bottom:12px">${IND_ORDER.map(c=>{const has=S.imports.some(i=>i.cod===c);return `<button class="btn sm ${s.cod===c?'pri':''}" data-cod="${c}" title="${IND[c].nome}">${c} · ${IND[c].curto}${has?'':' <span style="opacity:.6">(sem dados)</span>'}</button>`}).join('')}</div>
    <div class="card"><div class="split noprint" style="flex-wrap:wrap"><div class="bar">
      ${s.comp?`<span class="chip" title="A competência é escolhida no topo da tela">Competência ${compLabel(s.comp)}</span>${G&&s.comp!==G?`<span class="tag" title="Não há lista deste indicador na competência escolhida no topo">sem lista em ${compLabel(G)}</span>`:''}`:''}
-     <select id="iEq">${eqWith.length>1?`<option value="ALL" ${s.eq==='ALL'?'selected':''}>Todas as equipes</option>`:''}${eqWith.map(id=>`<option value="${id}" ${s.eq===id?'selected':''}>${id.startsWith('__')?'INE '+id.slice(6)+' (sem equipe)':DB.eqById[id].nome}</option>`).join('')}</select></div>
+     <select id="iEq">${eqWith.length>1?`<option value="ALL" ${s.eq==='ALL'?'selected':''}>Todas as equipes</option>`:''}${eqWith.map(id=>`<option value="${id}" ${s.eq===id?'selected':''}>${id.startsWith('__')?'INE '+id.slice(6)+' (sem equipe)':esc(DB.eqById[id].nome)}</option>`).join('')}</select></div>
      <div class="mini">${IND[s.cod].nome}</div></div>
     <div class="tabs noprint" style="margin-top:12px">${tabs.map(([k,t])=>`<button class="tab ${s.tab===k?'on':''}" data-tab="${k}">${t}</button>`).join('')}</div>
     <div id="iBody"></div></div>`;
@@ -1628,7 +1888,7 @@ function vInd(m){const s=UI.ind;
   $$('[data-tab]',m).forEach(b=>b.onclick=()=>{s.tab=b.dataset.tab;s.page=0;render()});
   $('#iEq').onchange=e=>{s.eq=e.target.value;s.ma='';s.page=0;render()};
   const body=$('#iBody');
-  if(!s.comp){body.innerHTML=`<div class="empty">Ainda não há lista importada para <b>${IND[s.cod].nome}</b>.<br><br><button class="btn pri" id="gi">Importar planilha</button></div>`;$('#gi').onclick=()=>{UI.view='imp';render()};return}
+  if(!s.comp||(!comps.includes(s.comp)&&s.cod!=='C1')){body.innerHTML=`<div class="empty">Não há lista nesta competência para <b>${IND[s.cod].nome}</b>.<br><br><button class="btn pri" id="gi" ${isEquipe()?'hidden':''}>Importar planilha</button></div>`;$('#gi').onclick=()=>{UI.view='imp';render()};return}
   const rows=rowsFor(s.cod,s.comp,s.eq);
   ({resumo:tResumo,lista:tLista,naoloc:tNaoLoc,diverg:tDiverg,comparar:tComparar})[s.tab](body,rows);
 }
@@ -1648,13 +1908,13 @@ function tResumo(b,rows){const s=UI.ind,d=IND[s.cod];const R=computeInd(s.cod,ro
   b.innerHTML=`<div class="grid g4">
     <div class="card kpi" style="box-shadow:none"><span class="l">Resultado do indicador</span><span class="v">${C1A?(C1A.valor==null?'—':f1(C1A.valor)+'%'):(R.valor==null?'—':f1(R.valor)+(d.tipo==='acesso'?'%':''))}</span><span>${clsHTML(C1A?C1A.valor:R.valor,s.cod)}</span>${C1A?`<span class="s">quadrimestre ${C1A.ini.split('-').reverse().join('/')} a ${C1A.fim.split('-').reverse().join('/')}</span>`:''}</div>
     <div class="card kpi" style="box-shadow:none"><span class="l">Pessoas no denominador</span><span class="v">${fmt(R.den)}</span><span class="s">${fmt(R.total)} linhas na lista nominal</span></div>
-    <div class="card kpi" style="box-shadow:none"><span class="l">Localizadas no cadastro</span><span class="v">${f1(pct(loc,R.total))}%</span><span class="s">${fmt(loc)} de ${fmt(R.total)} · ${fmt(R.total-loc)} não localizadas</span></div>
-    <div class="card kpi" style="box-shadow:none"><span class="l">Com alguma pendência</span><span class="v">${fmt(E.filter(x=>x.e.dn&&x.e.pend.length).length)}</span><span class="s">para busca ativa</span></div></div>
+    <div class="card kpi" style="box-shadow:none"><span class="l">Localizadas no cadastro</span><span class="v">${R.total?f1(pct(loc,R.total))+"%":"—"}</span><span class="s">${fmt(loc)} de ${fmt(R.total)} · ${fmt(R.total-loc)} não localizadas</span></div>
+    <div class="card kpi" style="box-shadow:none"><span class="l">Com alguma pendência</span><span class="v">${R.den?fmt(E.filter(x=>x.e.dn&&x.e.pend.length).length):"—"}</span><span class="s">para busca ativa</span></div></div>
    ${s.cod==='C1'?c1AtendHTML(s.comp,s.eq):''}
    <div class="mini" style="margin:8px 0 0">Parâmetros: ${s.cod==='C1'?FAIXAS.C1:FAIXAS.def}. ${d.nota?esc(d.nota):''} ${d.tipo==='c7'?'Cálculo C7: soma de (pontos da boa prática × numerador ÷ denominador de cada faixa etária).':d.tipo==='bp'?'Cálculo: soma dos pontos de cada pessoa do denominador ÷ nº de pessoas no denominador.':''}</div>
    <div class="grid g2" style="margin-top:14px;align-items:start">
-    <div class="card" style="box-shadow:none"><h3>${d.tipo==='acesso'?'Demanda programada':'Cobertura de cada boa prática'}</h3>
-      ${bpk.map(k=>{const c=R.cov[k]||{num:0,den:0,p:0};const col=c.p>75?'var(--ot)':c.p>50?'var(--bo)':c.p>25?'var(--su)':'var(--re)';return `<div style="margin:10px 0"><div class="split small"><span>${d.bp[k][1]}${d.bp[k][0]?` <span class="muted">· ${d.bp[k][0]} pts</span>`:''}</span><span class="num"><b>${f1(c.p)}%</b> <span class="muted">${c.num}/${c.den}</span></span></div><div class="prog"><i style="width:${c.p}%;background:${col}"></i></div>${c.den-c.num>0&&d.tipo!=='acesso'?`<a href="#" class="mini" data-pend="${k}">ver ${c.den-c.num} pendentes →</a>`:''}</div>`}).join('')}</div>
+    <div class="card" style="box-shadow:none"><h3>${d.tipo==='acesso'?'Demanda programada na lista nominal':'Cobertura de cada boa prática'}</h3>
+      ${bpk.map(k=>{const c=R.cov[k]||{num:0,den:0,p:0};const col=c.p>75?'var(--ot)':c.p>50?'var(--bo)':c.p>25?'var(--su)':'var(--re)';return `<div style="margin:10px 0"><div class="split small"><span>${d.bp[k][1]}${d.bp[k][0]?` <span class="muted">· ${d.bp[k][0]} pts</span>`:''}</span><span class="num"><b>${c.den?f1(c.p)+'%':'—'}</b> <span class="muted">${c.num}/${c.den}</span></span></div><div class="prog"><i style="width:${c.p??0}%;background:${col}"></i></div>${c.den-c.num>0&&d.tipo!=='acesso'?`<a href="#" class="mini" data-pend="${k}">ver ${c.den-c.num} pendentes →</a>`:''}</div>`}).join('')}</div>
     <div class="card" style="box-shadow:none"><h3>Por microárea / ACS</h3><div class="tw" style="max-height:420px"><table><thead><tr><th>MA</th><th>ACS</th><th class="num">Pessoas</th><th class="num">Resultado</th><th class="num">Pendentes</th></tr></thead><tbody>
       ${maRows.map(x=>`<tr class="click" data-mab="${x.k}"><td>${x.k==='__'?'—':`${x.info?eqChip(x.info.eq)+' ':''}${x.info?x.info.ma:''}`}</td><td class="small">${x.k==='__'?'<i>Não localizados no cadastro</i>':esc(x.info?.acs||'')}</td><td class="num">${x.n}</td><td class="num"><b>${x.v==null?'—':f1(x.v)}</b> ${clsHTML(x.v,s.cod)}</td><td class="num">${x.pend}</td></tr>`).join('')}</tbody></table></div>
       ${d.tipo!=='acesso'?`<h3 style="margin-top:16px">Distribuição das pontuações individuais</h3>${svgBars([['0–25',hist[0]],['26–50',hist[1]],['51–75',hist[2]],['76–99',hist[3]],['100',hist[4]]],'#0e7c86')}`:''}</div></div>`+sobreHTML(s.cod);
@@ -1779,12 +2039,12 @@ function tComparar(b,rows){const s=UI.ind;const comps=compsOf(s.cod);const eqs=[
    <div class="card" style="box-shadow:none;margin-top:14px"><h3>Evolução — ${s.cod} ${IND[s.cod].curto}</h3>${evolucaoSVG(s.cod)}</div>`;
 }
 function evolucaoSVG(cod){const s=UI.ind;const comps=compsOf(cod);const eqs=s.eq==='ALL'?DB.eq.map(e=>e.id):[s.eq];
-  const series=eqs.map(id=>({id,pts:comps.map(c=>{const rs=rowsFor(cod,c,id);return rs.length?computeInd(cod,rs).valor:null})})).filter(x=>x.pts.some(v=>v!=null));
+  const series=eqs.map(id=>({id,pts:comps.map(c=>{const rs=rowsFor(cod,c,id);return resultadoLocal(cod,c,id,rs).valor})})).filter(x=>x.pts.some(v=>v!=null));
   if(comps.length<2)return `<div class="empty">A evolução aparece quando houver pelo menos 2 competências importadas deste indicador (hoje: ${comps.map(compLabel).join(', ')||'nenhuma'}).<br>Importe as listas dos próximos meses para acompanhar a tendência.</div>`;
   const W=760,H=260,pad=40,x=i=>pad+i*(W-2*pad)/(comps.length-1),y=v=>H-pad-(v/100)*(H-2*pad);
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${[0,25,50,75,100].map(v=>`<line x1="${pad}" x2="${W-pad}" y1="${y(v)}" y2="${y(v)}" stroke="#e9eeea"/><text x="${pad-8}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#7a8781">${v}</text>`).join('')}
    ${comps.map((c,i)=>`<text x="${x(i)}" y="${H-12}" font-size="11" text-anchor="middle" fill="#7a8781">${compLabel(c)}</text>`).join('')}
-   ${series.map(sr=>{const e=DB.eqById[sr.id];const col=e?e.cor:'#999';const pts=sr.pts.map((v,i)=>v==null?null:[x(i),y(v),v]).filter(Boolean);return `<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${col}"><title>${f1(p[2])}</title></circle>`).join('')}`}).join('')}</svg>
+   ${series.map(sr=>{const e=DB.eqById[sr.id];const col=e?e.cor:'#999';const pts=sr.pts.map((v,i)=>v==null?null:[x(i),y(v),v]).filter(Boolean);return `<path fill="none" stroke="${col}" stroke-width="2.5" d="${sr.pts.map((v,i)=>v==null?'':(sr.pts[i-1]==null?'M':'L')+x(i)+' '+y(v)).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${col}"><title>${f1(p[2])}</title></circle>`).join('')}`}).join('')}</svg>
    <div class="legend">${series.map(sr=>eqChip(sr.id)).join('')}</div>`}
 
 /* ===================== RELATÓRIOS (impressão / PDF) ===================== */
@@ -1793,14 +2053,14 @@ function prCab(t,sub){return `<div class="printhd"><img class="ph-banner" src="$
 /*LOGO_EMBED*/function prAss(){return `<div class="prass"><div>Responsável / Coordenação APS</div><div>Assinatura do ACS</div></div><div class="prfoot">Documento gerado pelo sistema Monitora APS · Itacarambi/MG · ${new Date().toLocaleString("pt-BR")} · uso interno (LGPD)</div>`}
 function relHead(t,sub){return prCab(t,sub)}
 function relGestao(comp,qk){const eqs=[...DB.eq.map(e=>e.id),...unmappedINEs().map(i=>'__INE_'+i)];
-  const body=eqs.map(id=>{const cells=IND_ORDER.map(c=>{const cq=qk?compNoQuadri(c,qk):comp;const rs=cq?rowsFor(c,cq,id):[];const v=rs.length?computeInd(c,rs).valor:null;return `<td style="text-align:center">${v==null?'—':`<b>${f1(v)}</b><br>${clsHTML(v,c)}`}</td>`}).join('');return `<tr><td style="text-align:left">${id.startsWith('__')?'INE '+id.slice(6):eqChip(id)}</td>${cells}</tr>`}).join('');
+  const body=eqs.map(id=>{const cells=IND_ORDER.map(c=>{const cq=qk?compNoQuadri(c,qk):comp;const rs=cq?rowsFor(c,cq,id):[];const v=resultadoLocal(c,c==='C1'&&qk?compsQuadri(qk)[0]:cq,id,rs).valor;return `<td style="text-align:center">${v==null?'—':`<b>${f1(v)}</b><br>${clsHTML(v,c)}`}</td>`}).join('');return `<tr><td style="text-align:left">${id.startsWith('__')?'INE '+id.slice(6):eqChip(id)}</td>${cells}</tr>`}).join('');
   return relHead('Resumo para a gestão',qk?`Quadrimestre ${quadriLabel(qk)} · todas as equipes`:`Competência ${compLabel(comp)} · todas as equipes`)+
     `<table><thead><tr><th>Equipe</th>${IND_ORDER.map(c=>`<th style="text-align:center" title="${IND[c].nome}">${c}<br><span style="text-transform:none;font-weight:500">${IND[c].curto}</span></th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
-     <div class="mini" style="margin-top:8px">Classificação: Ótimo · Bom · Suficiente · Regular. ${FAIXAS.def}</div>`}
-function relEquipe(comp,eq,qk){const d=[];for(const c of IND_ORDER){const cq=qk?compNoQuadri(c,qk):comp;const rs=cq?rowsFor(c,cq,eq):[];if(!rs.length)continue;const R=computeInd(c,rs);let pend=0;const faltas={};for(const x of R.ev)if(x.e.dn&&x.e.pend.length){pend++;for(const k of x.e.pend)faltas[k]=(faltas[k]||0)+1} d.push({c,R,pend,faltas})}
-  const main=d.map(x=>{const dd=IND[x.c];const top=Object.entries(x.faltas).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,n])=>`${dd.bp[k]?esc(dd.bp[k][1]):'—'}: ${n}`).join('<br>');return `<tr><td><b>${x.c}</b> ${esc(dd.curto)}</td><td style="text-align:center"><b>${x.R.valor==null?'—':f1(x.R.valor)}</b> ${clsHTML(x.R.valor,x.c)}</td><td class="num">${x.R.den}</td><td class="num">${x.pend}</td><td class="small">${top||'—'}</td></tr>`}).join('');
+     <div class="mini" style="margin-top:8px">${fonteLocal} C1 • ${FAIXAS.C1}. C2–C7 • ${FAIXAS.def}</div>`}
+function relEquipe(comp,eq,qk){const d=[];for(const c of IND_ORDER){const cq=qk?compNoQuadri(c,qk):comp;const rs=cq?rowsFor(c,cq,eq):[];if(!rs.length&&c!=='C1')continue;const R=c==='C1'?{...resultadoLocal(c,qk?compsQuadri(qk)[0]:cq,eq),ev:[]}:computeInd(c,rs);let pend=0;const faltas={};for(const x of R.ev)if(x.e.dn&&x.e.pend.length){pend++;for(const k of x.e.pend)faltas[k]=(faltas[k]||0)+1} d.push({c,R,pend,faltas})}
+  const main=d.map(x=>{const dd=IND[x.c];const top=Object.entries(x.faltas).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,n])=>`${dd.bp[k]?esc(dd.bp[k][1]):'—'}: ${n}`).join('<br>');return `<tr><td><b>${x.c}</b> ${esc(dd.curto)}</td><td style="text-align:center"><b>${x.R.valor==null?'—':f1(x.R.valor)}</b> ${clsHTML(x.R.valor,x.c)}</td><td class="num">${x.R.den}</td><td class="num">${x.c==='C1'||!x.R.den?'—':x.pend}</td><td class="small">${top||'—'}</td></tr>`}).join('');
   return relHead('Relatório por equipe',`${eqName(eq)} · ${qk?'quadrimestre '+quadriLabel(qk):'competência '+compLabel(comp)}`)+
-   `<table><thead><tr><th>Indicador</th><th style="text-align:center">Resultado</th><th class="num">Denom.</th><th class="num">Pendências</th><th>Principais pendências</th></tr></thead><tbody>${main||'<tr><td colspan="5" class="muted">Sem dados para esta equipe neste período.</td></tr>'}</tbody></table>`}
+   `<table><thead><tr><th>Indicador</th><th style="text-align:center">Resultado</th><th class="num">Denom.</th><th class="num">Pendências</th><th>Principais pendências</th></tr></thead><tbody>${main||'<tr><td colspan="5" class="muted">Sem dados para esta equipe neste período.</td></tr>'}</tbody></table><p class="mini">${fonteLocal}</p>`}
 function relBusca(comp,cod,eq,qk,vd){const dd=IND[cod];const cq=qk?compNoQuadri(cod,qk):comp;const rows=cq?rowsFor(cod,cq,eq):[];let E=enrich(rows,cod).filter(x=>x.e.dn&&x.e.pend.length);
   if(qk){const m=compsQuadri(qk);E=E.filter(x=>{if(cod==='C3'){const d=(x.p&&x.p.dum)?dppOf(x.p.dum):'';return !!d&&m.includes(d.slice(0,7))}if(cod==='C2'){const n=x.p?.nasc||x.r.nasc;const d=n?addYears(n,2):'';return !!d&&m.includes(d.slice(0,7))}return true})}
   if(vd){E=E.filter(x=>{if(!x.p)return false;const d=semVisitaDias(x.p);if(d===null)return true;if(vd==='nunca')return false;return d>=(+vd)})}
@@ -1830,40 +2090,80 @@ function relFicha(){const s=UI.rel;const q=norm(s.pq||''),qd=onlyDig(s.pq||'');
 function compsQuadri(qk){const m=String(qk).match(/(\d{4})-Q([123])/);if(!m)return[];const y=m[1],q=+m[2],st=(q-1)*4;const out=[];for(let i=0;i<4;i++){const mo=st+i;if(mo<=12)out.push(y+'-'+String(mo).padStart(2,'0'))}return out}
 function compNoQuadri(c,qk){if(!qk)return'';const m=compsQuadri(qk);const cs=compsOf(c).filter(cc=>m.includes(cc));return cs[cs.length-1]||''}
 function relConsolidado(qk,eqId){const months=compsQuadri(qk);const eqs=eqId==='ALL'?DB.eq.map(e=>e.id):[eqId];
- const rows=eqs.map(eid=>{const cells=IND_ORDER.map(c=>{const cs=compsOf(c).filter(cc=>months.includes(cc));const comp=cs[cs.length-1];const rs=comp?rowsFor(c,comp,eid):[];const v=rs.length?computeInd(c,rs).valor:null;return `<td style="text-align:center">${v==null?'—':`<b>${f1(v)}</b><br>${clsHTML(v,c)}`}</td>`}).join('');return `<tr><td style="text-align:left">${eqChip(eid)}</td>${cells}</tr>`}).join('');
+ const rows=eqs.map(eid=>{const cells=IND_ORDER.map(c=>{const cs=compsOf(c).filter(cc=>months.includes(cc));const comp=cs[cs.length-1];const rs=comp?rowsFor(c,comp,eid):[];const v=resultadoLocal(c,c==='C1'?months[0]:comp,eid,rs).valor;return `<td style="text-align:center">${v==null?'—':`<b>${f1(v)}</b><br>${clsHTML(v,c)}`}</td>`}).join('');return `<tr><td style="text-align:left">${eqChip(eid)}</td>${cells}</tr>`}).join('');
  return relHead('Relatório consolidado (gestão)',`Quadrimestre ${quadriLabel(qk)} · ${eqId==='ALL'?'todas as equipes':eqName(eqId)}`)+
   `<table><thead><tr><th>Equipe</th>${IND_ORDER.map(c=>`<th style="text-align:center" title="${IND[c].nome}">${c}<br><span style="text-transform:none;font-weight:500">${IND[c].curto}</span></th>`).join('')}</tr></thead><tbody>${rows||'<tr><td colspan="8" class="muted">Sem listas importadas neste quadrimestre.</td></tr>'}</tbody></table>
-   <div class="mini" style="margin-top:8px">Usa a última lista importada de cada indicador dentro do quadrimestre. ${FAIXAS.def}</div>`}
+   <div class="mini" style="margin-top:8px">${fonteLocal} Para C2–C7 usa a última lista de cada indicador no quadrimestre.</div>`}
 function relFamilias(eqId){const fs=[...DB.fam.values()].filter(f=>eqId==='ALL'||f.eq===eqId).sort((a,b)=>(String(a.eq)+String(a.ma||'')).localeCompare(String(b.eq)+String(b.ma||''))||String(a.num).localeCompare(String(b.num)));
  const byMa={};for(const f of fs){const k=(f.eq||'—')+'|'+(f.ma||'—');(byMa[k]=byMa[k]||[]).push(f)}
  const blocks=Object.keys(byMa).sort().map(k=>{const eq=k.split('|')[0],ma=k.split('|')[1],info=DB.ma[k];return `<div class="rep-block" style="margin-bottom:16px"><h3 class="rep-title" style="font-size:14px">${eqChip(eq)} · MA ${esc(ma)} <span class="muted small">${info?esc(info.acs||''):''} · ${byMa[k].length} família(s)</span></h3><div class="tw"><table><thead><tr><th>Nº</th><th>Endereço</th><th>Complemento</th><th>Telefone</th><th class="num">Pessoas</th></tr></thead><tbody>${byMa[k].map(f=>{const mem=(DB.members.get(f.cod)||[]).filter(p=>p.situacao==='Ativo');return `<tr><td>${esc(f.num||'—')}</td><td>${esc(endereco(f))||'—'}</td><td class="small">${esc(f.compl||'')}</td><td class="small">${esc(f.tel||'')}</td><td class="num">${mem.length}</td></tr>`}).join('')}</tbody></table></div></div>`}).join('');
  return relHead('Famílias por microárea',`${eqId==='ALL'?'todas as equipes':eqName(eqId)} · ${fs.length} família(s)`)+blocks}
+
+function relPendGestao2(comp,eq){
+ if(PERFIL.papel!=='admin')return '';
+ const rows=p2filtrar(p2lista(comp),{...pendUI2,eq});
+ const resumo=p2legenda(comp,eq);
+ return prCab('Acompanhamento administrativo de pendências',(comp?compLabel(comp):'Sem competência')+' · '+(eq==='ALL'?'Todas as equipes':eqName(eq)))+
+ `<p class="mini">${esc(resumo)}</p><div class="grid g3" style="margin-bottom:12px"><div class="card kpi"><span class="l">Ações exibidas</span><span class="v">${fmt(rows.length)}</span></div><div class="card kpi"><span class="l">Prazos vencidos</span><span class="v">${fmt(rows.filter(p=>p2late(p2get(p))).length)}</span></div><div class="card kpi"><span class="l">Ações administrativas concluídas</span><span class="v">${fmt(rows.filter(p=>p2get(p).status==='concluido').length)}</span></div></div>
+ <div class="tw"><table><thead><tr><th>Equipe / indicador</th><th>Pendências atuais</th><th>Responsável / prazo</th><th>Status / andamento</th></tr></thead><tbody>${rows.map(p=>{const t=p2get(p);return `<tr><td>${esc(eqName(p.eq))}<br>${p.cod} · ${esc(IND[p.cod].curto)}</td><td>${p.pend==null?'—':fmt(p.pend)}</td><td>${esc(t.responsavel||'Não atribuído')}<br>${t.prazo?esc(brDate(t.prazo)):'Sem prazo'}${p2late(t)?'<br><b>Prazo vencido</b>':''}</td><td><b>${esc(p2statuses[t.status]||p2statuses.aberto)}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.nota||'')}<div class="mini">${t.atualizado?'Atualizado em '+esc(new Date(t.atualizado).toLocaleString('pt-BR')):''}</div></div></td></tr>`}).join('')||'<tr><td colspan="4">Nenhuma ação disponível.</td></tr>'}</tbody></table></div><p class="mini">Uso interno. Status administrativo não confirma resolução no SIAPS. Ausência de resultado atual é indicada por traço.</p>`+prAss();
+}
+function p2legenda(comp,eq){
+ const f=pendUI2;
+ return [comp?compLabel(comp):'Sem competência',f.unit||'Todas as unidades',eq==='ALL'?'Todas as equipes':eqName(eq),
+  f.cod==='ALL'?'Todos os indicadores':f.cod,f.resp||'Todos os responsáveis',
+  f.status==='late'?'Prazo vencido':p2statuses[f.status]||'Todos os status',
+  'Listas SIAPS e registros locais • uma pessoa pode constar em vários indicadores',
+  'Última geração das listas na competência • '+(brDate(geradoDe(comp))||'não informada')].join(' · ')
+}
+function planilhaLocal(nome,fonte,linhas){
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(linhas);
+ ws['!cols']=linhas[0].map((c,i)=>({wch:Math.min(44,Math.max(16,...linhas.slice(0,100).map(r=>String(r[i]??'').length+2)))}));
+ XLSX.utils.book_append_sheet(wb,ws,nome);
+ const info=XLSX.utils.aoa_to_sheet([['Critérios',fonte],['Gerado em',new Date().toLocaleString('pt-BR')],['Uso interno','Sem lista nominal de pacientes.']]);
+ info['!cols']=[{wch:22},{wch:115}];XLSX.utils.book_append_sheet(wb,info,'Referência');return wb
+}
+function p2excel(comp,eq){
+ if(PERFIL.papel!=='admin')return null;
+ const dados=p2filtrar(p2lista(comp),{...pendUI2,eq}).map(p=>{
+  const t=p2get(p);return [comp,DB.eqById[p.eq].unidade||'',eqName(p.eq),p.cod,p.pend,p.den,t.responsavel||'',t.prazo||'',p2statuses[t.status]||p2statuses.aberto,t.atualizado||'']
+ });
+ return planilhaLocal('Acompanhamento',p2legenda(comp,eq),[['Competência','Unidade','Equipe','Indicador','Pendentes','Denominador','Responsável','Prazo','Status','Atualização'],...dados])
+}
 function vRel(m){const s=UI.rel;const comps=allComps();s.comp=compAtual();
+  if(s.tipo==='pendgestao'&&PERFIL.papel!=='admin')s.tipo='gestao';
   if(!IND[s.cod])s.cod='C5';if(s.eq!=='ALL'&&!DB.eqById[s.eq])s.eq='ALL';
-  const quads=quadriAll([]);
-  const eqAll=`<select id="relEq"><option value="ALL" ${s.eq==='ALL'?'selected':''}>Todas as equipes</option>${DB.eq.map(e=>`<option value="${e.id}" ${s.eq===e.id?'selected':''}>${e.nome}</option>`).join('')}</select>`;
+  const quads=quadriAll(comps.map(c=>quadriKey(c+"-01")));
+  const eqAll=`<select id="relEq" aria-label="Equipe"><option value="ALL" ${s.eq==='ALL'?'selected':''}>Todas as equipes</option>${DB.eq.map(e=>`<option value="${esc(e.id)}" ${s.eq===e.id?'selected':''}>${esc(e.nome)}</option>`).join('')}</select>`;
   let extra='';
-  if(s.tipo==='equipe')extra=`<select id="relEq">${DB.eq.map(e=>`<option value="${e.id}" ${s.eq===e.id?'selected':''}>${e.nome}</option>`).join('')}</select>`;
-  if(s.tipo==='familias')extra=eqAll;
+  if(s.tipo==='equipe'&&s.eq==='ALL')s.eq=DB.eq[0]?.id||'ALL';
+  if(s.tipo==='equipe')extra=`<select id="relEq" aria-label="Equipe">${DB.eq.map(e=>`<option value="${esc(e.id)}" ${s.eq===e.id?'selected':''}>${esc(e.nome)}</option>`).join('')}</select>`;
+  if(s.tipo==='consolidado'||s.tipo==='familias'||s.tipo==='pendgestao')extra=eqAll;
   if(s.tipo==='atvcoletiva')extra=eqAll;
   if(s.tipo==='busca'){const vdSel=`<select id="relVd"><option value="">Visitas: todas</option>${[['30','Sem visita há 30+ dias'],['60','Sem visita há 60+ dias'],['90','Sem visita há 90+ dias'],['180','Sem visita há 180+ dias'],['nunca','Nunca visitado']].map(([v,t])=>`<option value="${v}" ${s.vdias===v?'selected':''}>${t}</option>`).join('')}</select>`;extra=`<select id="relCod">${IND_ORDER.map(c=>`<option value="${c}" ${s.cod===c?'selected':''}>${c} ${IND[c].curto}</option>`).join('')}</select>`+eqAll+vdSel;}
   if(s.tipo==='ficha')extra=`<input type="search" id="relPq" placeholder="Nome ou CPF…" value="${esc(s.pq||'')}" style="min-width:240px">`;
   const quadriSel=`<select id="relQ"><option value="">Todos os quadrimestres</option>${quads.map(q=>`<option value="${q}" ${s.quadri===q?'selected':''}>${quadriLabel(q)}</option>`).join('')}</select>`;
-  m.innerHTML=head('Relatórios','Relatórios prontos para imprimir ou salvar em PDF (formato A4).',`<button class="btn" id="relAcsXls">📥 Planilha por ACS</button><button class="btn pri" id="relPrint">🖨 Imprimir / Salvar PDF</button>`)+
+  m.innerHTML=head('Relatórios','Relatórios prontos para imprimir ou salvar em PDF (formato A4).',`${s.tipo==='pendgestao'?'<button class="btn" id="p2xls">Exportar Excel</button><button class="btn" id="p2back">Editar filtros na Central</button>':''}<button class="btn" id="relAcsXls">📥 Planilha por ACS</button><button class="btn pri" id="relPrint">🖨 Imprimir / Salvar PDF</button>`)+
    `<div class="card noprint"><div class="bar">
-     <select id="relTipo">${[['gestao','Resumo para a gestão'],['consolidado','Consolidado (quadrimestre)'],['equipe','Relatório por equipe'],['busca','Busca ativa por ACS'],['familias','Famílias por microárea'],['atvcoletiva','Atividade coletiva (educação em saúde)'],['ficha','Ficha da pessoa']].map(([v,t])=>`<option value="${v}" ${s.tipo===v?'selected':''}>${t}</option>`).join('')}</select>
+     <select id="relTipo" aria-label="Tipo de relatório">${[['gestao','Resumo para a gestão'],['consolidado','Consolidado (quadrimestre)'],['equipe','Relatório por equipe'],['busca','Busca ativa por ACS'],['familias','Famílias por microárea'],['atvcoletiva','Atividade coletiva (educação em saúde)'],...(PERFIL.papel==='admin'?[['pendgestao','Acompanhamento das pendências']]:[]),['ficha','Ficha da pessoa']].map(([v,t])=>`<option value="${v}" ${s.tipo===v?'selected':''}>${t}</option>`).join('')}</select>
      ${s.comp?`<span class="chip" title="A competência é escolhida no topo da tela">Competência ${compLabel(s.comp)}</span>`:''}
      ${['gestao','consolidado','equipe','busca','atvcoletiva'].includes(s.tipo)?quadriSel:''}${extra}</div>
      <p class="mini" style="margin:10px 0 0">Dica: na janela de impressão escolha "Salvar como PDF" para gerar o arquivo, ou imprima direto em folha A4.</p></div>
     <div class="card" style="margin-top:14px" id="relOut"></div>`;
   $('#relPrint').onclick=()=>imprimir();$('#relAcsXls').onclick=modalPlanilhaACS;
-  $('#relTipo').onchange=e=>{s.tipo=e.target.value;render()};
+  if(s.tipo==='pendgestao'){
+   $('#relAcsXls').hidden=true;
+   $('#p2xls').disabled=!s.comp;
+   $('#p2xls').onclick=()=>{const wb=p2excel(s.comp,s.eq);if(wb)XLSX.writeFile(wb,'acompanhamento_'+s.comp+'.xlsx')};
+   $('#p2back').onclick=()=>{pendUI2.eq=s.eq;UI.view='pendencias';render()}
+  }
+  $('#relTipo').onchange=e=>{s.tipo=e.target.value;if(s.tipo==='pendgestao')p2limpar(s.eq);render()};
   if($('#relQ'))$('#relQ').onchange=e=>{s.quadri=e.target.value;render()};
-  if($('#relEq'))$('#relEq').onchange=e=>{s.eq=e.target.value;render()};
+  if($('#relEq'))$('#relEq').onchange=e=>{s.eq=e.target.value;if(s.tipo==='pendgestao')pendUI2.eq=s.eq;render()};
   if($('#relCod'))$('#relCod').onchange=e=>{s.cod=e.target.value;render()};
   if($('#relVd'))$('#relVd').onchange=e=>{s.vdias=e.target.value;render()};
   if($('#relPq'))$('#relPq').oninput=e=>{s.pq=e.target.value;renderOut()};
   function renderOut(){const o=$('#relOut');
+    if(s.tipo==='pendgestao'){o.innerHTML=PERFIL.papel==='admin'?relPendGestao2(s.comp,s.eq):'<div class="warn">Acesso restrito à coordenação.</div>';return}
     if(!comps.length&&s.tipo!=='ficha'&&s.tipo!=='familias'&&s.tipo!=='atvcoletiva'){o.innerHTML='<div class="empty">Importe listas do SIAPS para gerar relatórios.</div>';return}
     if(s.quadri&&s.tipo!=='atvcoletiva'){const mm=compsQuadri(s.quadri),disp=[...new Set(allComps())].sort(),inQ=disp.filter(c=>mm.includes(c));if(!inQ.length){o.innerHTML=prCab('Relatórios','')+`<div class="warn" style="margin-top:10px">Nenhuma lista do SIAPS foi importada no <b>${quadriLabel(s.quadri)}</b>.<br>Competências disponíveis: <b>${disp.map(compLabel).join(', ')||'nenhuma'}</b>.<br>Escolha "<b>Todos os quadrimestres</b>" ou importe as listas desse período em <b>Importar dados</b>.</div>`+prAss();return}}
     if(s.tipo==='gestao')o.innerHTML=relGestao(s.comp,s.quadri)+prAss();
@@ -1923,10 +2223,10 @@ function preview(){const box=$('#prev');if(!box)return;
 }
 
 /* ===================== CONFIGURAÇÕES / BACKUP ===================== */
-async function baixarBackup(){const blob=new Blob([JSON.stringify({sistema:'aps-itacarambi',versao:1,salvoEm:new Date().toISOString(),dados:S,base:BASE})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`backup_aps_itacarambi_${new Date().toISOString().slice(0,10)}.json`;a.click();S.lastBackup=new Date().toISOString();await save('lastBackup');logAction('Backup baixado','');render()}
+async function baixarBackup(){if(PERFIL.papel!=='admin')return;const blob=new Blob([JSON.stringify({sistema:'aps-itacarambi',versao:1,salvoEm:new Date().toISOString(),dados:S,base:BASE})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`backup_aps_itacarambi_${new Date().toISOString().slice(0,10)}.json`;a.click();S.lastBackup=new Date().toISOString();await save('lastBackup');logAction('Backup baixado','');render()}
 /* ===================== API do Duet: envia a base para o servidor da API ===================== */
-const API_SYNC_URL='https://jkxqkaibmpbsfehobesk.supabase.co/functions/v1/monitora-sync';
-const API_KEY_LS='monitora_api_sync_key',API_LAST_LS='monitora_api_ultima_sync';
+const API_SYNC_URL=origemOficial?'https://jkxqkaibmpbsfehobesk.supabase.co/functions/v1/monitora-sync':'';
+const API_LAST_LS='monitora_api_ultima_sync';
 const _dt=v=>/^\d{4}-\d\d-\d\d/.test(String(v||''))?String(v).slice(0,10):null;
 const _nu=v=>{if(v===''||v==null)return null;const n=Number(v);return isNaN(n)?null:n};
 const _nz=v=>{const n=_nu(v);return n?n:null};
@@ -1969,7 +2269,8 @@ async function apiEnviar(tabela,linhas,chave,prog){
    catch(e){if(++tent>=3||/chave/.test(e.message))throw new Error(tabela+': '+e.message);await new Promise(ok=>setTimeout(ok,1500*tent))}}
   prog(tabela,Math.min(linhas.length,(i+1)*LOTE),linhas.length)}}
 async function apiSincronizar(){
- const chave=localStorage.getItem(API_KEY_LS)||'';const st=$('#apiSt');const bt=$('#apiGo');
+ if(PERFIL.papel!=='admin'||!API_SYNC_URL){toast('Sincronização indisponível neste ambiente.');return}
+ const chave=$('#apiKey')?.value?.trim()||'';const st=$('#apiSt');const bt=$('#apiGo');
  if(!chave){toast('Informe a chave de sincronizacao primeiro');return}
  bt.disabled=true;const msg=t=>{if(st)st.innerHTML=t};
  try{msg('Preparando os dados…');await new Promise(ok=>setTimeout(ok,30));
@@ -1981,14 +2282,13 @@ async function apiSincronizar(){
   logAction('Base enviada para a API do Duet',ordem.map(t=>t+': '+(T[t]||[]).length).join(' · '));
   msg('✓ Sincronizado em '+new Date(quando).toLocaleString('pt-BR'));toast('Base enviada para a API ✓')}
  catch(e){msg('<span style="color:#c0392b">Erro: '+esc(e.message)+'</span>');toast('Falha ao sincronizar')}
- finally{bt.disabled=false}}
-function apiCardHTML(){if(PERFIL.papel!=='admin')return'';const ult=localStorage.getItem(API_LAST_LS);const tem=!!localStorage.getItem(API_KEY_LS);
+ finally{bt.disabled=false;const campo=$('#apiKey');if(campo)campo.value=""}}
+function apiCardHTML(){if(PERFIL.papel!=='admin'||!API_SYNC_URL)return'';const ult=localStorage.getItem(API_LAST_LS);
  return`<div class="card" style="margin-bottom:14px"><h3>API para o Duet</h3>
   <p class="small">Envia uma cópia da base (cadastro, fichas do e-SUS, indicadores e listas de busca ativa) para o servidor da API, que o Duet consulta. Sincronize sempre que importar dados novos.</p>
-  <div class="bar"><input type="password" id="apiKey" placeholder="${tem?'Chave salva neste aparelho':'Chave de sincronização'}" style="min-width:260px"><button class="btn" id="apiSave">Salvar chave</button><button class="btn pri" id="apiGo">Sincronizar com a API</button></div>
+  <div class="bar"><input type="password" autocomplete="off" id="apiKey" aria-label="Chave de sincronização" placeholder="Chave para este envio"><button class="btn pri" id="apiGo">Sincronizar agora</button></div>
   <p class="mini" id="apiSt" style="margin:8px 0 0">${ult?'Última sincronização: '+new Date(ult).toLocaleString('pt-BR'):'Ainda não sincronizado.'}</p></div>`}
-function apiCardWire(){const s=$('#apiSave'),g=$('#apiGo');if(!s)return;
- s.onclick=()=>{const v=($('#apiKey').value||'').trim();if(!v){toast('Digite a chave');return}localStorage.setItem(API_KEY_LS,v);$('#apiKey').value='';toast('Chave salva neste aparelho ✓');render()};
+function apiCardWire(){const g=$('#apiGo');if(!g)return;
  g.onclick=apiSincronizar}
 function vConfig(m){const ne=Object.keys(S.pEdit).length,nf=Object.keys(S.fEdit).length;
   m.innerHTML=head('Dados e backup','Os dados ficam salvos na nuvem (acesso com login) e numa cópia neste aparelho. Mesmo assim, baixe um backup de vez em quando.')+
@@ -2063,10 +2363,11 @@ function catOf(v){const p=personOfVisit(v),gs=gruposSets(),key=p?p.cod:('cns:'+(
   if(!isNaN(dias)){if(dias<=30)out.push('rn');if(dias/365.25>=60)out.push('idoso')}}return out}
 const mesesVisitas=()=>[...new Set(visitas().map(v=>String(v.data||'').slice(0,7)).filter(Boolean))].sort();
 function visitsFiltered(){const a=UI.acs,q=norm(a.q),qd=onlyDig(a.q);return visitas().filter(v=>{
+ if(isEquipe()&&eqByINE(v.ine)?.id!==PERFIL.equipe)return false;
  if(a.de&&v.data<a.de)return false;if(a.ate&&v.data>a.ate)return false;
  if(a.mes&&a.mes!=='ALL'&&String(v.data||'').slice(0,7)!==a.mes)return false;
- if(a.ine&&a.ine!=='ALL'&&v.ine!==a.ine)return false;if(a.prof&&a.prof!=='ALL'&&v.prof!==a.prof)return false;
- if(a.ma&&a.ma!=='ALL'&&v.ma!==a.ma)return false;if(a.desfecho&&a.desfecho!=='ALL'&&v.desfecho!==a.desfecho)return false;
+ if(a.ine&&a.ine!=='ALL'&&onlyDig(v.ine)!==onlyDig(a.ine))return false;if(a.prof&&a.prof!=='ALL'&&v.prof!==a.prof)return false;
+ if(a.ma&&a.ma!=='ALL'&&String(v.ma)!==String(a.ma))return false;if(a.desfecho&&a.desfecho!=='ALL'&&String(v.desfecho)!==String(a.desfecho))return false;
  if(a.cat&&a.cat!=='ALL'&&!catOf(v).includes(a.cat))return false;
  if(q){const p=personOfVisit(v);if(!((p&&norm(p.nome).includes(q))||(qd.length>=5&&String(v.cns).includes(qd))||norm(acsName(v.prof)).includes(q)))return false}
  return true})}
@@ -2099,28 +2400,34 @@ async function identificarACS(){if(!visitas().length){toast('Importe as visitas 
  const txt=res.map(r=>`<tr><td>${esc(eqName(r.eq))}</td><td>MA ${esc(r.ma)}</td><td>${r.nome?esc(r.nome):'<span class="tag red">sem nome no cadastro</span>'}</td><td>${esc(r.cns)}</td><td class="num">${r.n} visitas</td></tr>`).join('');
  const unmap=[...new Set(visitas().map(v=>v.ine))].filter(i=>i&&!eqByINE(i));
  openModal('Identificar ACS pelas visitas',`${unmap.length?`<div class="warn" style="margin-bottom:10px">Atenção: ${unmap.length} INE(s) das visitas ainda não estão vinculados a nenhuma equipe (${unmap.map(esc).join(', ')}). Vincule em <b>Equipes e profissionais</b> para identificá-los também.</div>`:''}<div class="info" style="margin-bottom:10px">Cruzei as visitas domiciliares com as microáreas. O ACS de cada microárea é o profissional que mais fez visitas. Confirme para gravar o CNS no sistema (fica salvo no backup e os relatórios passam a mostrar o nome).</div><div class="tw" style="max-height:420px"><table><thead><tr><th>Equipe</th><th>MA</th><th>ACS (cadastro)</th><th>CNS identificado</th><th class="num">Visitas</th></tr></thead><tbody>${txt}</tbody></table></div>`,async()=>{for(const r of res){S.eqCfg[r.eq]={...(S.eqCfg[r.eq]||{})};S.eqCfg[r.eq].maAcs={...(S.eqCfg[r.eq].maAcs||{})};S.eqCfg[r.eq].maAcs[r.ma]={cns:r.cns,nome:r.nome,n:r.n}}await save('eqCfg');_acsMap=null;logAction('ACS identificados pelas visitas',res.length+' microáreas');buildDB();toast(`${res.length} ACS registrado(s) ✓`);render();return true},null,'Gravar ACS')}
-function vACS(m){const a=UI.acs,all=visitas();
+function vACS(m){const a=UI.acs,all=isEquipe()?visitas().filter(v=>eqByINE(v.ine)?.id===PERFIL.equipe):visitas();
  const ines=[...new Set(all.map(v=>v.ine))].sort();
  const profsPorIne={},masPorIne={};for(const v of all){if(v.ine){(profsPorIne[v.ine]=profsPorIne[v.ine]||new Set()).add(v.prof);(masPorIne[v.ine]=masPorIne[v.ine]||new Set()).add(v.ma)}}
- const profsAll=[...new Set(all.map(v=>v.prof))].sort(),masAll=[...new Set(all.map(v=>v.ma))].sort();
+ for(const e of DB.eq){
+  if(!e.ine||isEquipe()&&e.id!==PERFIL.equipe)continue;
+  if(!ines.includes(e.ine))ines.push(e.ine);
+  const ps=profsPorIne[e.ine]??=new Set(),ms=masPorIne[e.ine]??=new Set();
+  for(const [ma] of e.mas){ms.add(String(ma));const c=S.eqCfg[e.id]?.maAcs?.[ma]?.cns;if(c)ps.add(String(c))}
+ }
+ const profsAll=[...new Set([...all.map(v=>v.prof),...Object.values(profsPorIne).flatMap(s=>[...s])])].sort(),masAll=[...new Set([...all.map(v=>String(v.ma)),...Object.values(masPorIne).flatMap(s=>[...s])])].sort();
  const profsSel=[...(a.ine!=='ALL'&&profsPorIne[a.ine]?profsPorIne[a.ine]:profsAll)].sort();
  const masSel=[...(a.ine!=='ALL'&&masPorIne[a.ine]?masPorIne[a.ine]:masAll)].sort();
  m.innerHTML=head('Visitas dos ACS','Fichas de Visita Domiciliar do e-SUS APS · importação acumulativa (.zip) e relatórios.',`<button class="btn" id="acsIden">Identificar ACS</button><button class="btn" id="acsCon">⚠ Consistência / justificativa</button><button class="btn" id="acsPr">🖨 Imprimir / PDF</button>`)+
   `<div class="card noprint"><div class="drop" id="acsDrop"><div style="font-size:28px">📥</div><b>Arraste aqui o arquivo .zip (ou os .xml) das Visitas Domiciliares do e-SUS</b><div class="muted">Pode importar quantas vezes quiser — as visitas são somadas, nunca apagadas.</div><input type="file" id="acsFi" accept=".zip,.xml" multiple hidden></div><div class="mini" style="margin-top:10px" id="acsMsg">${a.lastMsg||''}</div></div>`+
   (all.length?`<div class="card noprint" style="margin-top:14px"><div class="bar">
    <select id="fRep" aria-label="Relatório">${[['resumo','Resumo da produção'],['acs','Por ACS'],['equipe','Por equipe'],['ma','Por microárea'],['dia','Por dia'],['pessoas','Pessoas visitadas'],['familias','Famílias visitadas'],['cobertura','Cobertura por ACS (famílias)'],['consist','⚠ Consistência do registro / indícios'],['lista','Lista detalhada']].map(([v,t])=>`<option value="${v}" ${a.rep===v?'selected':''}>${t}</option>`).join('')}</select>
-   <span class="mini">De <input type="date" id="fDe" value="${a.de||''}"></span>
-   <span class="mini">Até <input type="date" id="fAte" value="${a.ate||''}"></span>
-   <select id="fIne"><option value="ALL">Todas as equipes</option>${ines.map(i=>{const e=eqByINE(i);return `<option value="${i}" ${a.ine===i?'selected':''}>${e?esc(e.nome):'INE '+i}</option>`}).join('')}</select>
+   <span class="mini">De <input type="date" id="fDe" aria-label="Data inicial" value="${a.de||''}"></span>
+   <span class="mini">Até <input type="date" id="fAte" aria-label="Data final" value="${a.ate||''}"></span>
+   <select id="fIne" aria-label="Equipe"><option value="ALL">Todas as equipes</option>${ines.map(i=>{const e=eqByINE(i);return `<option value="${i}" ${a.ine===i?'selected':''}>${e?esc(e.nome):'INE '+i}</option>`}).join('')}</select>
    <button class="btn" id="fMore" aria-expanded="${!!a.more}"></button>
    <div class="spacer"></div><button class="btn" id="acsXp">Exportar Excel</button></div>
    <div class="bar morebox" id="fMoreBox" ${a.more?'':'hidden'}>
-   <select id="fProf"><option value="ALL">Todos os ACS</option>${profsSel.map(p=>`<option value="${p}" ${a.prof===p?'selected':''}>${esc(acsName(p))}</option>`).join('')}</select>
-   <select id="fMa"><option value="ALL">Todas as microáreas</option>${masSel.map(x=>`<option value="${x}" ${a.ma===x?'selected':''}>MA ${esc(x)}</option>`).join('')}</select>
-   <select id="fDes"><option value="ALL">Todos os desfechos</option>${Object.entries(DESFECHO).map(([k,t])=>`<option value="${k}" ${a.desfecho===k?'selected':''}>${t}</option>`).join('')}</select>
-   <select id="fMes"><option value="ALL">Todos os meses</option>${mesesVisitas().map(mm=>`<option value="${mm}" ${a.mes===mm?'selected':''}>${compLabel(mm)}</option>`).join('')}</select>
-   <select id="fCat"><option value="ALL">Todas as categorias</option>${CATS_ACS.map(([v,t])=>`<option value="${v}" ${a.cat===v?'selected':''}>${t}</option>`).join('')}</select>
-   <input type="search" id="fQ" placeholder="Pessoa ou ACS…" value="${esc(a.q)}" style="min-width:160px"></div>
+   <select id="fProf" aria-label="Profissional"><option value="ALL">Todos os ACS</option>${profsSel.map(p=>`<option value="${p}" ${a.prof===p?'selected':''}>${esc(acsName(p))}</option>`).join('')}</select>
+   <select id="fMa" aria-label="Microárea"><option value="ALL">Todas as microáreas</option>${masSel.map(x=>`<option value="${x}" ${a.ma===x?'selected':''}>MA ${esc(x)}</option>`).join('')}</select>
+   <select id="fDes" aria-label="Desfecho"><option value="ALL">Todos os desfechos</option>${Object.entries(DESFECHO).map(([k,t])=>`<option value="${k}" ${a.desfecho===k?'selected':''}>${t}</option>`).join('')}</select>
+   <select id="fMes" aria-label="Mês"><option value="ALL">Todos os meses</option>${mesesVisitas().map(mm=>`<option value="${mm}" ${a.mes===mm?'selected':''}>${compLabel(mm)}</option>`).join('')}</select>
+   <select id="fCat" aria-label="Categoria"><option value="ALL">Todas as categorias</option>${CATS_ACS.map(([v,t])=>`<option value="${v}" ${a.cat===v?'selected':''}>${t}</option>`).join('')}</select>
+   <input type="search" id="fQ" aria-label="Pessoa ou ACS" placeholder="Pessoa ou ACS…" value="${esc(a.q)}" style="min-width:160px"></div>
    <div class="bar" id="acsChips" style="margin-top:10px"></div></div>
    <div class="card" style="margin-top:14px" id="acsOut"></div>
    <div class="card noprint" style="margin-top:14px"><h3>Importações <small>${S.visitsLog.length}</small></h3><div class="tw" style="max-height:220px"><table><thead><tr><th>Quando</th><th>Arquivo</th><th class="num">Novas</th><th class="num">Acumulado</th></tr></thead><tbody>${S.visitsLog.slice().reverse().map(l=>`<tr><td class="small">${new Date(l.quando).toLocaleString('pt-BR')}</td><td class="small">${esc(l.arquivo)}</td><td class="num">${l.novas}</td><td class="num">${l.total}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nenhuma ainda.</td></tr>'}</tbody></table></div></div>`
@@ -2145,7 +2452,7 @@ function vACS(m){const a=UI.acs,all=visitas();
   $('#fMa').onchange=e=>{a.ma=e.target.value;renderAcs()};$('#fDes').onchange=e=>{a.desfecho=e.target.value;renderAcs()};
   $('#fMes').onchange=e=>{a.mes=e.target.value;renderAcs()};$('#fCat').onchange=e=>{a.cat=e.target.value;renderAcs()};
   $('#fQ').oninput=e=>{a.q=e.target.value;renderAcs()};$('#fRep').onchange=e=>{a.rep=e.target.value;renderAcs()};
-  $('#acsXp').onclick=()=>exportVisitas(visitsFiltered());
+  $('#acsXp').onclick=()=>{const F=visitsFiltered();if(a.rep==='cobertura')XLSX.writeFile(coberturaExcel(F),'cobertura_acs.xlsx');else exportVisitas(F)};
   $('#fMore').onclick=()=>{a.more=!a.more;$('#fMoreBox').hidden=!a.more;$('#fMore').setAttribute('aria-expanded',a.more);acsChips()};
   renderAcs();
  }}
@@ -2159,6 +2466,10 @@ function acsChips(){const a=UI.acs,box=$('#acsChips');if(!box)return;
  $$('[data-fx]',box).forEach(b=>b.onclick=()=>{a[b.dataset.fx]=ACS_DEF[b.dataset.fx];render()});
  const cl=$('#fClear',box);if(cl)cl.onclick=()=>{Object.assign(a,ACS_DEF);render()}}
 function renderAcs(){acsChips();const F=visitsFiltered(),o=$('#acsOut');if(!o)return;const a=UI.acs;
+ if(a.de&&a.ate&&a.de>a.ate){o.innerHTML='<div class="warn" role="alert">A data inicial deve ser anterior ou igual à data final.</div>';$('#acsXp').disabled=true;return}
+ const semPeriodo=a.rep==='cobertura'&&!visitas().some(v=>(!a.de||v.data>=a.de)&&(!a.ate||v.data<=a.ate)&&(a.mes==='ALL'||v.data?.slice(0,7)===a.mes));
+ $('#acsXp').disabled=semPeriodo;
+ if(semPeriodo){o.innerHTML='<div class="empty">Não há registros importados para o período. Cobertura indisponível.</div>';return}
  const tot=F.length,real=F.filter(v=>v.desfecho==='1').length,aus=F.filter(v=>v.desfecho==='3').length,loc=F.filter(v=>personOfVisit(v)).length;
  o.innerHTML=`<div class="printonly">${prCab('Relatório de visitas domiciliares',({resumo:'Resumo',acs:'Por ACS',equipe:'Por equipe',ma:'Por microárea',dia:'Por dia',pessoas:'Pessoas visitadas',familias:'Famílias visitadas',cobertura:'Cobertura por ACS (famílias)',consist:'Consistência do registro e indícios',lista:'Lista detalhada'}[a.rep]||'')+(a.de||a.ate?' · '+brDate(a.de)+' a '+brDate(a.ate):''))}</div><div class="grid g4">
    <div class="card kpi" style="box-shadow:none"><span class="l">Visitas (filtro atual)</span><span class="v">${fmt(tot)}</span><span class="s">de ${fmt(visitas().length)} acumuladas</span></div>
@@ -2190,15 +2501,50 @@ function tAcsPessoas(F){const g={};for(const v of F){const k=v.cns||v.id;(g[k]=g
 function tAcsLista(F){const L=[...F].sort((a,b)=>String(a.data).localeCompare(String(b.data))||String(a.prof).localeCompare(String(b.prof)));const cap=L.slice(0,600);
  const rows=cap.map(v=>{const p=personOfVisit(v),e=eqByINE(v.ine);return `<tr><td class="small">${brDate(v.data)}</td><td class="small">${TURNO[v.turno]||v.turno||'—'}</td><td>${esc(DESFECHO[v.desfecho]||('Desfecho '+v.desfecho))}</td><td class="small">${esc(acsName(v.prof))}</td><td class="small">${e?eqChip(e.id):'INE '+esc(v.ine)}</td><td class="small">MA ${esc(v.ma||'—')}${v.fora?' <span class="tag">fora da área</span>':''}</td><td>${p?`<b>${esc(p.nome)}</b>`:'<span class="tag red">não localizado</span>'} <span class="mini">${esc(v.cns)}</span> ${catOf(v).map(c=>'<span class="tag blue">'+CATS_ACS_NOME[c]+'</span>').join(' ')}</td></tr>`}).join('');
  return `<h3>Lista detalhada <small>${L.length} visita(s)${L.length>600?' — mostrando 600; exporte para ver todas':''}</small></h3><div class="tw" style="max-height:640px"><table><thead><tr><th>Data</th><th>Turno</th><th>Desfecho</th><th>ACS</th><th>Equipe</th><th>Microárea</th><th>Pessoa visitada</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="muted">—</td></tr>'}</tbody></table></div>`}
-function tAcsCobertura(F){const porMa={};let semFam=0;
- for(const v of F){const e=eqByINE(v.ine);const k=(e?e.id:'__'+v.ine)+'|'+(v.ma||'—');const o=porMa[k]=porMa[k]||{fam:new Set(),vis:0,real:0};o.vis++;if(v.desfecho==='1')o.real++;const p=personOfVisit(v);if(p&&p.fam)o.fam.add(p.fam);else semFam++}
- const rows=Object.keys(porMa).map(k=>{const sp=k.split('|'),eqId=sp[0],ma=sp[1],o=porMa[k],e=DB.eqById[eqId],m=DB.ma[eqId+'-'+ma]||((S.eqCfg[eqId]||{}).maAcs||{})[ma]&&{acs:((S.eqCfg[eqId]||{}).maAcs||{})[ma].nome};const totalF=eqId.startsWith('__')?0:[...DB.fam.values()].filter(f=>f.eq===eqId&&f.ma===ma).length;return{k,eqId,ma,o,e,acs:m?m.acs:'',totalF}});
- rows.sort((a,b)=>(b.totalF?b.o.fam.size/b.totalF:0)-(a.totalF?a.o.fam.size/a.totalF:0));
- const trs=rows.map(r=>{const pctv=r.totalF?r.o.fam.size/r.totalF*100:0;return `<tr><td>${r.e?eqChip(r.eqId):'INE '+esc(r.eqId.slice(2))}</td><td>MA ${esc(r.ma||'—')}</td><td class="small">${esc(r.acs||'—')}</td><td class="num">${fmt(r.totalF)}</td><td class="num">${fmt(r.o.fam.size)}</td><td class="num"><b>${f1(pctv)}%</b></td><td class="num">${fmt(r.o.real)}</td><td class="num">${fmt(r.o.vis)}</td></tr>`}).join('');
- return `<h3>Cobertura de visitas por ACS (famílias)</h3>
-  <div class="mini" style="margin-bottom:8px">Famílias visitadas = famílias com pelo menos 1 visita realizada no período · % = famílias visitadas ÷ famílias cadastradas na microárea</div>
-  ${semFam?`<div class="info" style="margin-bottom:10px">${semFam} visita(s) de pessoas não localizadas no cadastro não entram na contagem de famílias.</div>`:''}
-  <div class="tw"><table><thead><tr><th>Equipe</th><th>MA</th><th>ACS</th><th class="num">Famílias na área</th><th class="num">Famílias visitadas</th><th class="num">% cobertura</th><th class="num">Visitas realizadas</th><th class="num">Visitas (filtro)</th></tr></thead><tbody>${trs||'<tr><td colspan="8" class="muted">—</td></tr>'}</tbody></table></div>`}function tAcsFamilias(F){const g={};let semFam=0;
+
+function resumoCobertura(){
+ const a=UI.acs;
+ return ['Visitas e-SUS • famílias com morador ativo no cadastro atual',a.de?brDate(a.de):'Início dos registros',a.ate?brDate(a.ate):'Último registro',
+  a.mes==='ALL'?'Todos os meses':compLabel(a.mes),a.ine==='ALL'?'Todas as equipes':eqByINE(a.ine)?.nome||'INE selecionado',
+  a.prof==='ALL'?'Todos os ACS':acsNameMap()[a.prof]||'Profissional selecionado',a.ma==='ALL'?'Todas as microáreas':'MA '+a.ma,
+  a.desfecho==='ALL'?'Todos os desfechos':DESFECHO[a.desfecho],a.cat==='ALL'?'Todas as categorias':CATS_ACS_NOME[a.cat],a.q?'Pesquisa textual aplicada':''].filter(Boolean).join(' · ')
+}
+function coberturaExcel(F){
+ const {rows}=coberturaACS(F);
+ const linhas=rows.map(g=>[g.e.unidade||'',g.e.nome,String(g.ma),g.acs,g.total.size,g.visited.size,g.total.size-g.visited.size,g.total.size?Math.round(1000*g.visited.size/g.total.size)/10:null,g.real,g.vis]);
+ return planilhaLocal('Cobertura',resumoCobertura(),[['Unidade','Equipe','Microárea','ACS responsável','Famílias','Visitadas','Sem visita','Cobertura (%)','Visitas realizadas','Registros'],...linhas])
+}
+function coberturaACS(F){
+ const state=UI.acs, groups=new Map();let semFam=0,fora=0;
+ const key=(eq,ma)=>JSON.stringify([String(eq),String(ma)]);
+ for(const e of DB.eq){
+  if(isEquipe()&&String(e.id)!==String(PERFIL.equipe))continue;
+  if(state.ine!=='ALL'&&onlyDig(e.ine||'')!==onlyDig(state.ine))continue;
+  for(const [ma] of e.mas){
+   if(state.ma!=='ALL'&&String(ma)!==String(state.ma))continue;
+   const info=DB.ma[e.id+'-'+ma],cfg=((S.eqCfg[e.id]||{}).maAcs||{})[ma]||{};
+   if(state.prof!=='ALL'&&String(cfg.cns||'')!==String(state.prof))continue;
+   groups.set(key(e.id,ma),{e,ma,acs:info?.acs||cfg.nome||'',total:new Set(),visited:new Set(),vis:0,real:0});
+  }
+ }
+ for(const f of DB.fam.values()){const g=groups.get(key(f.eq,f.ma));if(g&&f.qtd>0)g.total.add(f.cod)}
+ for(const v of F){
+  const e=eqByINE(v.ine);const g=e&&groups.get(key(e.id,v.ma));
+  if(!g){fora++;continue}g.vis++;if(String(v.desfecho)!=='1')continue;g.real++;
+  const p=personOfVisit(v);if(!p||!p.fam||!g.total.has(p.fam)){semFam++;continue}g.visited.add(p.fam);
+ }
+ const rows=[...groups.values()].sort((a,b)=>(a.total.size?a.visited.size/a.total.size:2)-(b.total.size?b.visited.size/b.total.size:2));
+ const total=rows.reduce((s,g)=>s+g.total.size,0),visited=rows.reduce((s,g)=>s+g.visited.size,0);
+ return {rows,total,visited,semFam,fora}
+}
+function tAcsCobertura(F){
+ const {rows,total,visited,semFam,fora}=coberturaACS(F);
+ return `<h3>Cobertura de visitas por ACS (famílias)</h3><p class="mini">${esc(resumoCobertura())}</p><div class="grid g3" style="margin-bottom:14px"><div class="card kpi"><span class="l">Famílias com morador ativo</span><span class="v">${fmt(total)}</span></div><div class="card kpi"><span class="l">Famílias com visita realizada</span><span class="v">${fmt(visited)}</span></div><div class="card kpi"><span class="l">Cobertura no período filtrado</span><span class="v">${total?f1(100*visited/total)+'%':'—'}</span></div></div>
+ <p class="mini">Conta uma família uma única vez, somente com visita de desfecho realizado e vínculo à microárea correspondente. O denominador inclui famílias com morador ativo no cadastro atual. Ao filtrar o ACS, entram apenas áreas vinculadas ao profissional, inclusive sem visitas. Verifique a completude das importações. Não é uma medida oficial do SIAPS.</p>
+ ${semFam||fora?`<div class="info" style="margin-bottom:10px">${fmt(semFam)} visitas realizadas sem família vinculada à área; ${fmt(fora)} registros fora das microáreas exibidas. Não entram na cobertura.</div>`:''}
+ <div class="tw"><table><thead><tr><th>Equipe</th><th>Microárea</th><th>ACS responsável</th><th class="num">Famílias</th><th class="num">Visitadas</th><th class="num">Sem visita registrada</th><th class="num">Cobertura</th><th class="num">Visitas realizadas</th><th class="num">Registros</th></tr></thead><tbody>${rows.map(g=>`<tr><td>${eqChip(g.e.id)}</td><td>MA ${esc(g.ma)}</td><td>${esc(g.acs||'—')}</td><td class="num">${fmt(g.total.size)}</td><td class="num">${fmt(g.visited.size)}</td><td class="num">${fmt(g.total.size-g.visited.size)}</td><td class="num"><b>${g.total.size?f1(100*g.visited.size/g.total.size)+'%':'—'}</b></td><td class="num">${fmt(g.real)}</td><td class="num">${fmt(g.vis)}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">Nenhuma microárea vinculada aos filtros. Confira a identificação do ACS.</td></tr>'}</tbody></table></div>`;
+}
+function tAcsFamilias(F){const g={};let semFam=0;
  for(const v of F){const p=personOfVisit(v);if(!p||!p.fam){semFam++;continue}(g[p.fam]=g[p.fam]||{f:famOf(p),pes:new Set(),vis:[]}).pes.add(p.cod);g[p.fam].vis.push(v)}
  const rows=Object.values(g).map(x=>{const f=x.f,m=DB.ma[f.eq+'-'+f.ma],mem=(DB.members.get(f.cod)||[]).filter(p=>p.situacao==='Ativo').length,datas=[...new Set(x.vis.map(v=>brDate(v.data)))].join(', ');return{f,x,mem,datas,m}});
  rows.sort((a,b)=>String(a.f.eq||'').localeCompare(String(b.f.eq||''))||String(a.f.ma||'').localeCompare(String(b.f.ma||''))||String(a.f.num||'').localeCompare(String(b.f.num||'')));
@@ -3524,7 +3870,12 @@ function relAtividadeColetiva(qk,eqId){const months=qk?compsQuadri(qk):[];
    Nomes, CPF, CNS, endereços e telefones NUNCA saem deste navegador — na mensagem
    para o ACS a lista nominal é montada aqui e encaixada no lugar de {{LISTA}}. */
 const IA={hist:{dados:[],regras:[]},out:{},busy:false};
+function dadosPessoaisIA(textos){
+ return textos.some(t=>/(?:^|\D)(?:\d[.\s-]?){10,14}\d(?:\D|$)|[^\s@]+@[^\s@]+\.[^\s@]+|\b(?:paciente|nome|CPF|CNS|telefone|endere[cç]o)\s*[:=]\s*[\p{L}\d]/iu.test(String(t)))
+}
 async function iaPedir(tarefa,contexto,pergunta='',historico=[]){
+  if(PERFIL.papel!=='admin')throw new Error('Acesso restrito à coordenação.');
+  if(dadosPessoaisIA([contexto,pergunta,...historico.map(m=>m.texto)]))throw new Error('Remova identificadores pessoais antes de consultar a IA.');
   const ac=new AbortController();const to=setTimeout(()=>ac.abort(),150000);let r;
   try{r=await fetch(CLOUD.url+'/functions/v1/ia-aps',{method:'POST',signal:ac.signal,
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+await CLOUD.token(),apikey:CLOUD.key},
@@ -3549,33 +3900,36 @@ const f1n=v=>v==null||isNaN(v)?'s/d':(Math.round(v*10)/10).toFixed(1);
 
 /* ---------- Contextos agregados (sem dados pessoais) ---------- */
 function iaIndEquipe(cod,comp,eqId){
-  const rows=rowsFor(cod,comp,eqId);if(!rows.length)return null;const R=computeInd(cod,rows);
+  if(cod==='C1'){const x=c1PorAtendimento(comp,eqId);return x.den?{...x,cls:classif(x.valor,cod),pend:null,impacto:null,cov:{NM:{num:x.num,den:x.den,p:x.valor}},porItem:{}}:null}
+  const rows=rowsFor(cod,comp,eqId);if(!rows.length)return null;const R=computeInd(cod,rows);if(!R.den)return null;
   let gap=0,pend=0;const porItem={};
-  for(const x of R.ev)if(x.e.dn){const g=x.e.max-x.e.score;if(g>0){gap+=g;pend++}for(const k of x.e.pend)porItem[k]=(porItem[k]||0)+1}
+  for(const x of R.ev)if(x.e.dn){const g=x.e.max-x.e.score;if(g>0){gap+=cod==='C7'?x.e.pend.reduce((s,k)=>s+IND.C7.bp[k][0]*R.den/R.cov[k].den,0):g;pend++}for(const k of x.e.pend)porItem[k]=(porItem[k]||0)+1}
   return{valor:R.valor,cls:classif(R.valor,cod),den:R.den,pend,impacto:R.den?gap/R.den:0,cov:R.cov,porItem}}
 function iaCompAnterior(comp){const c=allComps().filter(x=>x<comp);return c[c.length-1]||''}
 function ctxCompetencia(comp){
   const P=ativos(),F=[...DB.fam.values()].filter(f=>f.qtd>0),semCpf=P.filter(p=>!p.cpf).length;
   let naoLoc=0;for(const imp of S.imports)if(imp.comp===comp)for(const r of imp.rows)if(!matchRow(r).p)naoLoc++;
   const A=alertasHome(),ant=iaCompAnterior(comp);
-  const L=[`Município: Itacarambi (MG) · Competência analisada: ${compLabel(comp)}${ant?' · Competência anterior disponível: '+compLabel(ant):''}`,
+  const L=[`Fonte: listas nominais SIAPS e registros locais. Sem denominador, informe indisponível.`, `Município: Itacarambi (MG) · Competência analisada: ${compLabel(comp)}${ant?' · Competência anterior disponível: '+compLabel(ant):''}`,
     `Cadastro: ${P.length} pessoas ativas, ${F.length} famílias; ${semCpf} cadastros sem CPF (${f1n(pct(semCpf,P.length))}%); ${naoLoc} registros das listas do SIAPS não localizados no cadastro.`,
     `Alertas: ${A.gDPP} gestantes com DPP vencida; ${A.crias} crianças <2 anos com pendência e completando 2 anos em até 90 dias; ${A.fila.length} pessoas com pendência sem atendimento e sem visita registrados.`,
     `Equipes: ${DB.eq.map(e=>e.nome).join(', ')}.`,''];
   for(const cod of IND_ORDER){const d=IND[cod];const M=iaIndEquipe(cod,comp,'ALL');
     if(!M){L.push(`${cod} ${d.nome}: sem lista importada em ${compLabel(comp)}.`,'');continue}
+    if(cod==='C1'){L.push('C1 por atendimento e-SUS, '+M.ini+' a '+M.fim+': '+M.num+'/'+M.den+' ('+f1n(M.valor)+'%). Sem estimativa de busca ativa.');continue}
     const Ma=ant?iaIndEquipe(cod,ant,'ALL'):null;
     L.push(`${cod} ${d.nome} — município: ${f1n(M.valor)} (${M.cls})${Ma?`; anterior ${compLabel(ant)}: ${f1n(Ma.valor)} (${Ma.cls})`:''}; ${M.den} pessoas no denominador, ${M.pend} com pendência.`);
-    L.push('  Cobertura por item: '+Object.entries(M.cov).map(([k,c])=>`${k} "${d.bp[k]?d.bp[k][1]:k}" ${c.num}/${c.den} (${f1n(c.p)}%)`).join('; '));
+    L.push('  Cobertura por item: '+Object.entries(M.cov).map(([k,c])=>`${k} "${d.bp[k]?d.bp[k][1]:k}" ${c.num}/${c.den} (${c.den?f1n(c.p)+"%":"sem denominador"})`).join('; '));
     const eqs=DB.eq.map(e=>[e,iaIndEquipe(cod,comp,e.id)]).filter(x=>x[1]);
     L.push('  Por equipe: '+eqs.map(([e,x])=>`${e.nome} ${f1n(x.valor)} (${x.cls}), ${x.pend}/${x.den} pendentes, +${f1n(x.impacto)} pts possíveis`).join(' | '));L.push('')}
-  const pr=prioridades().slice(0,8);
+  const pr=prioridades(comp).slice(0,8);
   L.push('Ranking de prioridades de busca ativa (maior ganho de pontos): '+pr.map((p,i)=>`${i+1}) ${p.cod} ${eqName(p.eq)}: ${p.pend} pendentes, +${f1n(p.impacto)} pts`).join('; '));
   return L.join('\n')}
 function ctxEquipe(comp,eqId){
   const e=DB.eqById[eqId];const ant=iaCompAnterior(comp);
   const L=[`Equipe: ${e.nome} · Competência: ${compLabel(comp)}${ant?' · anterior: '+compLabel(ant):''}`,`Microáreas da equipe: ${(e.mas||[]).map(m=>m[0]).join(', ')||'—'}`,''];
   for(const cod of IND_ORDER){const d=IND[cod];const x=iaIndEquipe(cod,comp,eqId);if(!x){L.push(`${cod} ${d.nome}: sem dados.`);continue}
+    if(cod==='C1'){L.push('C1 e-SUS • '+x.ini+' a '+x.fim+' • '+x.num+'/'+x.den+' atendimentos ('+f1n(x.valor)+'%).');continue}
     const mu=iaIndEquipe(cod,comp,'ALL'),xa=ant?iaIndEquipe(cod,ant,eqId):null;
     L.push(`${cod} ${d.nome}: equipe ${f1n(x.valor)} (${x.cls}) · município ${f1n(mu?.valor)}${xa?` · anterior ${f1n(xa.valor)}`:''} · ${x.pend}/${x.den} pessoas com pendência · +${f1n(x.impacto)} pts possíveis`);
     const its=Object.entries(x.porItem).sort((a,b)=>b[1]-a[1]);
@@ -3583,11 +3937,17 @@ function ctxEquipe(comp,eqId){
     const porMA={};for(const y of enrich(rowsFor(cod,comp,eqId),cod))if(y.e.dn&&y.e.pend.length){const k=y.ma||'não localizado';porMA[k]=(porMA[k]||0)+1}
     const ma=Object.entries(porMA).sort((a,b)=>b[1]-a[1]);if(ma.length)L.push('  Pessoas com pendência por microárea: '+ma.map(([k,n])=>`MA ${k}: ${n}`).join(', '));
   }
+  if(PERFIL.papel==='admin'){
+    const tarefas=IND_ORDER.map(cod=>({cod,t:p2get({comp,eq:eqId,cod})})).filter(x=>x.t.status);
+    if(tarefas.length){L.push('','Acompanhamento administrativo (sem nomes, justificativas ou identificadores pessoais):');
+    for(const {cod,t} of tarefas)L.push(cod+'; status: '+(p2statuses[t.status]||'A iniciar')+'; prazo vencido: '+(p2late(t)?'sim':'não'));
+    L.push('Status administrativo não comprova realização de atendimento ou resolução oficial no SIAPS. Não inferir culpa ou produtividade individual.')}
+  }
   return L.join('\n')}
 function ctxDados(){
-  const L=['Tabela: competência; indicador; equipe; valor (0-100); classificação; denominador; pessoas com pendência; pontos possíveis'];
+  const L=['Fonte SIAPS e marcações locais. C1 por atendimento e-SUS no quadrimestre da competência, sem busca ativa. Tabela: competência; indicador; equipe; valor (0-100); classificação; denominador; pessoas com pendência; pontos possíveis'];
   for(const comp of allComps())for(const cod of IND_ORDER){for(const id of['ALL',...DB.eq.map(e=>e.id)]){const x=iaIndEquipe(cod,comp,id);if(!x)continue;
-    L.push(`${compLabel(comp)}; ${cod}; ${id==='ALL'?'MUNICÍPIO':eqName(id)}; ${f1n(x.valor)}; ${x.cls}; ${x.den}; ${x.pend}; ${f1n(x.impacto)}`)}}
+    L.push(`${compLabel(comp)}; ${cod}; ${id==='ALL'?'MUNICÍPIO':eqName(id)}; ${f1n(x.valor)}; ${x.cls}; ${x.den}; ${cod==="C1"?"s/d":x.pend}; ${f1n(x.impacto)}`)}}
   L.push('','Cobertura por item (município): competência; indicador; item; feitos/denominador; %');
   for(const comp of allComps())for(const cod of IND_ORDER){const x=iaIndEquipe(cod,comp,'ALL');if(!x)continue;
     for(const[k,c]of Object.entries(x.cov))L.push(`${compLabel(comp)}; ${cod}; ${k}; ${c.num}/${c.den}; ${f1n(c.p)}`)}
@@ -3614,7 +3974,7 @@ function vIA(m){
   const tabs=[['resumo','📝 Análise da competência'],['plano','🎯 Plano por equipe'],['acs','💬 Mensagem para ACS'],['audat','🔎 Auditoria de atendimentos'],['audvd','🏠 Auditoria de visitas ACS'],['dados','📊 Perguntar aos dados'],['regras','📘 Dúvidas sobre indicadores']];
   m.innerHTML=head('Assistente IA',comp?`Competência ${compLabel(comp)} · textos gerados por IA a partir dos números do sistema — revise antes de usar`:'Importe as listas do SIAPS para usar o assistente')+
    `<div class="card"><div class="tabs noprint">${tabs.map(([k,t])=>`<button class="tab ${s.tab===k?'on':''}" data-iat="${k}">${t}</button>`).join('')}</div><div id="iaBody"></div>
-    <p class="mini noprint" style="margin:14px 0 0">🔒 Para a IA vão apenas números agregados, datas e códigos (por equipe, indicador ou profissional identificado por código). Nomes de pacientes e de profissionais, CPF, CNS, endereços e telefones não saem deste aparelho. Nas auditorias, a <b>lista nominal para conferência</b> é montada aqui no seu aparelho, abaixo do texto da IA, e sai na impressão e no Excel.</p></div>`;
+    <p class="mini noprint" style="margin:14px 0 0">🔒 Para a IA vão apenas números agregados, datas e códigos (por equipe, indicador ou profissional identificado por código). Nos contextos automáticos, não inclua dados pessoais. Não digite nomes, CPF, CNS, endereços, telefones ou informações clínicas identificáveis nas perguntas. O plano por equipe inclui apenas status administrativos e indicação de prazo vencido, sem responsáveis ou justificativas. Nas auditorias, a <b>lista nominal para conferência</b> é montada aqui no seu aparelho, abaixo do texto da IA, e sai na impressão e no Excel.</p></div>`;
   $$('[data-iat]',m).forEach(b=>b.onclick=()=>{s.tab=b.dataset.iat;render()});
   const body=$('#iaBody',m);
   if(!comp&&!['regras','audat','audvd'].includes(s.tab)){body.innerHTML='<div class="empty">Nenhuma competência importada ainda.</div>';return}
@@ -4155,6 +4515,7 @@ function wireChrome(){
   const _nb=$('#novBtn');if(_nb)_nb.onclick=()=>novidadesModal(MUDANCAS,false);
   $('#orientBtn').onclick=toggleOrient;
   $('#searchBox').onclick=openPalette;
+  $('#searchBox').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPalette()}};
   $('#menuBtn').onclick=()=>{$('#side').classList.add('open');$('#ovl').classList.add('on')};
   $('#ovl').onclick=closeSide;
   document.addEventListener('keydown',e=>{
@@ -5012,8 +5373,8 @@ function vVita(m){
 
 const TAB_QR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0AQMAAAAHA5RxAAAABlBMVEX///8LazoZkldBAAABmElEQVR42tWXsa0lNgwER8blyw5+/2W9DlYVzAV6cGQHhpmcQkEgFkPtUoI/falNJWi0qOWvfzn93/fvOZDLx3u5/LyNrfq/wMsHOg7kAF4W9QPMZLiGY/9PnX/UD3SmMJ8fLrv1oVBDKRVtYa+/B/lb9FuBO3v6X82SQEm6zCe0rU2TJiTtav2IxsSgpbLprzLl3oG5YUbu7v0JtCKWxCbZ5i9aKQlu9zdSWrW21i7yBxtrrCpFWc1PuPNzGWbm8OM9OZt8DC2lLU1ossz/3SGs2GaZf5+3aJsYkmS1v75IkPranF39VJPGEtBt/pVQoUFRu6mfRtK0frXv8hEDsQ1Ngq7291kAq5Jkl/8hfAaZG7hyyYXZzs+0NQ1tWOZfhMamL+t2738rsS0p1rDKv+R4kOMBus0f9L1Lwptf2fYXqcZnMWO28/+FQn0R4Wr+fD1MJPlOyN189oVzsKldfl/dc8hkBi4fhoFZnV9tNd+PV7Sr/a1tvnzyjdHt/xG3mWbokLs9H6lEwDat2/PdgvomPNv++rPXb2qcg50hji7cAAAAAElFTkSuQmCC';
 /* ===================== Grupo de Tabagismo ===================== */
-const TAB_API='https://bgvwaamwgcathojxtjqf.supabase.co/functions/v1/tabagismo';
-const TAB_SITE='https://rhmwmdjg-wq.github.io/monitora-aps-itacarambi/tabagismo/';
+const TAB_API=CLOUD.url+'/functions/v1/tabagismo';
+const TAB_SITE=origemOficial?'https://rhmwmdjg-wq.github.io/monitora-aps-itacarambi/tabagismo/':'';
 const TAB={ins:[],grupos:[],carregado:false,carregando:false,erro:'',vinculando:false,podeAlterar:true};
 /* quem só tem acesso ao módulo pode ficar em modo consulta; excluir é sempre da Coordenação */
 const tabEdita=()=>TAB.podeAlterar!==false;
